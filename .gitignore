@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Data: raw and processed files stay out of Git (see data/README.md)
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+
+# Model artefacts
+models/*.nc
+models/*.pkl
+!models/.gitkeep
+
+# Secrets and local settings
+.env
+*.pem
+*.key
+id_*
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

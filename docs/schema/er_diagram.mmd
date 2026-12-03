@@ -1,0 +1,164 @@
+erDiagram
+    dim_week ||--o{ fact_sales_weekly : "1:N"
+    dim_zone ||--o{ fact_sales_weekly : "1:N"
+    dim_brand ||--o{ fact_sales_weekly : "1:N"
+    dim_week ||--o{ fact_media_weekly : "1:N"
+    dim_zone ||--o{ fact_media_weekly : "1:N"
+    dim_brand ||--o{ fact_media_weekly : "1:N"
+    dim_channel ||--o{ fact_media_weekly : "1:N"
+    dim_week ||--o{ fact_organic_weekly : "1:N"
+    dim_zone ||--o{ fact_organic_weekly : "1:N"
+    dim_brand ||--o{ fact_organic_weekly : "1:N"
+    dim_week ||--o{ fact_distribution_weekly : "1:N"
+    dim_zone ||--o{ fact_distribution_weekly : "1:N"
+    dim_brand ||--o{ fact_distribution_weekly : "1:N"
+    dim_week ||--o{ fact_competitor_weekly : "1:N"
+    dim_brand ||--o{ fact_competitor_weekly : "1:N"
+    dim_zone ||--o{ fact_competitor_weekly : "1:N via country_code"
+    dim_zone ||--o{ fact_macro_monthly : "1:N via country_code"
+    dim_week }o--|| fact_macro_monthly : "N:1 via month_start"
+    dim_week ||--o{ bridge_week_event : "1:N"
+    dim_event ||--o{ bridge_week_event : "1:N"
+    dim_zone ||--o{ dim_event : "1:N via country_code"
+    dim_zone }o--|| ref_fx_rate : "N:1 via currency_code"
+    dim_channel ||--o{ ref_lift_evidence : "1:N"
+    dim_brand ||--o{ ref_lift_evidence : "1:N (optional)"
+    fact_sales_weekly ||--|| mmm_model_weekly : "1:1"
+    dim_week {
+        integer week_id PK
+        date week_start_date
+        date week_end_date
+        integer iso_year
+        integer iso_week
+        date month_start
+        integer quarter
+    }
+    dim_zone {
+        integer zone_id PK
+        text source_territory_name
+        text country_code
+        text currency_code
+        text zone_type
+    }
+    dim_brand {
+        integer brand_id PK
+        text source_org_id
+        text vertical
+        text subvertical
+        text primary_country_code
+        text reporting_currency
+    }
+    dim_channel {
+        integer channel_id PK
+        text channel_code
+        text platform
+        text channel_group
+        text online_offline
+        text aquaveil_channel
+        text data_status
+    }
+    dim_event {
+        integer event_id PK
+        text country_code
+        date event_date
+        text event_name
+        text event_type
+    }
+    bridge_week_event {
+        integer week_id PK,FK
+        integer event_id PK,FK
+        integer days_in_week
+    }
+    fact_sales_weekly {
+        integer brand_id PK,FK
+        integer zone_id PK,FK
+        integer week_id PK,FK
+        integer orders "SENSITIVE"
+        integer units "SENSITIVE"
+        real gross_revenue "SENSITIVE"
+        real gross_discount "SENSITIVE"
+        real net_revenue "SENSITIVE"
+        integer first_orders "SENSITIVE"
+        real first_net_revenue "SENSITIVE"
+        integer days_covered
+    }
+    fact_media_weekly {
+        integer brand_id PK,FK
+        integer zone_id PK,FK
+        integer week_id PK,FK
+        integer channel_id PK,FK
+        real spend "SENSITIVE"
+        integer impressions
+        integer clicks
+    }
+    fact_organic_weekly {
+        integer brand_id PK,FK
+        integer zone_id PK,FK
+        integer week_id PK,FK
+        integer email_clicks
+        integer direct_clicks
+        integer branded_search_clicks
+        integer organic_search_clicks
+        integer referral_clicks
+        integer other_clicks
+    }
+    fact_distribution_weekly {
+        integer brand_id PK,FK
+        integer zone_id PK,FK
+        integer week_id PK,FK
+        real numeric_distribution_pct "SENSITIVE"
+        real weighted_distribution_pct "SENSITIVE"
+    }
+    fact_competitor_weekly {
+        integer brand_id PK,FK
+        text country_code PK
+        integer week_id PK,FK
+        text competitor_term PK
+        real search_interest_index
+    }
+    fact_macro_monthly {
+        text country_code PK
+        date month_start PK
+        real cpi_index
+        real cpi_yoy_pct
+    }
+    ref_fx_rate {
+        text currency_code PK
+        text reporting_currency PK
+        real rate
+        date period_start
+        date period_end
+    }
+    ref_lift_evidence {
+        integer evidence_id PK
+        integer channel_id FK
+        integer brand_id FK
+        integer zone_id FK
+        integer control_zone_id FK
+        text evidence_type
+        integer start_week_id FK
+        integer end_week_id FK
+        text metric
+        real value_low "SENSITIVE"
+        real value_mid "SENSITIVE"
+        real value_high "SENSITIVE"
+        text use
+    }
+    mmm_model_weekly {
+        integer brand_id PK,FK
+        integer zone_id PK,FK
+        integer week_id PK,FK
+        real net_revenue "SENSITIVE"
+        real spend_channel "SENSITIVE"
+        integer impressions_channel
+        real avg_selling_price "SENSITIVE"
+        real discount_rate "SENSITIVE"
+        integer holiday_flag
+        integer pre_holiday_flag
+        integer black_friday_flag
+        real competitor_index
+        real cpi_index_lag1m
+        integer email_clicks
+        integer trend
+        real sin_k_cos_k
+    }

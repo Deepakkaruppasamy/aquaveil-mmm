@@ -1,11 +1,7 @@
 table,table_group,table_grain,column,type,key,description,source_or_derivation,sensitivity,unit,status
-dim_week,Dimension,One row per ISO week (Monday start),week_id,INTEGER,PK,"Week key, YYYYWW (ISO year and week)",Derived from DATE_DAY,Public,,Real
-dim_week,Dimension,One row per ISO week (Monday start),week_start_date,DATE,,Monday of the week,Derived,Public,date,Real
-dim_week,Dimension,One row per ISO week (Monday start),week_end_date,DATE,,Sunday of the week,Derived,Public,date,Real
-dim_week,Dimension,One row per ISO week (Monday start),iso_year,INTEGER,,ISO year,Derived,Public,,Real
-dim_week,Dimension,One row per ISO week (Monday start),iso_week,INTEGER,,ISO week number 1-53,Derived,Public,,Real
+dim_week,Dimension,One row per ISO week (Monday start),week_id,INTEGER,PK,"Week key, YYYYWW; ISO year = week_id // 100, ISO week = week_id % 100",Derived from DATE_DAY,Public,,Real
+dim_week,Dimension,One row per ISO week (Monday start),week_start_date,DATE,,Monday of the week; week end = start + 6 days,Derived,Public,date,Real
 dim_week,Dimension,One row per ISO week (Monday start),month_start,DATE,,First day of the month containing week_start_date; joins monthly macro data,Derived,Public,date,Real
-dim_week,Dimension,One row per ISO week (Monday start),quarter,INTEGER,,Calendar quarter 1-4,Derived,Public,,Real
 dim_zone,Dimension,One row per sales zone (territory),zone_id,INTEGER,PK,Zone key,Surrogate,Internal,,Real
 dim_zone,Dimension,One row per sales zone (territory),source_territory_name,TEXT,,"Territory as named in source, e.g. UK, US, All Territories",TERRITORY_NAME,Internal,,Real
 dim_zone,Dimension,One row per sales zone (territory),country_code,TEXT,,ISO 3166 alpha-2 code; NULL for All Territories. Joins holidays and CPI,Mapped from TERRITORY_NAME,Public,,Real
@@ -16,12 +12,9 @@ dim_brand,Dimension,One row per brand (organisation),source_org_id,TEXT,,Anonymi
 dim_brand,Dimension,One row per brand (organisation),vertical,TEXT,,Industry vertical,ORGANISATION_VERTICAL,Internal,,Real
 dim_brand,Dimension,One row per brand (organisation),subvertical,TEXT,,Industry sub-vertical,ORGANISATION_SUBVERTICAL,Internal,,Real
 dim_brand,Dimension,One row per brand (organisation),primary_country_code,TEXT,,Home market,ORGANISATION_PRIMARY_TERRITORY_NAME,Internal,,Real
-dim_brand,Dimension,One row per brand (organisation),reporting_currency,TEXT,,Currency of the brand-total zone,CURRENCY_CODE (All Territories rows),Internal,ISO 4217,Real
 dim_channel,Dimension,"One row per media channel, including channels with no data",channel_id,INTEGER,PK,Channel key,Surrogate,Public,,Real
 dim_channel,Dimension,"One row per media channel, including channels with no data",channel_code,TEXT,,"e.g. META_INSTAGRAM, GOOGLE_PMAX, TV",Source column prefix,Public,,Real
-dim_channel,Dimension,"One row per media channel, including channels with no data",platform,TEXT,,"Google, Meta, TikTok, Offline",Derived,Public,,Real
-dim_channel,Dimension,"One row per media channel, including channels with no data",channel_group,TEXT,,"search, shopping, social, video, display, tv, outdoor, sampling, retail_media",Derived,Public,,Real
-dim_channel,Dimension,"One row per media channel, including channels with no data",online_offline,TEXT,,'online' or 'offline',Derived,Public,,Real
+dim_channel,Dimension,"One row per media channel, including channels with no data",channel_group,TEXT,,"search, shopping, social, video, display, tv, outdoor, sampling, retail_media; tv/outdoor/sampling = offline",Derived,Public,,Real
 dim_channel,Dimension,"One row per media channel, including channels with no data",aquaveil_channel,TEXT,,"Brief channel it stands in for: TV, YouTube, Instagram, Retail media, Outdoor, Sampling",Mapping,Public,,Real
 dim_channel,Dimension,"One row per media channel, including channels with no data",data_status,TEXT,,"'observed', 'prior_only' (TV) or 'not_available'",Mapping,Public,,Real
 dim_event,Dimension,One row per holiday or event per country,event_id,INTEGER,PK,Event key,Surrogate,Public,,Real
@@ -31,34 +24,24 @@ dim_event,Dimension,One row per holiday or event per country,event_name,TEXT,,"e
 dim_event,Dimension,One row per holiday or event per country,event_type,TEXT,,'public_holiday' or 'retail_event' (e.g. Black Friday),Derived,Public,,Real
 bridge_week_event,Bridge,One row per event per week it falls in,week_id,INTEGER,"PK, FK",Week the event falls in,dim_week,Public,,Real
 bridge_week_event,Bridge,One row per event per week it falls in,event_id,INTEGER,"PK, FK",Event,dim_event,Public,,Real
-bridge_week_event,Bridge,One row per event per week it falls in,days_in_week,INTEGER,,Event days inside this week (1-7),Derived,Public,days,Real
 fact_sales_weekly,Fact,Brand x zone x week,brand_id,INTEGER,"PK, FK",Brand,dim_brand,Internal,,Real
 fact_sales_weekly,Fact,Brand x zone x week,zone_id,INTEGER,"PK, FK",Zone,dim_zone,Internal,,Real
 fact_sales_weekly,Fact,Brand x zone x week,week_id,INTEGER,"PK, FK",Week,dim_week,Public,,Real
 fact_sales_weekly,Fact,Brand x zone x week,orders,INTEGER,,All purchases (orders),SUM(ALL_PURCHASES),Confidential,count,Real
 fact_sales_weekly,Fact,Brand x zone x week,units,INTEGER,,Units sold,SUM(ALL_PURCHASES_UNITS),Confidential,count,Real
 fact_sales_weekly,Fact,Brand x zone x week,gross_revenue,REAL,,"Value at original price, before discount",SUM(ALL_PURCHASES_ORIGINAL_PRICE),Confidential,currency,Real
-fact_sales_weekly,Fact,Brand x zone x week,gross_discount,REAL,,Discount given,SUM(ALL_PURCHASES_GROSS_DISCOUNT),Confidential,currency,Real
-fact_sales_weekly,Fact,Brand x zone x week,net_revenue,REAL,,Model target: gross_revenue - gross_discount,Derived,Confidential,currency,Real
-fact_sales_weekly,Fact,Brand x zone x week,first_orders,INTEGER,,First-time customer orders,SUM(FIRST_PURCHASES),Confidential,count,Real
-fact_sales_weekly,Fact,Brand x zone x week,first_net_revenue,REAL,,First-purchase revenue after discount,SUM(FIRST_PURCHASES_ORIGINAL_PRICE - FIRST_PURCHASES_GROSS_DISCOUNT),Confidential,currency,Real
-fact_sales_weekly,Fact,Brand x zone x week,days_covered,INTEGER,,Days of data in the week; partial weeks (<7) are dropped,COUNT(DATE_DAY),Internal,days,Real
+fact_sales_weekly,Fact,Brand x zone x week,gross_discount,REAL,,Discount given; net revenue = gross_revenue - gross_discount (in model table),SUM(ALL_PURCHASES_GROSS_DISCOUNT),Confidential,currency,Real
 fact_media_weekly,Fact,Brand x zone x week x channel,brand_id,INTEGER,"PK, FK",Brand,dim_brand,Internal,,Real
 fact_media_weekly,Fact,Brand x zone x week x channel,zone_id,INTEGER,"PK, FK",Zone,dim_zone,Internal,,Real
 fact_media_weekly,Fact,Brand x zone x week x channel,week_id,INTEGER,"PK, FK",Week,dim_week,Public,,Real
 fact_media_weekly,Fact,Brand x zone x week x channel,channel_id,INTEGER,"PK, FK",Channel,dim_channel,Public,,Real
 fact_media_weekly,Fact,Brand x zone x week x channel,spend,REAL,,Media spend; blank in source read as 0,SUM(<CHANNEL>_SPEND),Confidential,currency,Real
 fact_media_weekly,Fact,Brand x zone x week x channel,impressions,INTEGER,,Ad impressions,SUM(<CHANNEL>_IMPRESSIONS),Internal,count,Real
-fact_media_weekly,Fact,Brand x zone x week x channel,clicks,INTEGER,,Ad clicks,SUM(<CHANNEL>_CLICKS),Internal,count,Real
 fact_organic_weekly,Fact,Brand x zone x week,brand_id,INTEGER,"PK, FK",Brand,dim_brand,Internal,,Real
 fact_organic_weekly,Fact,Brand x zone x week,zone_id,INTEGER,"PK, FK",Zone,dim_zone,Internal,,Real
 fact_organic_weekly,Fact,Brand x zone x week,week_id,INTEGER,"PK, FK",Week,dim_week,Public,,Real
 fact_organic_weekly,Fact,Brand x zone x week,email_clicks,INTEGER,,Owned-media clicks; usable as a control,SUM(EMAIL_CLICKS),Internal,count,Real
-fact_organic_weekly,Fact,Brand x zone x week,direct_clicks,INTEGER,,"Partly caused by ads; EDA only, not a control",SUM(DIRECT_CLICKS),Internal,count,Real
-fact_organic_weekly,Fact,Brand x zone x week,branded_search_clicks,INTEGER,,"Partly caused by ads; EDA only, not a control",SUM(BRANDED_SEARCH_CLICKS),Internal,count,Real
-fact_organic_weekly,Fact,Brand x zone x week,organic_search_clicks,INTEGER,,Partly caused by ads; EDA only,SUM(ORGANIC_SEARCH_CLICKS),Internal,count,Real
-fact_organic_weekly,Fact,Brand x zone x week,referral_clicks,INTEGER,,Referral traffic,SUM(REFERRAL_CLICKS),Internal,count,Real
-fact_organic_weekly,Fact,Brand x zone x week,other_clicks,INTEGER,,All other traffic,SUM(ALL_OTHER_CLICKS),Internal,count,Real
+fact_organic_weekly,Fact,Brand x zone x week,branded_search_clicks,INTEGER,,"Brand demand signal; partly caused by ads, so EDA only, not a control",SUM(BRANDED_SEARCH_CLICKS),Internal,count,Real
 fact_distribution_weekly,Fact (not populated),Brand x zone x week,brand_id,INTEGER,"PK, FK",Brand,dim_brand,Internal,,Real
 fact_distribution_weekly,Fact (not populated),Brand x zone x week,zone_id,INTEGER,"PK, FK",Zone,dim_zone,Internal,,Real
 fact_distribution_weekly,Fact (not populated),Brand x zone x week,week_id,INTEGER,"PK, FK",Week,dim_week,Public,,Real
@@ -71,8 +54,13 @@ fact_competitor_weekly,Fact,Brand x country x week x competitor term,competitor_
 fact_competitor_weekly,Fact,Brand x country x week x competitor term,search_interest_index,REAL,,Relative search interest 0-100,Google Trends,Public,index 0-100,Real
 fact_macro_monthly,Fact,Country x month,country_code,TEXT,PK,Country,OECD REF_AREA,Public,,Real
 fact_macro_monthly,Fact,Country x month,month_start,DATE,PK,Month,OECD TIME_PERIOD,Public,date,Real
-fact_macro_monthly,Fact,Country x month,cpi_index,REAL,,Consumer price index,OECD CPI,Public,index,Real
-fact_macro_monthly,Fact,Country x month,cpi_yoy_pct,REAL,,CPI change vs same month last year,OECD CPI,Public,%,Real
+fact_macro_monthly,Fact,Country x month,cpi_index,REAL,,Consumer price index (inflation); YoY change derived in features,OECD MEI,Public,index,Real
+fact_macro_monthly,Fact,Country x month,unemployment_rate_pct,REAL,,"Harmonised unemployment rate, seasonally adjusted",OECD MEI,Public,%,Real
+fact_macro_monthly,Fact,Country x month,consumer_confidence_index,REAL,,Consumer confidence (long-term average = 100),OECD MEI,Public,index,Real
+fact_macro_monthly,Fact,Country x month,retail_sales_volume_index,REAL,,Retail trade volume: overall shopping demand,OECD MEI,Public,index,Real
+fact_macro_monthly,Fact,Country x month,interest_rate_3m_pct,REAL,,3-month interbank rate: cost of borrowing,OECD MEI,Public,%,Real
+fact_macro_monthly,Fact,Country x month,fuel_price,REAL,,Monthly average retail fuel price (local currency per litre or gallon),US EIA / UK DESNZ,Public,currency per unit,Real
+fact_macro_monthly,Fact,Country x month,covid_stringency_index,REAL,,Monthly average COVID restriction level 0-100; 0 after Dec 2022,OxCGRT,Public,index 0-100,Real
 ref_fx_rate,Reference,One row per currency per model run,currency_code,TEXT,PK,Currency converted from,ECB,Public,ISO 4217,Real
 ref_fx_rate,Reference,One row per currency per model run,reporting_currency,TEXT,PK,Currency converted to,Chosen per brand,Public,ISO 4217,Real
 ref_fx_rate,Reference,One row per currency per model run,rate,REAL,,Fixed period-average rate (not weekly),ECB reference rates,Public,ratio,Real
@@ -100,7 +88,7 @@ dim_source,Reference,One row per data source (lineage),refresh,TEXT,,How often i
 mmm_model_weekly,Model view,Brand x zone x week (wide),brand_id,INTEGER,"PK, FK",Brand,fact_sales_weekly,Internal,,Real
 mmm_model_weekly,Model view,Brand x zone x week (wide),zone_id,INTEGER,"PK, FK",Zone,fact_sales_weekly,Internal,,Real
 mmm_model_weekly,Model view,Brand x zone x week (wide),week_id,INTEGER,"PK, FK",Week,fact_sales_weekly,Public,,Real
-mmm_model_weekly,Model view,Brand x zone x week (wide),net_revenue,REAL,,Target (KPI),fact_sales_weekly,Confidential,currency,Real
+mmm_model_weekly,Model view,Brand x zone x week (wide),net_revenue,REAL,,Target (KPI): gross_revenue - gross_discount,fact_sales_weekly,Confidential,currency,Real
 mmm_model_weekly,Model view,Brand x zone x week (wide),spend_<channel>,REAL,,One column per modelled channel (pivot); adstock and saturation applied in the model,fact_media_weekly,Confidential,currency,Real
 mmm_model_weekly,Model view,Brand x zone x week (wide),impressions_<channel>,INTEGER,,One column per modelled channel,fact_media_weekly,Internal,count,Real
 mmm_model_weekly,Model view,Brand x zone x week (wide),avg_selling_price,REAL,,net_revenue / units,fact_sales_weekly,Confidential,currency per unit,Real
@@ -110,6 +98,12 @@ mmm_model_weekly,Model view,Brand x zone x week (wide),pre_holiday_flag,INTEGER,
 mmm_model_weekly,Model view,Brand x zone x week (wide),black_friday_flag,INTEGER,,1 in Black Friday week,bridge_week_event,Public,0/1,Real
 mmm_model_weekly,Model view,Brand x zone x week (wide),competitor_index,REAL,,"Mean competitor search interest, same week",fact_competitor_weekly,Public,index 0-100,Real
 mmm_model_weekly,Model view,Brand x zone x week (wide),cpi_index_lag1m,REAL,,CPI of the previous month (published with a delay),fact_macro_monthly,Public,index,Real
+mmm_model_weekly,Model view,Brand x zone x week (wide),unemployment_rate_lag1m,REAL,,Unemployment rate of the previous month,fact_macro_monthly,Public,%,Real
+mmm_model_weekly,Model view,Brand x zone x week (wide),consumer_confidence_lag1m,REAL,,Consumer confidence of the previous month,fact_macro_monthly,Public,index,Real
+mmm_model_weekly,Model view,Brand x zone x week (wide),retail_sales_index_lag1m,REAL,,Retail trade volume of the previous month,fact_macro_monthly,Public,index,Real
+mmm_model_weekly,Model view,Brand x zone x week (wide),interest_rate_3m,REAL,,"3-month interest rate, same month (known in real time)",fact_macro_monthly,Public,%,Real
+mmm_model_weekly,Model view,Brand x zone x week (wide),fuel_price,REAL,,"Fuel price, same month (known in real time)",fact_macro_monthly,Public,currency per unit,Real
+mmm_model_weekly,Model view,Brand x zone x week (wide),covid_stringency,REAL,,"COVID restriction level, same month",fact_macro_monthly,Public,index 0-100,Real
 mmm_model_weekly,Model view,Brand x zone x week (wide),email_clicks,INTEGER,,Owned-media control,fact_organic_weekly,Internal,count,Real
 mmm_model_weekly,Model view,Brand x zone x week (wide),trend,INTEGER,,Week number 1..N,Derived,Public,,Real
-mmm_model_weekly,Model view,Brand x zone x week (wide),"sin_k, cos_k",REAL,,"Yearly seasonality terms, k = 1..2",Derived from iso_week,Public,,Real
+mmm_model_weekly,Model view,Brand x zone x week (wide),"sin_k, cos_k",REAL,,"Yearly seasonality terms, k = 1..2",Derived from week_id % 100,Public,,Real

@@ -12,7 +12,9 @@ No public dataset has weekly sales *and* media spend for an Indian FMCG brand, b
 |---|---|---|---|---|
 | [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841) (Anthony Anderson, Figshare, v3, 3 Jun 2024) | Orders, units, original price, gross discount; spend, clicks and impressions for 9 digital channels; organic clicks | CC BY 4.0 | 132,759 rows × 50 columns, 36.7 MB; daily, 21 Jul 2019 – 2 Jun 2024; 93 brands, 143 brand-territory series | Base table |
 | [Nager.Date](https://date.nager.at) | Public holidays | Free API | Many countries, any year | Week + country |
-| [OECD Data Explorer](https://data-explorer.oecd.org) | Monthly CPI | Free open data | OECD countries | Month → week, country |
+| [OECD Data Explorer](https://data-explorer.oecd.org) (Main Economic Indicators) | Monthly CPI, unemployment rate, consumer confidence, retail trade volume, 3-month interest rate | Free open data | OECD countries | Month → week, country |
+| [Oxford COVID-19 Government Response Tracker](https://github.com/OxCGRT/covid-policy-dataset) | Daily COVID stringency index (0–100) | CC BY 4.0 | 180+ countries, 1 Jan 2020 – 31 Dec 2022 | Month → week, country |
+| [US EIA gasoline prices](https://www.eia.gov/petroleum/gasdiesel/) / [UK weekly road fuel prices](https://www.gov.uk/government/statistics/weekly-road-fuel-prices) | Retail fuel prices | US public domain / UK Open Government Licence | Weekly, US / UK | Month → week, country |
 | [Google Trends](https://trends.google.com) | Competitor and category search interest (0–100) | Google terms | Weekly, by country | Week + country |
 | [ECB reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) | Exchange rates (fixed period average) | Free with attribution | Daily | Currency |
 | [Gordon et al. 2019](https://doi.org/10.1287/mksc.2018.1135) | Real Facebook lift experiments | Journal article | 15 US experiments | Benchmark for Meta ROI |
@@ -39,7 +41,7 @@ No public dataset has weekly sales *and* media spend for an Indian FMCG brand, b
 | Media spend and impressions | Conjura: 9 digital channels | Real |
 | Price and promotions | Conjura: net revenue ÷ units; gross discount ÷ original price | Real (derived) |
 | Festival calendar | Nager.Date + retail events (e.g. Black Friday) | Real |
-| Macro factors | OECD CPI | Real |
+| Macro factors | OECD (CPI, unemployment, consumer confidence, retail sales, interest rate), fuel prices, COVID stringency | Real |
 | Competitor activity | Google Trends | Real (proxy) |
 | TV | Shapiro 2021 as a prior (planner only) | Real research |
 | Lift tests | Channel pauses in Conjura (natural experiments) + Gordon 2019 | Real |

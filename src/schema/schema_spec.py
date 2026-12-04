@@ -91,6 +91,9 @@ T["fact_sales_weekly"] = dict(group="Fact", grain="Brand x zone x week", source=
     ("units", "INTEGER", "", "Units sold", "SUM(ALL_PURCHASES_UNITS)", C, "count"),
     ("gross_revenue", "REAL", "", "Value at original price, before discount", "SUM(ALL_PURCHASES_ORIGINAL_PRICE)", C, "currency"),
     ("gross_discount", "REAL", "", "Discount given; net revenue = gross_revenue - gross_discount (in model table)", "SUM(ALL_PURCHASES_GROSS_DISCOUNT)", C, "currency"),
+    ("first_orders", "INTEGER", "", "First-time customer orders (new-customer analysis)", "SUM(FIRST_PURCHASES)", C, "count"),
+    ("first_net_revenue", "REAL", "", "First-purchase revenue after discount (new-customer analysis)", "SUM(FIRST_PURCHASES_ORIGINAL_PRICE - FIRST_PURCHASES_GROSS_DISCOUNT)", C, "currency"),
+    ("days_covered", "INTEGER", "", "Days of data in the week; data-quality check, partial weeks (<7) are flagged", "COUNT(DATE_DAY)", I, "days"),
 ])
 
 T["fact_media_weekly"] = dict(group="Fact", grain="Brand x zone x week x channel", source="CONJURA", cols=[
@@ -100,6 +103,7 @@ T["fact_media_weekly"] = dict(group="Fact", grain="Brand x zone x week x channel
     ("channel_id", "INTEGER", "PK, FK", "Channel", "dim_channel", P, ""),
     ("spend", "REAL", "", "Media spend; blank in source read as 0", "SUM(<CHANNEL>_SPEND)", C, "currency"),
     ("impressions", "INTEGER", "", "Ad impressions", "SUM(<CHANNEL>_IMPRESSIONS)", I, "count"),
+    ("clicks", "INTEGER", "", "Ad clicks; used for click-through rate and cost per click in EDA, not a model input", "SUM(<CHANNEL>_CLICKS)", I, "count"),
 ])
 
 T["fact_organic_weekly"] = dict(group="Fact", grain="Brand x zone x week", source="CONJURA", cols=[
@@ -107,7 +111,11 @@ T["fact_organic_weekly"] = dict(group="Fact", grain="Brand x zone x week", sourc
     ("zone_id", "INTEGER", "PK, FK", "Zone", "dim_zone", I, ""),
     ("week_id", "INTEGER", "PK, FK", "Week", "dim_week", P, ""),
     ("email_clicks", "INTEGER", "", "Owned-media clicks; usable as a control", "SUM(EMAIL_CLICKS)", I, "count"),
+    ("direct_clicks", "INTEGER", "", "Direct traffic; partly caused by ads, so EDA only, not a control", "SUM(DIRECT_CLICKS)", I, "count"),
     ("branded_search_clicks", "INTEGER", "", "Brand demand signal; partly caused by ads, so EDA only, not a control", "SUM(BRANDED_SEARCH_CLICKS)", I, "count"),
+    ("organic_search_clicks", "INTEGER", "", "Organic search traffic; partly caused by ads, so EDA only", "SUM(ORGANIC_SEARCH_CLICKS)", I, "count"),
+    ("referral_clicks", "INTEGER", "", "Referral traffic; EDA only", "SUM(REFERRAL_CLICKS)", I, "count"),
+    ("other_clicks", "INTEGER", "", "All other traffic; EDA only", "SUM(ALL_OTHER_CLICKS)", I, "count"),
 ])
 
 T["fact_distribution_weekly"] = dict(group="Fact (not populated)", grain="Brand x zone x week", source="DERIVED", cols=[

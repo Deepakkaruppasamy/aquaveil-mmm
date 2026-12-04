@@ -51,17 +51,19 @@ d["zone_id"] = d.TERRITORY_NAME.map(zone_id)
 g = d.groupby(["zone_id", "week_id"])
 sales = g.agg(orders=("ALL_PURCHASES", "sum"), units=("ALL_PURCHASES_UNITS", "sum"),
               gross_revenue=("ALL_PURCHASES_ORIGINAL_PRICE", "sum"), gross_discount=("ALL_PURCHASES_GROSS_DISCOUNT", "sum"),
-              days=("DATE_DAY", "nunique")).reset_index()
-full = sales[sales.days == 7]  # partial weeks are dropped at load time; days is not stored
+              first_orders=("FIRST_PURCHASES", "sum"), first_gross=("FIRST_PURCHASES_ORIGINAL_PRICE", "sum"),
+              first_disc=("FIRST_PURCHASES_GROSS_DISCOUNT", "sum"), days=("DATE_DAY", "nunique")).reset_index()
+full = sales[sales.days == 7]  # partial weeks are dropped at load time
 for _, r in full.iterrows():
-    con.execute("INSERT INTO fact_sales_weekly VALUES (1,?,?,?,?,?,?)",
-                (int(r.zone_id), int(r.week_id), int(r.orders), int(r.units), r.gross_revenue, r.gross_discount))
-med = g[[f"{c}_{m}" for c in CHANNELS for m in ("SPEND", "IMPRESSIONS")]].sum().reset_index()
+    con.execute("INSERT INTO fact_sales_weekly VALUES (1,?,?,?,?,?,?,?,?,?)",
+                (int(r.zone_id), int(r.week_id), int(r.orders), int(r.units), r.gross_revenue, r.gross_discount,
+                 int(r.first_orders), r.first_gross - r.first_disc, int(r.days)))
+med = g[[f"{c}_{m}" for c in CHANNELS for m in ("SPEND", "IMPRESSIONS", "CLICKS")]].sum().reset_index()
 med = med.merge(full[["zone_id", "week_id"]])
 for _, r in med.iterrows():
     for i, ch in enumerate(CHANNELS, start=1):
-        con.execute("INSERT INTO fact_media_weekly VALUES (1,?,?,?,?,?)",
-                    (int(r.zone_id), int(r.week_id), i, r[f"{ch}_SPEND"], int(r[f"{ch}_IMPRESSIONS"])))
+        con.execute("INSERT INTO fact_media_weekly VALUES (1,?,?,?,?,?,?)",
+                    (int(r.zone_id), int(r.week_id), i, r[f"{ch}_SPEND"], int(r[f"{ch}_IMPRESSIONS"]), int(r[f"{ch}_CLICKS"])))
 
 # checks
 print(f"Brand {ORG}: {len(d):,} daily rows -> weekly")
@@ -84,4 +86,6 @@ print(f"  revenue daily vs weekly: {daily_rev:,.2f} vs {wk_rev:,.2f}  diff={abs(
 print(f"  spend   daily vs weekly: {daily_spend:,.2f} vs {wk_spend:,.2f}  diff={abs(daily_spend - wk_spend):.6f}")
 dup = con.execute("SELECT COUNT(*) FROM (SELECT brand_id, zone_id, week_id, COUNT(*) c FROM fact_sales_weekly GROUP BY 1,2,3 HAVING c>1)").fetchone()[0]
 orphans = con.execute("PRAGMA foreign_key_check").fetchall()
+bad_days = con.execute("SELECT COUNT(*) FROM fact_sales_weekly WHERE days_covered <> 7").fetchone()[0]
+print("  weeks with days_covered <> 7:", bad_days)
 print("  duplicate sales keys:", dup, "| foreign-key violations:", len(orphans))

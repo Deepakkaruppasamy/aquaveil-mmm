@@ -69,6 +69,9 @@ erDiagram
         integer units "SENSITIVE"
         real gross_revenue "SENSITIVE"
         real gross_discount "SENSITIVE"
+        integer first_orders "SENSITIVE"
+        real first_net_revenue "SENSITIVE"
+        integer days_covered
     }
     fact_media_weekly {
         integer brand_id PK,FK
@@ -77,13 +80,18 @@ erDiagram
         integer channel_id PK,FK
         real spend "SENSITIVE"
         integer impressions
+        integer clicks
     }
     fact_organic_weekly {
         integer brand_id PK,FK
         integer zone_id PK,FK
         integer week_id PK,FK
         integer email_clicks
+        integer direct_clicks
         integer branded_search_clicks
+        integer organic_search_clicks
+        integer referral_clicks
+        integer other_clicks
     }
     fact_distribution_weekly {
         integer brand_id PK,FK

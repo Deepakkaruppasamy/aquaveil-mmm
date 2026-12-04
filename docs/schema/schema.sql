@@ -78,6 +78,9 @@ CREATE TABLE fact_sales_weekly (
     units INTEGER,  -- [C] Units sold
     gross_revenue REAL,  -- [C] Value at original price, before discount
     gross_discount REAL,  -- [C] Discount given; net revenue = gross_revenue - gross_discount (in model table)
+    first_orders INTEGER,  -- [C] First-time customer orders (new-customer analysis)
+    first_net_revenue REAL,  -- [C] First-purchase revenue after discount (new-customer analysis)
+    days_covered INTEGER,  -- [I] Days of data in the week; data-quality check, partial weeks (<7) are flagged
     PRIMARY KEY (brand_id, zone_id, week_id),
     FOREIGN KEY (brand_id) REFERENCES dim_brand(brand_id),
     FOREIGN KEY (zone_id) REFERENCES dim_zone(zone_id),
@@ -92,6 +95,7 @@ CREATE TABLE fact_media_weekly (
     channel_id INTEGER NOT NULL,  -- [P] Channel
     spend REAL,  -- [C] Media spend; blank in source read as 0
     impressions INTEGER,  -- [I] Ad impressions
+    clicks INTEGER,  -- [I] Ad clicks; used for click-through rate and cost per click in EDA, not a model input
     PRIMARY KEY (brand_id, zone_id, week_id, channel_id),
     FOREIGN KEY (brand_id) REFERENCES dim_brand(brand_id),
     FOREIGN KEY (zone_id) REFERENCES dim_zone(zone_id),
@@ -105,7 +109,11 @@ CREATE TABLE fact_organic_weekly (
     zone_id INTEGER NOT NULL,  -- [I] Zone
     week_id INTEGER NOT NULL,  -- [P] Week
     email_clicks INTEGER,  -- [I] Owned-media clicks; usable as a control
+    direct_clicks INTEGER,  -- [I] Direct traffic; partly caused by ads, so EDA only, not a control
     branded_search_clicks INTEGER,  -- [I] Brand demand signal; partly caused by ads, so EDA only, not a control
+    organic_search_clicks INTEGER,  -- [I] Organic search traffic; partly caused by ads, so EDA only
+    referral_clicks INTEGER,  -- [I] Referral traffic; EDA only
+    other_clicks INTEGER,  -- [I] All other traffic; EDA only
     PRIMARY KEY (brand_id, zone_id, week_id),
     FOREIGN KEY (brand_id) REFERENCES dim_brand(brand_id),
     FOREIGN KEY (zone_id) REFERENCES dim_zone(zone_id),

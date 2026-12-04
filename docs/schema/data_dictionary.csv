@@ -31,17 +31,25 @@ fact_sales_weekly,Fact,Brand x zone x week,orders,INTEGER,,All purchases (orders
 fact_sales_weekly,Fact,Brand x zone x week,units,INTEGER,,Units sold,SUM(ALL_PURCHASES_UNITS),Confidential,count,Real
 fact_sales_weekly,Fact,Brand x zone x week,gross_revenue,REAL,,"Value at original price, before discount",SUM(ALL_PURCHASES_ORIGINAL_PRICE),Confidential,currency,Real
 fact_sales_weekly,Fact,Brand x zone x week,gross_discount,REAL,,Discount given; net revenue = gross_revenue - gross_discount (in model table),SUM(ALL_PURCHASES_GROSS_DISCOUNT),Confidential,currency,Real
+fact_sales_weekly,Fact,Brand x zone x week,first_orders,INTEGER,,First-time customer orders (new-customer analysis),SUM(FIRST_PURCHASES),Confidential,count,Real
+fact_sales_weekly,Fact,Brand x zone x week,first_net_revenue,REAL,,First-purchase revenue after discount (new-customer analysis),SUM(FIRST_PURCHASES_ORIGINAL_PRICE - FIRST_PURCHASES_GROSS_DISCOUNT),Confidential,currency,Real
+fact_sales_weekly,Fact,Brand x zone x week,days_covered,INTEGER,,"Days of data in the week; data-quality check, partial weeks (<7) are flagged",COUNT(DATE_DAY),Internal,days,Real
 fact_media_weekly,Fact,Brand x zone x week x channel,brand_id,INTEGER,"PK, FK",Brand,dim_brand,Internal,,Real
 fact_media_weekly,Fact,Brand x zone x week x channel,zone_id,INTEGER,"PK, FK",Zone,dim_zone,Internal,,Real
 fact_media_weekly,Fact,Brand x zone x week x channel,week_id,INTEGER,"PK, FK",Week,dim_week,Public,,Real
 fact_media_weekly,Fact,Brand x zone x week x channel,channel_id,INTEGER,"PK, FK",Channel,dim_channel,Public,,Real
 fact_media_weekly,Fact,Brand x zone x week x channel,spend,REAL,,Media spend; blank in source read as 0,SUM(<CHANNEL>_SPEND),Confidential,currency,Real
 fact_media_weekly,Fact,Brand x zone x week x channel,impressions,INTEGER,,Ad impressions,SUM(<CHANNEL>_IMPRESSIONS),Internal,count,Real
+fact_media_weekly,Fact,Brand x zone x week x channel,clicks,INTEGER,,"Ad clicks; used for click-through rate and cost per click in EDA, not a model input",SUM(<CHANNEL>_CLICKS),Internal,count,Real
 fact_organic_weekly,Fact,Brand x zone x week,brand_id,INTEGER,"PK, FK",Brand,dim_brand,Internal,,Real
 fact_organic_weekly,Fact,Brand x zone x week,zone_id,INTEGER,"PK, FK",Zone,dim_zone,Internal,,Real
 fact_organic_weekly,Fact,Brand x zone x week,week_id,INTEGER,"PK, FK",Week,dim_week,Public,,Real
 fact_organic_weekly,Fact,Brand x zone x week,email_clicks,INTEGER,,Owned-media clicks; usable as a control,SUM(EMAIL_CLICKS),Internal,count,Real
+fact_organic_weekly,Fact,Brand x zone x week,direct_clicks,INTEGER,,"Direct traffic; partly caused by ads, so EDA only, not a control",SUM(DIRECT_CLICKS),Internal,count,Real
 fact_organic_weekly,Fact,Brand x zone x week,branded_search_clicks,INTEGER,,"Brand demand signal; partly caused by ads, so EDA only, not a control",SUM(BRANDED_SEARCH_CLICKS),Internal,count,Real
+fact_organic_weekly,Fact,Brand x zone x week,organic_search_clicks,INTEGER,,"Organic search traffic; partly caused by ads, so EDA only",SUM(ORGANIC_SEARCH_CLICKS),Internal,count,Real
+fact_organic_weekly,Fact,Brand x zone x week,referral_clicks,INTEGER,,Referral traffic; EDA only,SUM(REFERRAL_CLICKS),Internal,count,Real
+fact_organic_weekly,Fact,Brand x zone x week,other_clicks,INTEGER,,All other traffic; EDA only,SUM(ALL_OTHER_CLICKS),Internal,count,Real
 fact_distribution_weekly,Fact (not populated),Brand x zone x week,brand_id,INTEGER,"PK, FK",Brand,dim_brand,Internal,,Real
 fact_distribution_weekly,Fact (not populated),Brand x zone x week,zone_id,INTEGER,"PK, FK",Zone,dim_zone,Internal,,Real
 fact_distribution_weekly,Fact (not populated),Brand x zone x week,week_id,INTEGER,"PK, FK",Week,dim_week,Public,,Real

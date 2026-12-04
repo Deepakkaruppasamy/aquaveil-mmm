@@ -54,10 +54,11 @@ No public dataset has weekly sales *and* media spend for an Indian FMCG brand, b
 |---|---|
 | [Meta Robyn sample data](https://github.com/facebookexperimental/Robyn) | Simulated |
 | Google Meridian and PyMC-Marketing samples | Simulated |
-| [Nielsen Retail Scanner and Ad Intel](https://www.chicagobooth.edu/research/kilts/research-data/nielsen-ad-intel) | Restricted to registered faculty and PhD students |
-| [Dominick's Finer Foods](https://chicagobooth.edu/research/kilts/datasets/dominicks) | Real detergent sales and promotions, but no media spend; 1989–1997 |
+| [Nielsen Retail Scanner and Ad Intel](https://www.chicagobooth.edu/research/kilts/research-data/nielsen-ad-intel) | Restricted to registered faculty, PhD students and post-docs; the licence forbids sharing or publishing, so it cannot go in GitHub or the dashboard |
+| [Dominick's Finer Foods](https://chicagobooth.edu/research/kilts/datasets/dominicks) | Real laundry and dish detergent sales, price and deal codes (free for academic use), but old Chicago grocery data with no media spend and none of our brands; cannot be merged. Possible side study on promotion and distribution, subject to mentor approval |
 | [Walmart M5](https://www.kaggle.com/c/m5-forecasting-accuracy) | No media spend |
 | DT Mart / ElecKart (Kaggle) | Media is monthly; 1 year; origin unclear |
+| "Advertising" dataset (*An Introduction to Statistical Learning*; copies on Kaggle and Hugging Face) | TV, radio, newspaper and sales for 200 markets, but no dates, brand or country and an unknown source; MMM needs weekly data |
 | BARC India weekly rankings | Top 10 brands only, no sales; India context only |
 
 ## 5. Gaps
@@ -65,3 +66,20 @@ No public dataset has weekly sales *and* media spend for an Indian FMCG brand, b
 - **No offline media** (TV, outdoor, sampling) and **no marketplace or quick-commerce ads** in any real public dataset.
 - **No planned lift tests.** Channel pauses in the data and published experiments are used instead.
 - **Not Indian or FMCG data.** The design stays India-framed; Conjura is the real stand-in.
+
+## 6. Search for missing data (4 Dec 2026)
+
+**Why:** the brief asks for TV, outdoor, sampling, quick-commerce, distribution and promotion data. Conjura has only online sales and digital media (Google, Meta, TikTok), so before marking these as not available, real datasets were checked.
+
+**Rule for adding a dataset:** it must be real, open to a student, allowed in a public GitHub repo, and joinable to our data on the same brand (or country) and the same weeks.
+
+| Missing item | Datasets checked | Result |
+|---|---|---|
+| TV spend | Nielsen Ad Intel; "Advertising" (Kaggle) | Not added: restricted access; textbook data with no dates or brand |
+| Distribution, in-store promotion | NielsenIQ Retail Scanner; Dominick's Finer Foods | Not added: restricted access; Dominick's cannot join Conjura (other brands, stores, years, no media) |
+| Outdoor, sampling, quick-commerce | None found | Agencies and platforms keep this data private |
+
+**Why nothing can be merged:** Conjura's brands are anonymous, so outside brand-level data cannot be linked to them. Only country-level data (macro factors, holidays, search trends) can be joined, and that is already in the schema.
+
+**Decision:** these items stay in the schema, labelled *not available*. TV uses the Shapiro 2021 prior in the planner only. Dominick's is noted as an optional side study for promotion and distribution effects, to be decided with the mentor. None of these gaps affects the success criteria (MAPE, convergence, lift check, planner); in a real project, the client or its agency supplies this data.
+

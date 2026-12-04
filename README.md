@@ -4,13 +4,13 @@ A Bayesian media mix model (MMM) and budget planner for Aquaveil, a fictional In
 
 The model measures how much each ad channel adds to weekly sales after allowing for price, promotions, seasonality, holidays and competitors. It captures how long each channel's effect lasts (carry-over) and where extra spend stops paying back (saturation). It then recommends the budget split that brings the most extra sales, with uncertainty ranges.
 
-**Real data only.** Sales and digital media come from the public [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841) (CC BY 4.0). Holidays, competitor search interest and seven macro factors (CPI, unemployment, consumer confidence, retail sales, interest rate, fuel price and COVID restrictions) are added from public sources. See the [project brief](docs/project_brief.md) and the [data-sourcing note](docs/data_sourcing_note.md).
+**Real data only.** Sales and digital media come from the public [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841) (CC BY 4.0). Holidays, competitor search interest and seven macro factors (CPI, unemployment, consumer confidence, retail sales, interest rate, fuel price and COVID restrictions) are added from public sources. See the [project brief](docs/project_brief.md) and the [data-sourcing note](docs/data_sourcing_note.md). TV, outdoor, sampling, quick-commerce and distribution have no public data that can be joined; the note records the datasets checked and why each was not added.
 
 ## Progress
 
 | # | Objective | Status | Output |
 |---|---|---|---|
-| 1 | Schema and data design | Done | [Design doc](docs/schema/schema_and_data_design.md), [ER diagram](docs/schema/er_diagram.png), [data dictionary](docs/schema/data_dictionary.csv), [SQL](docs/schema/schema.sql) |
+| 1 | Schema and data design | Done | [Design doc](docs/schema/schema_and_data_design.md), [ER diagram](docs/schema/er_diagram.png), [changes after review](docs/schema/er_changes.png), [data dictionary](docs/schema/data_dictionary.csv), [data by table](docs/schema/data_by_table.md), [SQL](docs/schema/schema.sql) |
 | 2 | Data sourcing | Done | [Data-sourcing note](docs/data_sourcing_note.md) |
 | 3 | Data validation and quality | To do | |
 | 4 | EDA and feature engineering | To do | |
@@ -19,6 +19,8 @@ The model measures how much each ad channel adds to weekly sales after allowing 
 | 7 | Business readout | To do | |
 
 ## ER diagram
+
+16 tables and 116 columns at a brand × zone × week grain. After the mentor review, 10 duplicate attributes were removed and six macro factors added; columns that add value were kept.
 
 ![ER diagram](docs/schema/er_diagram.png)
 

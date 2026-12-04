@@ -16,6 +16,8 @@ Every field is real. Fields with no public data (distribution; outdoor, sampling
 | `er_diagram.mmd` | Same diagram as Mermaid; GitHub renders it (Appendix) |
 | `schema.sql` | Table definitions (SQLite and PostgreSQL) |
 | `data_dictionary.csv` | All 116 columns: type, key, description, source, sensitivity, unit, status |
+| `data_by_table.md` | For each table: columns present in Conjura, derived, downloaded, keys and not available |
+| `er_changes.png` | ER diagram changes after the mentor review (duplicates removed, macro factors added) |
 | `src/schema/schema_spec.py` | Single source that generates the files above (`make schema er`) |
 | `src/schema/validate_schema.py` | Loads a real Conjura brand into the schema and checks keys and totals (`make validate`) |
 
@@ -241,6 +243,10 @@ The mentor asked for **more macro factors** and **fewer repeated attributes**. O
 | `interest_rate_3m_pct` | Cost of borrowing; affects spending | OECD | 0 |
 | `fuel_price` | Household budget pressure | US EIA / UK weekly road fuel prices | 0 |
 | `covid_stringency_index` | Lockdowns that moved shopping online in 2020–2022 | OxCGRT (CC BY 4.0) | 0 |
+
+**What changed in the ER diagram:** red struck-through attributes are the duplicates removed, green attributes are the new macro factors, and bold borders mark the 7 changed entities.
+
+![ER diagram changes, 3 Dec to 4 Dec 2026](er_changes.png)
 
 **Removed: duplicate attributes** (each can be calculated from another attribute)
 

@@ -14,13 +14,9 @@ CREATE TABLE dim_source (
 
 -- dim_week: One row per ISO week (Monday start)  [Dimension; source: DERIVED]
 CREATE TABLE dim_week (
-    week_id INTEGER NOT NULL,  -- [P] Week key, YYYYWW (ISO year and week)
-    week_start_date DATE,  -- [P] Monday of the week
-    week_end_date DATE,  -- [P] Sunday of the week
-    iso_year INTEGER,  -- [P] ISO year
-    iso_week INTEGER,  -- [P] ISO week number 1-53
+    week_id INTEGER NOT NULL,  -- [P] Week key, YYYYWW; ISO year = week_id // 100, ISO week = week_id % 100
+    week_start_date DATE,  -- [P] Monday of the week; week end = start + 6 days
     month_start DATE,  -- [P] First day of the month containing week_start_date; joins monthly macro data
-    quarter INTEGER,  -- [P] Calendar quarter 1-4
     PRIMARY KEY (week_id)
 );
 
@@ -41,7 +37,6 @@ CREATE TABLE dim_brand (
     vertical TEXT,  -- [I] Industry vertical
     subvertical TEXT,  -- [I] Industry sub-vertical
     primary_country_code TEXT,  -- [I] Home market
-    reporting_currency TEXT,  -- [I] Currency of the brand-total zone
     PRIMARY KEY (brand_id)
 );
 
@@ -49,9 +44,7 @@ CREATE TABLE dim_brand (
 CREATE TABLE dim_channel (
     channel_id INTEGER NOT NULL,  -- [P] Channel key
     channel_code TEXT,  -- [P] e.g. META_INSTAGRAM, GOOGLE_PMAX, TV
-    platform TEXT,  -- [P] Google, Meta, TikTok, Offline
-    channel_group TEXT,  -- [P] search, shopping, social, video, display, tv, outdoor, sampling, retail_media
-    online_offline TEXT,  -- [P] 'online' or 'offline'
+    channel_group TEXT,  -- [P] search, shopping, social, video, display, tv, outdoor, sampling, retail_media; tv/outdoor/sampling = offline
     aquaveil_channel TEXT,  -- [P] Brief channel it stands in for: TV, YouTube, Instagram, Retail media, Outdoor, Sampling
     data_status TEXT,  -- [P] 'observed', 'prior_only' (TV) or 'not_available'
     PRIMARY KEY (channel_id)
@@ -71,7 +64,6 @@ CREATE TABLE dim_event (
 CREATE TABLE bridge_week_event (
     week_id INTEGER NOT NULL,  -- [P] Week the event falls in
     event_id INTEGER NOT NULL,  -- [P] Event
-    days_in_week INTEGER,  -- [P] Event days inside this week (1-7)
     PRIMARY KEY (week_id, event_id),
     FOREIGN KEY (week_id) REFERENCES dim_week(week_id),
     FOREIGN KEY (event_id) REFERENCES dim_event(event_id)
@@ -85,11 +77,7 @@ CREATE TABLE fact_sales_weekly (
     orders INTEGER,  -- [C] All purchases (orders)
     units INTEGER,  -- [C] Units sold
     gross_revenue REAL,  -- [C] Value at original price, before discount
-    gross_discount REAL,  -- [C] Discount given
-    net_revenue REAL,  -- [C] Model target: gross_revenue - gross_discount
-    first_orders INTEGER,  -- [C] First-time customer orders
-    first_net_revenue REAL,  -- [C] First-purchase revenue after discount
-    days_covered INTEGER,  -- [I] Days of data in the week; partial weeks (<7) are dropped
+    gross_discount REAL,  -- [C] Discount given; net revenue = gross_revenue - gross_discount (in model table)
     PRIMARY KEY (brand_id, zone_id, week_id),
     FOREIGN KEY (brand_id) REFERENCES dim_brand(brand_id),
     FOREIGN KEY (zone_id) REFERENCES dim_zone(zone_id),
@@ -104,7 +92,6 @@ CREATE TABLE fact_media_weekly (
     channel_id INTEGER NOT NULL,  -- [P] Channel
     spend REAL,  -- [C] Media spend; blank in source read as 0
     impressions INTEGER,  -- [I] Ad impressions
-    clicks INTEGER,  -- [I] Ad clicks
     PRIMARY KEY (brand_id, zone_id, week_id, channel_id),
     FOREIGN KEY (brand_id) REFERENCES dim_brand(brand_id),
     FOREIGN KEY (zone_id) REFERENCES dim_zone(zone_id),
@@ -118,11 +105,7 @@ CREATE TABLE fact_organic_weekly (
     zone_id INTEGER NOT NULL,  -- [I] Zone
     week_id INTEGER NOT NULL,  -- [P] Week
     email_clicks INTEGER,  -- [I] Owned-media clicks; usable as a control
-    direct_clicks INTEGER,  -- [I] Partly caused by ads; EDA only, not a control
-    branded_search_clicks INTEGER,  -- [I] Partly caused by ads; EDA only, not a control
-    organic_search_clicks INTEGER,  -- [I] Partly caused by ads; EDA only
-    referral_clicks INTEGER,  -- [I] Referral traffic
-    other_clicks INTEGER,  -- [I] All other traffic
+    branded_search_clicks INTEGER,  -- [I] Brand demand signal; partly caused by ads, so EDA only, not a control
     PRIMARY KEY (brand_id, zone_id, week_id),
     FOREIGN KEY (brand_id) REFERENCES dim_brand(brand_id),
     FOREIGN KEY (zone_id) REFERENCES dim_zone(zone_id),
@@ -154,12 +137,17 @@ CREATE TABLE fact_competitor_weekly (
     FOREIGN KEY (week_id) REFERENCES dim_week(week_id)
 );
 
--- fact_macro_monthly: Country x month  [Fact; source: OECD]
+-- fact_macro_monthly: Country x month  [Fact; source: OECD / OXCGRT / FUEL]
 CREATE TABLE fact_macro_monthly (
     country_code TEXT NOT NULL,  -- [P] Country
     month_start DATE NOT NULL,  -- [P] Month
-    cpi_index REAL,  -- [P] Consumer price index
-    cpi_yoy_pct REAL,  -- [P] CPI change vs same month last year
+    cpi_index REAL,  -- [P] Consumer price index (inflation); YoY change derived in features
+    unemployment_rate_pct REAL,  -- [P] Harmonised unemployment rate, seasonally adjusted
+    consumer_confidence_index REAL,  -- [P] Consumer confidence (long-term average = 100)
+    retail_sales_volume_index REAL,  -- [P] Retail trade volume: overall shopping demand
+    interest_rate_3m_pct REAL,  -- [P] 3-month interbank rate: cost of borrowing
+    fuel_price REAL,  -- [P] Monthly average retail fuel price (local currency per litre or gallon)
+    covid_stringency_index REAL,  -- [P] Monthly average COVID restriction level 0-100; 0 after Dec 2022
     PRIMARY KEY (country_code, month_start)
 );
 

@@ -27,11 +27,7 @@ erDiagram
     dim_week {
         integer week_id PK
         date week_start_date
-        date week_end_date
-        integer iso_year
-        integer iso_week
         date month_start
-        integer quarter
     }
     dim_zone {
         integer zone_id PK
@@ -46,14 +42,11 @@ erDiagram
         text vertical
         text subvertical
         text primary_country_code
-        text reporting_currency
     }
     dim_channel {
         integer channel_id PK
         text channel_code
-        text platform
         text channel_group
-        text online_offline
         text aquaveil_channel
         text data_status
     }
@@ -67,7 +60,6 @@ erDiagram
     bridge_week_event {
         integer week_id PK,FK
         integer event_id PK,FK
-        integer days_in_week
     }
     fact_sales_weekly {
         integer brand_id PK,FK
@@ -77,10 +69,6 @@ erDiagram
         integer units "SENSITIVE"
         real gross_revenue "SENSITIVE"
         real gross_discount "SENSITIVE"
-        real net_revenue "SENSITIVE"
-        integer first_orders "SENSITIVE"
-        real first_net_revenue "SENSITIVE"
-        integer days_covered
     }
     fact_media_weekly {
         integer brand_id PK,FK
@@ -89,18 +77,13 @@ erDiagram
         integer channel_id PK,FK
         real spend "SENSITIVE"
         integer impressions
-        integer clicks
     }
     fact_organic_weekly {
         integer brand_id PK,FK
         integer zone_id PK,FK
         integer week_id PK,FK
         integer email_clicks
-        integer direct_clicks
         integer branded_search_clicks
-        integer organic_search_clicks
-        integer referral_clicks
-        integer other_clicks
     }
     fact_distribution_weekly {
         integer brand_id PK,FK
@@ -120,7 +103,12 @@ erDiagram
         text country_code PK
         date month_start PK
         real cpi_index
-        real cpi_yoy_pct
+        real unemployment_rate_pct
+        real consumer_confidence_index
+        real retail_sales_volume_index
+        real interest_rate_3m_pct
+        real fuel_price
+        real covid_stringency_index
     }
     ref_fx_rate {
         text currency_code PK
@@ -158,6 +146,12 @@ erDiagram
         integer black_friday_flag
         real competitor_index
         real cpi_index_lag1m
+        real unemployment_rate_lag1m
+        real consumer_confidence_lag1m
+        real retail_sales_index_lag1m
+        real interest_rate_3m
+        real fuel_price
+        real covid_stringency
         integer email_clicks
         integer trend
         real sin_k_cos_k

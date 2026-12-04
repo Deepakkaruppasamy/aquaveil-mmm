@@ -18,8 +18,13 @@ SOURCES = [
      "CC BY 4.0", "Daily", "One-off download (data to 2 Jun 2024)"),
     ("NAGER", "Nager.Date public holidays API", "https://date.nager.at",
      "Free API (MIT-licensed project)", "Daily (event date)", "Yearly"),
-    ("OECD", "OECD Data Explorer - Consumer price indices", "https://data-explorer.oecd.org",
-     "OECD terms (free open data)", "Monthly", "Monthly"),
+    ("OECD", "OECD Data Explorer - Main Economic Indicators (CPI, unemployment, consumer confidence, retail trade, interest rates)",
+     "https://data-explorer.oecd.org", "OECD terms (free open data)", "Monthly", "Monthly"),
+    ("OXCGRT", "Oxford COVID-19 Government Response Tracker - Stringency Index",
+     "https://github.com/OxCGRT/covid-policy-dataset", "CC BY 4.0", "Daily (1 Jan 2020 - 31 Dec 2022)", "Static"),
+    ("FUEL", "National retail fuel prices (US EIA gasoline prices; UK weekly road fuel prices)",
+     "https://www.eia.gov/petroleum/gasdiesel/ ; https://www.gov.uk/government/statistics/weekly-road-fuel-prices",
+     "US public domain; UK Open Government Licence", "Weekly", "Weekly"),
     ("GTRENDS", "Google Trends", "https://trends.google.com",
      "Google terms of service", "Weekly", "Weekly"),
     ("ECB", "ECB euro foreign exchange reference rates",
@@ -138,11 +143,16 @@ T["fact_competitor_weekly"] = dict(group="Fact", grain="Brand x country x week x
     ("search_interest_index", "REAL", "", "Relative search interest 0-100", "Google Trends", P, "index 0-100"),
 ])
 
-T["fact_macro_monthly"] = dict(group="Fact", grain="Country x month", source="OECD", cols=[
+T["fact_macro_monthly"] = dict(group="Fact", grain="Country x month", source="OECD / OXCGRT / FUEL", cols=[
     ("country_code", "TEXT", "PK", "Country", "OECD REF_AREA", P, ""),
     ("month_start", "DATE", "PK", "Month", "OECD TIME_PERIOD", P, "date"),
-    ("cpi_index", "REAL", "", "Consumer price index", "OECD CPI", P, "index"),
-    ("cpi_yoy_pct", "REAL", "", "CPI change vs same month last year", "OECD CPI", P, "%"),
+    ("cpi_index", "REAL", "", "Consumer price index (inflation); YoY change derived in features", "OECD MEI", P, "index"),
+    ("unemployment_rate_pct", "REAL", "", "Harmonised unemployment rate, seasonally adjusted", "OECD MEI", P, "%"),
+    ("consumer_confidence_index", "REAL", "", "Consumer confidence (long-term average = 100)", "OECD MEI", P, "index"),
+    ("retail_sales_volume_index", "REAL", "", "Retail trade volume: overall shopping demand", "OECD MEI", P, "index"),
+    ("interest_rate_3m_pct", "REAL", "", "3-month interbank rate: cost of borrowing", "OECD MEI", P, "%"),
+    ("fuel_price", "REAL", "", "Monthly average retail fuel price (local currency per litre or gallon)", "US EIA / UK DESNZ", P, "currency per unit"),
+    ("covid_stringency_index", "REAL", "", "Monthly average COVID restriction level 0-100; 0 after Dec 2022", "OxCGRT", P, "index 0-100"),
 ])
 
 T["ref_fx_rate"] = dict(group="Reference", grain="One row per currency per model run", source="ECB", cols=[

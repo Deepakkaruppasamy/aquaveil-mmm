@@ -1,11 +1,11 @@
 # Schema and Data Design — Aquaveil MMM
 
-**Objective 1 · 3 December 2026**
+**Objective 1 · 3 December 2026 · updated 4 December 2026 after mentor review**
 
 The weekly modelling dataset has **one row per brand × zone × week**. It is built from 15 tables:
 
 - **Real sales and digital-media data** from Conjura.
-- **Public holidays, CPI, competitor search interest and exchange rates**, joined by week and country.
+- **Public holidays, seven macro indicators, competitor search interest and exchange rates**, joined by week and country. The macro indicators are CPI, unemployment, consumer confidence, retail sales, interest rate, fuel price and COVID restrictions.
 - **Published research**, used as priors and lift benchmarks.
 
 Every field is real. Fields with no public data (distribution; outdoor, sampling and quick-commerce media) stay in the schema and are marked "not available".
@@ -15,7 +15,7 @@ Every field is real. Fields with no public data (distribution; outdoor, sampling
 | `er_diagram.png` / `.svg` | ER diagram (sensitive fields in red) |
 | `er_diagram.mmd` | Same diagram as Mermaid; GitHub renders it (Appendix) |
 | `schema.sql` | Table definitions (SQLite and PostgreSQL) |
-| `data_dictionary.csv` | All 114 columns: type, key, description, source, sensitivity, unit, status |
+| `data_dictionary.csv` | All 108 columns: type, key, description, source, sensitivity, unit, status |
 | `src/schema/schema_spec.py` | Single source that generates the files above (`make schema er`) |
 | `src/schema/validate_schema.py` | Loads a real Conjura brand into the schema and checks keys and totals (`make validate`) |
 
@@ -28,13 +28,13 @@ Every field is real. Fields with no public data (distribution; outdoor, sampling
 | Model grain | Brand × zone × week | The brief asks for weekly sales by zone |
 | Media grain | Brand × zone × week × channel | Stored long; pivoted to one column per channel in the model view |
 | Week | ISO week, **Monday start**; `week_id` = YYYYWW | Standard and unambiguous across years |
-| Daily → weekly | Sum of daily values | Sales, spend, impressions and clicks are additive |
-| Partial weeks | Dropped (`days_covered < 7`) | A 3-day week would look like a sales drop |
+| Daily → weekly | Sum of daily values | Sales, spend and impressions are additive |
+| Partial weeks | Dropped (fewer than 7 days; checked at load, not stored) | A 3-day week would look like a sales drop |
 | Zone | Conjura territory: a country such as UK or US | Stands in for Aquaveil's Indian zones |
 | "All Territories" | `zone_type = 'brand_total'`. **Never modelled together with country zones** | It is the brand total in GBP and appears to include countries not listed separately (it is larger than UK + US converted), so adding it to UK + US double-counts |
 | Currency | Stored in each zone's own currency (GBP, USD…) | Avoids fake movement from exchange rates |
 | Currency conversion | Only when zones with different currencies are modelled together; one **fixed period-average rate** (`ref_fx_rate`) | Weekly rates would add noise unrelated to sales |
-| Missing media | A blank spend, click or impression cell is read as 0 (channel not running) | Conjura leaves inactive channels blank |
+| Missing media | A blank spend or impression cell is read as 0 (channel not running) | Conjura leaves inactive channels blank |
 | History | At least 104 weeks; last 12 weeks held out for testing | Brief and MMM practice |
 
 **Candidate brand** (Home & Interior Decor), loaded and checked:
@@ -53,7 +53,9 @@ Every field is real. Fields with no public data (distribution; outdoor, sampling
 |---|---|---|---|---|
 | [Conjura MMM dataset (Figshare 25314841, v3)](https://figshare.com/articles/dataset/Multi-Region_Marketing_Mix_Modeling_MMM_Dataset_for_Several_eCommerce_Brands/25314841) | `dim_brand`, `dim_zone`, `fact_sales_weekly`, `fact_media_weekly`, `fact_organic_weekly` | Daily, brand × territory | CC BY 4.0 | Loaded and checked |
 | [Nager.Date](https://date.nager.at) | `dim_event`, `bridge_week_event` | Daily (event date), country | Free API | To load |
-| [OECD Data Explorer – CPI](https://data-explorer.oecd.org) | `fact_macro_monthly` | Monthly, country | Free open data | To load |
+| [OECD Data Explorer – Main Economic Indicators](https://data-explorer.oecd.org) | `fact_macro_monthly`: CPI, unemployment, consumer confidence, retail trade volume, 3-month interest rate | Monthly, country | Free open data | To load |
+| [Oxford COVID-19 Government Response Tracker](https://github.com/OxCGRT/covid-policy-dataset) | `fact_macro_monthly`: COVID stringency index | Daily, country, 1 Jan 2020 – 31 Dec 2022 | CC BY 4.0 | To load |
+| [US EIA gasoline prices](https://www.eia.gov/petroleum/gasdiesel/) / [UK weekly road fuel prices](https://www.gov.uk/government/statistics/weekly-road-fuel-prices) | `fact_macro_monthly`: fuel price | Weekly, country | US public domain / UK Open Government Licence | To load |
 | [Google Trends](https://trends.google.com) | `fact_competitor_weekly` | Weekly (Sunday start), country | Google terms | To load |
 | [ECB reference rates](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html) | `ref_fx_rate` | Daily | Free with attribution | To load |
 | [Gordon et al. 2019](https://doi.org/10.1287/mksc.2018.1135) | `ref_lift_evidence` (Meta) | Study summary | Journal article | To record |
@@ -108,7 +110,8 @@ Every field is real. Fields with no public data (distribution; outdoor, sampling
 | `discount_rate` | `gross_discount ÷ gross_revenue` | Control (promotion) |
 | `holiday_flag`, `pre_holiday_flag`, `black_friday_flag` | `bridge_week_event` | Control (festival calendar) |
 | `competitor_index` | `fact_competitor_weekly` | Control (competitor activity) |
-| `cpi_index_lag1m` | `fact_macro_monthly` | Control (macro) |
+| `cpi_index_lag1m`, `unemployment_rate_lag1m`, `consumer_confidence_lag1m`, `retail_sales_index_lag1m` | `fact_macro_monthly`, previous month | Control (macro) |
+| `interest_rate_3m`, `fuel_price`, `covid_stringency` | `fact_macro_monthly`, same month | Control (macro) |
 | `email_clicks` | `fact_organic_weekly` | Control (owned media) |
 | `trend`, `sin_k`, `cos_k` (k = 1, 2) | `dim_week` | Trend and seasonality |
 
@@ -138,7 +141,7 @@ Solid crow's-foot lines are stored foreign keys. Dashed lines join on a shared a
 | `fact_sales_weekly` | `mmm_model_weekly` | 1 : 1 | `brand_id, zone_id, week_id` |
 
 **Rules**
-- `bridge_week_event` resolves the many-to-many between weeks and events. One week can hold several holidays, and one event can span two weeks.
+- `bridge_week_event` links weeks and events, because one week can hold several holidays. Holidays are single dates, so each falls in one week; multi-day events would need start and end dates.
 - `fact_media_weekly` is stored long, with one row per channel. Adding a channel adds rows, not columns.
 - A model uses either country zones or the brand total, never both.
 
@@ -149,18 +152,20 @@ Solid crow's-foot lines are stored foreign keys. Dashed lines join on a shared a
 | Driver | Native grain | Alignment to week | Lag in the model |
 |---|---|---|---|
 | Media spend | Daily | Sum to Monday week | **Carry-over (adstock)**: effect decays over up to 8 weeks; decay rate estimated per channel. Raw spend is stored unlagged |
-| Impressions, clicks | Daily | Sum to Monday week | None; used for checks, not as drivers |
+| Impressions | Daily | Sum to Monday week | None; used for checks, not as drivers |
 | Price (`avg_selling_price`) | Daily → weekly | Same week | 0 weeks |
 | Promotion (`discount_rate`) | Daily → weekly | Same week | 0 weeks; optional 1-week lag for a post-promotion dip |
 | Holidays | Event date | Week containing the date | 0 weeks, plus a **lead of 1 week** (`pre_holiday_flag`) for pre-Christmas buying |
 | Black Friday | Event date | Week containing the date | 0 weeks (EDA shows a November peak every year) |
 | Competitor search | Weekly, **Sunday start** | Shifted to the Monday week holding 6 of its 7 days | 0 weeks; 1-week lag tested |
-| CPI | Monthly | Each week takes its month via `month_start` | **1 month**, because CPI is published after the month ends and the planner can only use known values |
+| CPI, unemployment, consumer confidence, retail sales | Monthly | Each week takes its month via `month_start` | **1 month**, because they are published after the month ends and the planner can only use known values |
+| Interest rate, fuel price | Monthly average | Each week takes its month | 0 months; known in real time |
+| COVID stringency | Daily → monthly average | Each week takes its month | 0 months; 0 after Dec 2022 |
 | Email clicks | Daily | Sum to Monday week | 0 weeks |
 | Distribution | Not available | — | Would be 0 weeks |
-| Seasonality, trend | Derived | From `iso_week` | None |
+| Seasonality, trend | Derived | From `week_id` (ISO week = `week_id % 100`) | None |
 
-**Not used as controls:** `direct_clicks`, `branded_search_clicks` and `organic_search_clicks`. Ads drive part of this traffic, so using it as a control would hide part of the ad effect. These columns are kept for EDA only.
+**Not used as a control:** `branded_search_clicks`. Ads drive part of this traffic, so using it as a control would hide part of the ad effect; it is kept for EDA only. Direct, organic-search, referral and other clicks were removed (4 Dec).
 
 ---
 
@@ -168,9 +173,9 @@ Solid crow's-foot lines are stored foreign keys. Dashed lines join on a shared a
 
 | Class | Meaning | Fields |
 |---|---|---|
-| **Confidential** (commercially sensitive) | Would reveal the brand's sales, margins, prices or media plan to competitors | `orders`, `units`, `gross_revenue`, `gross_discount`, `net_revenue`, `first_orders`, `first_net_revenue`, `spend`, `avg_selling_price`, `discount_rate`, distribution %, own-brand lift results; also every model output: ROI, contributions, response curves, recommended budget |
-| **Internal** | Operational detail; low risk alone | Impressions, clicks, organic clicks, brand vertical, zone and currency, competitor term lists |
-| **Public** | Already public | Calendar, holidays, CPI, exchange rates, Google Trends indices, published study results |
+| **Confidential** (commercially sensitive) | Would reveal the brand's sales, margins, prices or media plan to competitors | `orders`, `units`, `gross_revenue`, `gross_discount`, `spend`, distribution %, own-brand lift results, and in the model table `net_revenue`, `spend_<channel>`, `avg_selling_price`, `discount_rate`; also every model output: ROI, contributions, response curves, recommended budget (14 columns) |
+| **Internal** | Operational detail; low risk alone | Impressions, email and branded-search clicks, brand vertical, zone and currency, competitor term lists |
+| **Public** | Already public | Calendar, holidays, macro indicators (CPI, unemployment, consumer confidence, retail sales, interest rate, fuel price, COVID stringency), exchange rates, Google Trends indices, published study results |
 
 **Handling rules**
 1. **Data dictionary:** flag every Confidential column (`sensitivity` column; red ■ in the ER diagram).
@@ -190,28 +195,27 @@ Solid crow's-foot lines are stored foreign keys. Dashed lines join on a shared a
 | Distribution | `fact_distribution_weekly` | Not available (online-only brand; no public data) |
 | Competitor activity | `fact_competitor_weekly` | Real (Google Trends proxy) |
 | Festival calendar | `dim_event`, `bridge_week_event` | Real (Nager.Date + retail events) |
-| Macro factors | `fact_macro_monthly` | Real (OECD CPI) |
+| Macro factors | `fact_macro_monthly` | Real: CPI, unemployment, consumer confidence, retail sales, interest rate (OECD); fuel price (EIA / UK); COVID stringency (OxCGRT) |
 | Lift tests | `ref_lift_evidence` | Real: natural experiments in Conjura + Gordon 2019 |
 
 ---
 
 ## 9. Checks run on real data
 
-`python src/schema/validate_schema.py data/raw/conjura_mmm_data.csv f7e5ba` (or `make validate`) loads the candidate brand into the schema (SQLite). Results:
+`python src/schema/validate_schema.py data/raw/conjura_mmm_data.csv <brand>` (or `make validate`) loads a brand into the schema (SQLite). Re-run on 4 December after the column changes:
 
-| Check | Result |
-|---|---|
-| Daily rows in | 2,880 |
-| Weeks (`dim_week`) | 156 |
-| `fact_sales_weekly` rows | 409 (3 zones) |
-| `fact_media_weekly` rows | 3,681 (409 × 9 channels) |
-| Partial weeks dropped | 4 |
-| Net revenue, daily vs weekly | 22,375,359.96 = 22,375,359.96 (difference 0) |
-| Spend, daily vs weekly | 3,381,844.09 = 3,381,844.09 (difference 0) |
-| Duplicate primary keys | 0 |
-| Foreign-key violations | 0 |
+| Check | df208255 (Face & Body Care, US) | f7e5ba (Home & Interior Decor) |
+|---|---|---|
+| Daily rows in | 1,276 | 2,880 |
+| `fact_sales_weekly` rows | 182 (brand total, USD) | 409 (UK, US, brand total) |
+| `fact_media_weekly` rows | 1,638 (182 × 9 channels) | 3,681 (409 × 9 channels) |
+| Partial weeks dropped | 1 | 4 |
+| Net revenue, daily = weekly | 29,001,571.13 = 29,001,571.13 | 22,375,359.96 = 22,375,359.96 |
+| Spend, daily = weekly | 9,063,943.04 = 9,063,943.04 | 3,381,844.09 = 3,381,844.09 |
+| Duplicate primary keys | 0 | 0 |
+| Foreign-key violations | 0 | 0 |
 
-Revenue and spend totals mix GBP and USD zones. They test the loading logic, not a business total.
+For f7e5ba, revenue and spend totals mix GBP and USD zones. They test the loading logic, not a business total.
 
 ## 10. Assumptions and open points
 
@@ -219,6 +223,39 @@ Revenue and spend totals mix GBP and USD zones. They test the loading logic, not
 - Google Trends, CPI, holidays and exchange rates are designed but **not loaded yet**. The workspace used today has no internet access, so they will be downloaded locally.
 - **Competitor terms** for the candidate brand still need to be chosen. Conjura is anonymised, so category terms are used, for example "home decor" and named rival retailers.
 - The 8-week maximum carry-over is a starting choice. The model estimates the actual decay.
+- **Not every macro indicator will enter the model.** With about 180 weeks, the model keeps only the few that add information, chosen by correlation and variance-inflation (VIF) checks in Objective 4. The schema stores all seven so the choice can be tested.
+
+---
+
+## 11. Changes after mentor review (4 December 2026)
+
+The mentor asked for **more macro factors** and **fewer repeated attributes**. Columns went from 114 to **108**: 12 added, 18 removed. Confidential columns went from 17 to 14.
+
+**Added: six macro factors** (`fact_macro_monthly`, plus lagged copies in `mmm_model_weekly`)
+
+| Column | What it captures | Source | Lag |
+|---|---|---|---|
+| `unemployment_rate_pct` | Job security; less spending when unemployment rises | OECD | 1 month |
+| `consumer_confidence_index` | How optimistic shoppers feel | OECD | 1 month |
+| `retail_sales_volume_index` | Overall shopping demand in the country | OECD | 1 month |
+| `interest_rate_3m_pct` | Cost of borrowing; affects spending | OECD | 0 |
+| `fuel_price` | Household budget pressure | US EIA / UK weekly road fuel prices | 0 |
+| `covid_stringency_index` | Lockdowns that moved shopping online in 2020–2022 | OxCGRT (CC BY 4.0) | 0 |
+
+**Removed: repeated or derivable attributes**
+
+| Table | Removed | Why |
+|---|---|---|
+| `dim_week` | `week_end_date`, `iso_year`, `iso_week`, `quarter` | All calculable from `week_id` and `week_start_date` |
+| `dim_brand` | `reporting_currency` | Same as the currency of the brand-total zone in `dim_zone` |
+| `dim_channel` | `platform`, `online_offline` | Platform is the prefix of `channel_code`; online/offline follows `channel_group` |
+| `bridge_week_event` | `days_in_week` | Always 1, because holidays are single dates |
+| `fact_sales_weekly` | `net_revenue`, `first_orders`, `first_net_revenue`, `days_covered` | Net revenue = gross revenue − discount (built in the model table); first-purchase figures are a subset not used by the model; days are only checked while loading |
+| `fact_media_weekly` | `clicks` | The brief asks for spend and impressions; clicks are not used |
+| `fact_organic_weekly` | `direct_clicks`, `organic_search_clicks`, `referral_clicks`, `other_clicks` | Not controls and not needed for EDA |
+| `fact_macro_monthly` | `cpi_yoy_pct` | Calculable from `cpi_index` |
+
+**Kept on purpose** (they look similar but carry different information): `gross_revenue` and `gross_discount` (both needed for net revenue and discount rate); `spend` and `impressions` (money vs exposure); numeric and weighted distribution (different measures); `value_low`, `value_mid`, `value_high` (a range, not repeats).
 
 ---
 
@@ -256,11 +293,7 @@ erDiagram
     dim_week {
         integer week_id PK
         date week_start_date
-        date week_end_date
-        integer iso_year
-        integer iso_week
         date month_start
-        integer quarter
     }
     dim_zone {
         integer zone_id PK
@@ -275,14 +308,11 @@ erDiagram
         text vertical
         text subvertical
         text primary_country_code
-        text reporting_currency
     }
     dim_channel {
         integer channel_id PK
         text channel_code
-        text platform
         text channel_group
-        text online_offline
         text aquaveil_channel
         text data_status
     }
@@ -296,7 +326,6 @@ erDiagram
     bridge_week_event {
         integer week_id PK,FK
         integer event_id PK,FK
-        integer days_in_week
     }
     fact_sales_weekly {
         integer brand_id PK,FK
@@ -306,10 +335,6 @@ erDiagram
         integer units "SENSITIVE"
         real gross_revenue "SENSITIVE"
         real gross_discount "SENSITIVE"
-        real net_revenue "SENSITIVE"
-        integer first_orders "SENSITIVE"
-        real first_net_revenue "SENSITIVE"
-        integer days_covered
     }
     fact_media_weekly {
         integer brand_id PK,FK
@@ -318,18 +343,13 @@ erDiagram
         integer channel_id PK,FK
         real spend "SENSITIVE"
         integer impressions
-        integer clicks
     }
     fact_organic_weekly {
         integer brand_id PK,FK
         integer zone_id PK,FK
         integer week_id PK,FK
         integer email_clicks
-        integer direct_clicks
         integer branded_search_clicks
-        integer organic_search_clicks
-        integer referral_clicks
-        integer other_clicks
     }
     fact_distribution_weekly {
         integer brand_id PK,FK
@@ -349,7 +369,12 @@ erDiagram
         text country_code PK
         date month_start PK
         real cpi_index
-        real cpi_yoy_pct
+        real unemployment_rate_pct
+        real consumer_confidence_index
+        real retail_sales_volume_index
+        real interest_rate_3m_pct
+        real fuel_price
+        real covid_stringency_index
     }
     ref_fx_rate {
         text currency_code PK
@@ -387,6 +412,12 @@ erDiagram
         integer black_friday_flag
         real competitor_index
         real cpi_index_lag1m
+        real unemployment_rate_lag1m
+        real consumer_confidence_lag1m
+        real retail_sales_index_lag1m
+        real interest_rate_3m
+        real fuel_price
+        real covid_stringency
         integer email_clicks
         integer trend
         real sin_k_cos_k

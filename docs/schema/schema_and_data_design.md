@@ -15,7 +15,7 @@ Every field is real. Fields with no public data (distribution; outdoor, sampling
 | `er_diagram.png` / `.svg` | ER diagram (sensitive fields in red) |
 | `er_diagram.mmd` | Same diagram as Mermaid; GitHub renders it (Appendix) |
 | `schema.sql` | Table definitions (SQLite and PostgreSQL) |
-| `data_dictionary.csv` | All 108 columns: type, key, description, source, sensitivity, unit, status |
+| `data_dictionary.csv` | All 116 columns: type, key, description, source, sensitivity, unit, status |
 | `src/schema/schema_spec.py` | Single source that generates the files above (`make schema er`) |
 | `src/schema/validate_schema.py` | Loads a real Conjura brand into the schema and checks keys and totals (`make validate`) |
 
@@ -165,7 +165,7 @@ Solid crow's-foot lines are stored foreign keys. Dashed lines join on a shared a
 | Distribution | Not available | — | Would be 0 weeks |
 | Seasonality, trend | Derived | From `week_id` (ISO week = `week_id % 100`) | None |
 
-**Not used as a control:** `branded_search_clicks`. Ads drive part of this traffic, so using it as a control would hide part of the ad effect; it is kept for EDA only. Direct, organic-search, referral and other clicks were removed (4 Dec).
+**Not used as a control:** `branded_search_clicks`. Ads drive part of this traffic, so using it as a control would hide part of the ad effect; it is kept for EDA only. Direct, organic-search, referral and other clicks are also kept for EDA only (traffic mix), not as controls.
 
 ---
 
@@ -173,8 +173,8 @@ Solid crow's-foot lines are stored foreign keys. Dashed lines join on a shared a
 
 | Class | Meaning | Fields |
 |---|---|---|
-| **Confidential** (commercially sensitive) | Would reveal the brand's sales, margins, prices or media plan to competitors | `orders`, `units`, `gross_revenue`, `gross_discount`, `spend`, distribution %, own-brand lift results, and in the model table `net_revenue`, `spend_<channel>`, `avg_selling_price`, `discount_rate`; also every model output: ROI, contributions, response curves, recommended budget (14 columns) |
-| **Internal** | Operational detail; low risk alone | Impressions, email and branded-search clicks, brand vertical, zone and currency, competitor term lists |
+| **Confidential** (commercially sensitive) | Would reveal the brand's sales, margins, prices or media plan to competitors | `orders`, `units`, `gross_revenue`, `gross_discount`, `first_orders`, `first_net_revenue`, `spend`, distribution %, own-brand lift results, and in the model table `net_revenue`, `spend_<channel>`, `avg_selling_price`, `discount_rate`; also every model output: ROI, contributions, response curves, recommended budget (16 columns) |
+| **Internal** | Operational detail; low risk alone | Impressions, ad clicks, organic and email clicks, days covered, brand vertical, zone and currency, competitor term lists |
 | **Public** | Already public | Calendar, holidays, macro indicators (CPI, unemployment, consumer confidence, retail sales, interest rate, fuel price, COVID stringency), exchange rates, Google Trends indices, published study results |
 
 **Handling rules**
@@ -229,7 +229,7 @@ For f7e5ba, revenue and spend totals mix GBP and USD zones. They test the loadin
 
 ## 11. Changes after mentor review (4 December 2026)
 
-The mentor asked for **more macro factors** and **fewer repeated attributes**. Columns went from 114 to **108**: 12 added, 18 removed. Confidential columns went from 17 to 14.
+The mentor asked for **more macro factors** and **fewer repeated attributes**. Only true duplicates were removed; columns that add value were kept. Columns went from 114 to **116**: 12 added, 10 removed. Confidential columns went from 17 to 16.
 
 **Added: six macro factors** (`fact_macro_monthly`, plus lagged copies in `mmm_model_weekly`)
 
@@ -242,18 +242,25 @@ The mentor asked for **more macro factors** and **fewer repeated attributes**. C
 | `fuel_price` | Household budget pressure | US EIA / UK weekly road fuel prices | 0 |
 | `covid_stringency_index` | Lockdowns that moved shopping online in 2020–2022 | OxCGRT (CC BY 4.0) | 0 |
 
-**Removed: repeated or derivable attributes**
+**Removed: duplicate attributes** (each can be calculated from another attribute)
 
-| Table | Removed | Why |
+| Table | Removed | Duplicate of |
 |---|---|---|
-| `dim_week` | `week_end_date`, `iso_year`, `iso_week`, `quarter` | All calculable from `week_id` and `week_start_date` |
-| `dim_brand` | `reporting_currency` | Same as the currency of the brand-total zone in `dim_zone` |
-| `dim_channel` | `platform`, `online_offline` | Platform is the prefix of `channel_code`; online/offline follows `channel_group` |
+| `dim_week` | `week_end_date`, `iso_year`, `iso_week`, `quarter` | `week_start_date` (+6 days, month) and `week_id` (YYYYWW) |
+| `dim_brand` | `reporting_currency` | `currency_code` of the brand-total zone in `dim_zone` |
+| `dim_channel` | `platform`, `online_offline` | Prefix of `channel_code`; `channel_group` |
 | `bridge_week_event` | `days_in_week` | Always 1, because holidays are single dates |
-| `fact_sales_weekly` | `net_revenue`, `first_orders`, `first_net_revenue`, `days_covered` | Net revenue = gross revenue − discount (built in the model table); first-purchase figures are a subset not used by the model; days are only checked while loading |
-| `fact_media_weekly` | `clicks` | The brief asks for spend and impressions; clicks are not used |
-| `fact_organic_weekly` | `direct_clicks`, `organic_search_clicks`, `referral_clicks`, `other_clicks` | Not controls and not needed for EDA |
-| `fact_macro_monthly` | `cpi_yoy_pct` | Calculable from `cpi_index` |
+| `fact_sales_weekly` | `net_revenue` | `gross_revenue` − `gross_discount` (built in the model table) |
+| `fact_macro_monthly` | `cpi_yoy_pct` | `cpi_index` (this month ÷ same month last year − 1) |
+
+**Kept because they add value** (not duplicates, though not model inputs)
+
+| Table | Columns | Value |
+|---|---|---|
+| `fact_sales_weekly` | `first_orders`, `first_net_revenue` | New-customer analysis: share of sales from new buyers, cost per new customer |
+| `fact_sales_weekly` | `days_covered` | Data-quality check: flags partial weeks |
+| `fact_media_weekly` | `clicks` | Click-through rate and cost per click in EDA |
+| `fact_organic_weekly` | `direct_clicks`, `organic_search_clicks`, `referral_clicks`, `other_clicks` | Traffic mix in EDA; shows how ads lift organic visits |
 
 **Kept on purpose** (they look similar but carry different information): `gross_revenue` and `gross_discount` (both needed for net revenue and discount rate); `spend` and `impressions` (money vs exposure); numeric and weighted distribution (different measures); `value_low`, `value_mid`, `value_high` (a range, not repeats).
 
@@ -335,6 +342,9 @@ erDiagram
         integer units "SENSITIVE"
         real gross_revenue "SENSITIVE"
         real gross_discount "SENSITIVE"
+        integer first_orders "SENSITIVE"
+        real first_net_revenue "SENSITIVE"
+        integer days_covered
     }
     fact_media_weekly {
         integer brand_id PK,FK
@@ -343,13 +353,18 @@ erDiagram
         integer channel_id PK,FK
         real spend "SENSITIVE"
         integer impressions
+        integer clicks
     }
     fact_organic_weekly {
         integer brand_id PK,FK
         integer zone_id PK,FK
         integer week_id PK,FK
         integer email_clicks
+        integer direct_clicks
         integer branded_search_clicks
+        integer organic_search_clicks
+        integer referral_clicks
+        integer other_clicks
     }
     fact_distribution_weekly {
         integer brand_id PK,FK

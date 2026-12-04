@@ -4,7 +4,7 @@ A Bayesian media mix model (MMM) and budget planner for Aquaveil, a fictional In
 
 The model measures how much each ad channel adds to weekly sales after allowing for price, promotions, seasonality, holidays and competitors. It captures how long each channel's effect lasts (carry-over) and where extra spend stops paying back (saturation). It then recommends the budget split that brings the most extra sales, with uncertainty ranges.
 
-**Real data only.** Sales and digital media come from the public [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841) (CC BY 4.0). Holidays, CPI and competitor search interest are added from public sources. See the [project brief](docs/project_brief.md) and the [data-sourcing note](docs/data_sourcing_note.md).
+**Real data only.** Sales and digital media come from the public [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841) (CC BY 4.0). Holidays, competitor search interest and seven macro factors (CPI, unemployment, consumer confidence, retail sales, interest rate, fuel price and COVID restrictions) are added from public sources. See the [project brief](docs/project_brief.md) and the [data-sourcing note](docs/data_sourcing_note.md).
 
 ## Progress
 

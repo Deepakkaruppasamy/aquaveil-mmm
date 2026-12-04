@@ -41,13 +41,9 @@ SOURCES = [
 T = {}
 
 T["dim_week"] = dict(group="Dimension", grain="One row per ISO week (Monday start)", source="DERIVED", cols=[
-    ("week_id", "INTEGER", "PK", "Week key, YYYYWW (ISO year and week)", "Derived from DATE_DAY", P, ""),
-    ("week_start_date", "DATE", "", "Monday of the week", "Derived", P, "date"),
-    ("week_end_date", "DATE", "", "Sunday of the week", "Derived", P, "date"),
-    ("iso_year", "INTEGER", "", "ISO year", "Derived", P, ""),
-    ("iso_week", "INTEGER", "", "ISO week number 1-53", "Derived", P, ""),
+    ("week_id", "INTEGER", "PK", "Week key, YYYYWW; ISO year = week_id // 100, ISO week = week_id % 100", "Derived from DATE_DAY", P, ""),
+    ("week_start_date", "DATE", "", "Monday of the week; week end = start + 6 days", "Derived", P, "date"),
     ("month_start", "DATE", "", "First day of the month containing week_start_date; joins monthly macro data", "Derived", P, "date"),
-    ("quarter", "INTEGER", "", "Calendar quarter 1-4", "Derived", P, ""),
 ])
 
 T["dim_zone"] = dict(group="Dimension", grain="One row per sales zone (territory)", source="CONJURA", cols=[
@@ -64,15 +60,12 @@ T["dim_brand"] = dict(group="Dimension", grain="One row per brand (organisation)
     ("vertical", "TEXT", "", "Industry vertical", "ORGANISATION_VERTICAL", I, ""),
     ("subvertical", "TEXT", "", "Industry sub-vertical", "ORGANISATION_SUBVERTICAL", I, ""),
     ("primary_country_code", "TEXT", "", "Home market", "ORGANISATION_PRIMARY_TERRITORY_NAME", I, ""),
-    ("reporting_currency", "TEXT", "", "Currency of the brand-total zone", "CURRENCY_CODE (All Territories rows)", I, "ISO 4217"),
 ])
 
 T["dim_channel"] = dict(group="Dimension", grain="One row per media channel, including channels with no data", source="DERIVED", cols=[
     ("channel_id", "INTEGER", "PK", "Channel key", "Surrogate", P, ""),
     ("channel_code", "TEXT", "", "e.g. META_INSTAGRAM, GOOGLE_PMAX, TV", "Source column prefix", P, ""),
-    ("platform", "TEXT", "", "Google, Meta, TikTok, Offline", "Derived", P, ""),
-    ("channel_group", "TEXT", "", "search, shopping, social, video, display, tv, outdoor, sampling, retail_media", "Derived", P, ""),
-    ("online_offline", "TEXT", "", "'online' or 'offline'", "Derived", P, ""),
+    ("channel_group", "TEXT", "", "search, shopping, social, video, display, tv, outdoor, sampling, retail_media; tv/outdoor/sampling = offline", "Derived", P, ""),
     ("aquaveil_channel", "TEXT", "", "Brief channel it stands in for: TV, YouTube, Instagram, Retail media, Outdoor, Sampling", "Mapping", P, ""),
     ("data_status", "TEXT", "", "'observed', 'prior_only' (TV) or 'not_available'", "Mapping", P, ""),
 ])
@@ -88,7 +81,6 @@ T["dim_event"] = dict(group="Dimension", grain="One row per holiday or event per
 T["bridge_week_event"] = dict(group="Bridge", grain="One row per event per week it falls in", source="DERIVED", cols=[
     ("week_id", "INTEGER", "PK, FK", "Week the event falls in", "dim_week", P, ""),
     ("event_id", "INTEGER", "PK, FK", "Event", "dim_event", P, ""),
-    ("days_in_week", "INTEGER", "", "Event days inside this week (1-7)", "Derived", P, "days"),
 ])
 
 T["fact_sales_weekly"] = dict(group="Fact", grain="Brand x zone x week", source="CONJURA", cols=[
@@ -98,11 +90,7 @@ T["fact_sales_weekly"] = dict(group="Fact", grain="Brand x zone x week", source=
     ("orders", "INTEGER", "", "All purchases (orders)", "SUM(ALL_PURCHASES)", C, "count"),
     ("units", "INTEGER", "", "Units sold", "SUM(ALL_PURCHASES_UNITS)", C, "count"),
     ("gross_revenue", "REAL", "", "Value at original price, before discount", "SUM(ALL_PURCHASES_ORIGINAL_PRICE)", C, "currency"),
-    ("gross_discount", "REAL", "", "Discount given", "SUM(ALL_PURCHASES_GROSS_DISCOUNT)", C, "currency"),
-    ("net_revenue", "REAL", "", "Model target: gross_revenue - gross_discount", "Derived", C, "currency"),
-    ("first_orders", "INTEGER", "", "First-time customer orders", "SUM(FIRST_PURCHASES)", C, "count"),
-    ("first_net_revenue", "REAL", "", "First-purchase revenue after discount", "SUM(FIRST_PURCHASES_ORIGINAL_PRICE - FIRST_PURCHASES_GROSS_DISCOUNT)", C, "currency"),
-    ("days_covered", "INTEGER", "", "Days of data in the week; partial weeks (<7) are dropped", "COUNT(DATE_DAY)", I, "days"),
+    ("gross_discount", "REAL", "", "Discount given; net revenue = gross_revenue - gross_discount (in model table)", "SUM(ALL_PURCHASES_GROSS_DISCOUNT)", C, "currency"),
 ])
 
 T["fact_media_weekly"] = dict(group="Fact", grain="Brand x zone x week x channel", source="CONJURA", cols=[
@@ -112,7 +100,6 @@ T["fact_media_weekly"] = dict(group="Fact", grain="Brand x zone x week x channel
     ("channel_id", "INTEGER", "PK, FK", "Channel", "dim_channel", P, ""),
     ("spend", "REAL", "", "Media spend; blank in source read as 0", "SUM(<CHANNEL>_SPEND)", C, "currency"),
     ("impressions", "INTEGER", "", "Ad impressions", "SUM(<CHANNEL>_IMPRESSIONS)", I, "count"),
-    ("clicks", "INTEGER", "", "Ad clicks", "SUM(<CHANNEL>_CLICKS)", I, "count"),
 ])
 
 T["fact_organic_weekly"] = dict(group="Fact", grain="Brand x zone x week", source="CONJURA", cols=[
@@ -120,11 +107,7 @@ T["fact_organic_weekly"] = dict(group="Fact", grain="Brand x zone x week", sourc
     ("zone_id", "INTEGER", "PK, FK", "Zone", "dim_zone", I, ""),
     ("week_id", "INTEGER", "PK, FK", "Week", "dim_week", P, ""),
     ("email_clicks", "INTEGER", "", "Owned-media clicks; usable as a control", "SUM(EMAIL_CLICKS)", I, "count"),
-    ("direct_clicks", "INTEGER", "", "Partly caused by ads; EDA only, not a control", "SUM(DIRECT_CLICKS)", I, "count"),
-    ("branded_search_clicks", "INTEGER", "", "Partly caused by ads; EDA only, not a control", "SUM(BRANDED_SEARCH_CLICKS)", I, "count"),
-    ("organic_search_clicks", "INTEGER", "", "Partly caused by ads; EDA only", "SUM(ORGANIC_SEARCH_CLICKS)", I, "count"),
-    ("referral_clicks", "INTEGER", "", "Referral traffic", "SUM(REFERRAL_CLICKS)", I, "count"),
-    ("other_clicks", "INTEGER", "", "All other traffic", "SUM(ALL_OTHER_CLICKS)", I, "count"),
+    ("branded_search_clicks", "INTEGER", "", "Brand demand signal; partly caused by ads, so EDA only, not a control", "SUM(BRANDED_SEARCH_CLICKS)", I, "count"),
 ])
 
 T["fact_distribution_weekly"] = dict(group="Fact (not populated)", grain="Brand x zone x week", source="DERIVED", cols=[
@@ -192,7 +175,7 @@ T["mmm_model_weekly"] = dict(group="Model view", grain="Brand x zone x week (wid
     ("brand_id", "INTEGER", "PK, FK", "Brand", "fact_sales_weekly", I, ""),
     ("zone_id", "INTEGER", "PK, FK", "Zone", "fact_sales_weekly", I, ""),
     ("week_id", "INTEGER", "PK, FK", "Week", "fact_sales_weekly", P, ""),
-    ("net_revenue", "REAL", "", "Target (KPI)", "fact_sales_weekly", C, "currency"),
+    ("net_revenue", "REAL", "", "Target (KPI): gross_revenue - gross_discount", "fact_sales_weekly", C, "currency"),
     ("spend_<channel>", "REAL", "", "One column per modelled channel (pivot); adstock and saturation applied in the model", "fact_media_weekly", C, "currency"),
     ("impressions_<channel>", "INTEGER", "", "One column per modelled channel", "fact_media_weekly", I, "count"),
     ("avg_selling_price", "REAL", "", "net_revenue / units", "fact_sales_weekly", C, "currency per unit"),
@@ -210,7 +193,7 @@ T["mmm_model_weekly"] = dict(group="Model view", grain="Brand x zone x week (wid
     ("covid_stringency", "REAL", "", "COVID restriction level, same month", "fact_macro_monthly", P, "index 0-100"),
     ("email_clicks", "INTEGER", "", "Owned-media control", "fact_organic_weekly", I, "count"),
     ("trend", "INTEGER", "", "Week number 1..N", "Derived", P, ""),
-    ("sin_k, cos_k", "REAL", "", "Yearly seasonality terms, k = 1..2", "Derived from iso_week", P, ""),
+    ("sin_k, cos_k", "REAL", "", "Yearly seasonality terms, k = 1..2", "Derived from week_id % 100", P, ""),
 ])
 
 # relationships: (parent, child, label, child_fk)

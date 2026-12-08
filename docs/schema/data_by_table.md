@@ -56,15 +56,14 @@ All 19 non-key columns are derived.
 
 Adstock (carry-over) and saturation are not stored. The model estimates them from weekly spend.
 
-## Brief items with partial or no data
+## Use-case items and business-story items
 
 | Brief item | Status | Where in the schema |
 |------------------------------|--------------------------------------------|------------------------------|
-| Promotion (discounts) | **Present** → discount_rate **derived** | fact_sales_weekly, mmm_model_weekly |
-| Other promotion types (display, leaflets, Buy-2-Get-1, trade deals) | **Not available**; only money discounts are recorded | Could be one extra column in fact_sales_weekly |
-| TV | **Not available** as weekly data; research prior used in the planner only | dim_channel row; ref_lift_evidence |
-| Outdoor, sampling, quick-commerce | **Not available** | dim_channel rows (seed rows added in Objective 3) |
-| Distribution | **Not available** (online brand) | fact_distribution_weekly (empty) |
+| Promotions (use case) | **Present** (gross discount) → discount_rate **derived**; the brief does not ask for promotion types | fact_sales_weekly, mmm_model_weekly |
+| TV (business story only) | **Not available** as weekly data; research prior used in the planner only | dim_channel row; ref_lift_evidence |
+| Outdoor, sampling, quick-commerce (business story only) | **Not available** | dim_channel rows (seed rows added in Objective 3) |
+| Distribution (use case) | **Not available** (online brand): the only use-case gap | fact_distribution_weekly (empty) |
 
 None of these affect the success criteria: the baseline MAPE is already 7.4%, lift checks use natural experiments and the Facebook study, and the planner works across the real digital channels. With real Aquaveil data, each one plugs into its ready place without redesigning.
 

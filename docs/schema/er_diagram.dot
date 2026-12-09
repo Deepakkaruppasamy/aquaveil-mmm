@@ -1,6 +1,6 @@
 digraph ER {
   graph [layout=neato, splines=true, overlap=false, sep="+12", fontname="Helvetica", pad=0.4,
-         label=<<B>Aquaveil MMM &#8212; weekly modelling schema (ER diagram)</B><BR/><FONT POINT-SIZE="11">Crow's-foot lines show one-to-many. <FONT COLOR="#B00020"><B>Red &#9632; = commercially sensitive</B></FONT>. Grey table = in schema, no public data.<BR/>Dashed line = joined on a shared attribute (country_code, month_start or currency_code), not a stored key. Lineage table dim_source omitted.</FONT>>, labelloc=t, fontsize=18];
+         label=<<B>Aquaveil MMM &#8212; weekly modelling schema (ER diagram)</B><BR/><FONT POINT-SIZE="11">Crow's-foot lines show one-to-many. <FONT COLOR="#B00020"><B>Red &#9632; = commercially sensitive</B></FONT>. Grey table = in schema, no public data.<BR/>Dashed line = joined on a shared attribute (country_code, month_start or currency_code), not a stored key. dim_source (list of data sources, no key links) not drawn.<BR/>Lags: CPI, unemployment, confidence and retail sales enter the model one month late (_lag1m); interest rate, fuel price and COVID stringency use the same month; ad carry-over (adstock) is estimated in the model.</FONT>>, labelloc=t, fontsize=18];
   node [shape=plain, fontname="Helvetica", fontsize=10];
   edge [color="#555555", arrowsize=0.8, fontname="Helvetica", fontsize=9, fontcolor="#333333"];
   dim_week [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="3" COLOR="#888888"><TR><TD COLSPAN="3" BGCOLOR="#DCE8F5"><B>dim_week</B><BR/><FONT POINT-SIZE="8">One row per ISO week (Monday start)</FONT></TD></TR><TR><TD ALIGN="LEFT">week_id</TD><TD ALIGN="LEFT"><FONT COLOR="#777777">integer</FONT></TD> <TD ALIGN="LEFT"><B>PK</B></TD></TR><TR><TD ALIGN="LEFT">week_start_date</TD><TD ALIGN="LEFT"><FONT COLOR="#777777">date</FONT></TD> <TD ALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT">month_start</TD><TD ALIGN="LEFT"><FONT COLOR="#777777">date</FONT></TD> <TD ALIGN="LEFT"> </TD></TR></TABLE>>];
@@ -56,6 +56,8 @@ digraph ER {
   dim_zone -> dim_event [dir=both, arrowtail=teetee, arrowhead=crowodot, style=dashed];
   dim_zone -> ref_fx_rate [dir=both, arrowtail=crowodot, arrowhead=teetee, style=dashed];
   dim_channel -> ref_lift_evidence [dir=both, arrowtail=teetee, arrowhead=crowodot];
-  dim_brand -> ref_lift_evidence [dir=both, arrowtail=teetee, arrowhead=crowodot, style=dashed];
+  dim_brand -> ref_lift_evidence [dir=both, arrowtail=teetee, arrowhead=crowodot];
+  dim_zone -> ref_lift_evidence [dir=both, arrowtail=teetee, arrowhead=crowodot, label="zone_id, control_zone_id"];
+  dim_week -> ref_lift_evidence [dir=both, arrowtail=teetee, arrowhead=crowodot, label="start_week_id, end_week_id"];
   fact_sales_weekly -> mmm_model_weekly [dir=both, arrowtail=teetee, arrowhead=teetee, label="1:1"];
 }

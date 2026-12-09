@@ -23,6 +23,8 @@ erDiagram
     dim_zone }o--|| ref_fx_rate : "N:1 via currency_code"
     dim_channel ||--o{ ref_lift_evidence : "1:N"
     dim_brand ||--o{ ref_lift_evidence : "1:N (optional)"
+    dim_zone ||--o{ ref_lift_evidence : "1:N (optional; zone_id, control_zone_id)"
+    dim_week ||--o{ ref_lift_evidence : "1:N (optional; start_week_id, end_week_id)"
     fact_sales_weekly ||--|| mmm_model_weekly : "1:1"
     dim_week {
         integer week_id PK

@@ -219,6 +219,8 @@ RELS = [
     ("dim_zone", "dim_event", "1:N via country_code"),
     ("dim_zone", "ref_fx_rate", "N:1 via currency_code"),
     ("dim_channel", "ref_lift_evidence", "1:N"), ("dim_brand", "ref_lift_evidence", "1:N (optional)"),
+    ("dim_zone", "ref_lift_evidence", "1:N (optional; zone_id, control_zone_id)"),
+    ("dim_week", "ref_lift_evidence", "1:N (optional; start_week_id, end_week_id)"),
     ("fact_sales_weekly", "mmm_model_weekly", "1:1"),
 ]
 
@@ -300,7 +302,7 @@ def write_dot():
     L = ['digraph ER {', '  graph [layout=neato, splines=true, overlap=false, sep="+12", fontname="Helvetica", pad=0.4,',
          '         label=<<B>Aquaveil MMM &#8212; weekly modelling schema (ER diagram)</B><BR/>'
          '<FONT POINT-SIZE="11">Crow\'s-foot lines show one-to-many. <FONT COLOR="#B00020"><B>Red &#9632; = commercially sensitive</B></FONT>. '
-         'Grey table = in schema, no public data.<BR/>Dashed line = joined on a shared attribute (country_code, month_start or currency_code), not a stored key. Lineage table dim_source omitted.</FONT>>, labelloc=t, fontsize=18];',
+         'Grey table = in schema, no public data.<BR/>Dashed line = joined on a shared attribute (country_code, month_start or currency_code), not a stored key. dim_source (list of data sources, no key links) not drawn.<BR/>Lags: CPI, unemployment, confidence and retail sales enter the model one month late (_lag1m); interest rate, fuel price and COVID stringency use the same month; ad carry-over (adstock) is estimated in the model.</FONT>>, labelloc=t, fontsize=18];',
          '  node [shape=plain, fontname="Helvetica", fontsize=10];',
          '  edge [color="#555555", arrowsize=0.8, fontname="Helvetica", fontsize=9, fontcolor="#333333"];']
     for t, spec in T.items():
@@ -333,8 +335,8 @@ def write_dot():
         elif parent == "fact_sales_weekly":
             L.append(f'  {parent} -> {child} [dir=both, arrowtail=teetee, arrowhead=teetee, label="1:1"];')
         else:
-            extra = ', style=dashed' if "via" in label or "optional" in label else ''
-            lab = ""
+            extra = ', style=dashed' if "via" in label else ''
+            lab = label.split("; ")[1].rstrip(")") if "; " in label else ""
             L.append(f'  {parent} -> {child} [dir=both, arrowtail=teetee, arrowhead=crowodot{extra}' + (f', label="{lab}"' if lab else '') + '];')
     L.append("}")
     (OUT / "er_diagram.dot").write_text("\n".join(L) + "\n")

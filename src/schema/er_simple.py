@@ -44,8 +44,9 @@ T = {
         ("PK FK", "zone_id", "INT", "E", 0), ("PK FK", "week_id", "INT", "E", 0),
         ("PK FK", "channel_id", "INT", "E", 0), ("", "spend", "DECIMAL", "D", 1),
         ("", "impressions", "INT", "D", 0)]),
-    "FACT_PRICE_PROMOTION": (FACT, "Zone × week", [
-        ("PK FK", "zone_id", "INT", "E", 0), ("PK FK", "week_id", "INT", "E", 0),
+    "FACT_PRICE_PROMOTION": (FACT, "Zone × week (one row per zone_id + week_id)", [
+        ("PK", "price_promotion_id", "INT", "E", 0),
+        ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
         ("", "list_price", "DECIMAL", "M", 1), ("", "gross_discount", "DECIMAL", "D", 1),
         ("", "avg_selling_price", "DECIMAL", "E", 1), ("", "discount_rate", "DECIMAL", "E", 1),
         ("", "promo_type", "TEXT", "M", 0)]),

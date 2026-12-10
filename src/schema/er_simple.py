@@ -38,7 +38,7 @@ T = {
     "FACT_WEEKLY_SALES": (FACT, "Zone × week", [
         ("PK FK", "zone_id", "INT", "E", 0), ("PK FK", "week_id", "INT", "E", 0),
         ("", "orders", "INT", "D", 1), ("", "units", "INT", "D", 1),
-        ("", "gross_revenue", "DECIMAL", "D", 1)]),
+        ("", "gross_sales", "DECIMAL", "D", 1), ("", "net_sales", "DECIMAL", "E", 1)]),
     "FACT_MEDIA": (FACT, "Zone × week × channel", [
         ("PK FK", "zone_id", "INT", "E", 0), ("PK FK", "week_id", "INT", "E", 0),
         ("PK FK", "channel_id", "INT", "E", 0), ("", "spend", "DECIMAL", "D", 1),
@@ -64,7 +64,7 @@ T = {
         ("", "covid_stringency", "DECIMAL", "J", 0)]),
     "WEEKLY_MODELLING_DATASET": (MODEL, "Zone × week (view built from the tables above, not stored twice)", [
         ("PK FK", "zone_id", "INT", "E", 0), ("PK FK", "week_id", "INT", "E", 0),
-        ("", "net_revenue (target)", "DECIMAL", "E", 1), ("", "spend_<channel>", "DECIMAL", "E", 1),
+        ("", "net_sales (target)", "DECIMAL", "E", 1), ("", "spend_<channel>", "DECIMAL", "E", 1),
         ("", "impressions_<channel>", "INT", "E", 0), ("", "avg_selling_price", "DECIMAL", "E", 1),
         ("", "discount_rate", "DECIMAL", "E", 1), ("", "distribution_pct", "DECIMAL", "M", 1),
         ("", "stockout_days", "INT", "M", 1),

@@ -17,7 +17,6 @@ CODES = {
     "E": ("Easy derivation", "#1b2b40", "#8fb4e0"),
     "J": ("Joined public data", "#3d2f12", "#e3b04f"),
     "M": ("Missing", "#421f1f", "#e07a7a"),
-    "B": ("Business rule", "#2f2a35", "#c9a6d6"),
 }
 DIM, FACT, MODEL, GREY = "#86b6d6", "#6fbfaa", "#e0a17a", "#8a8f94"
 
@@ -31,7 +30,7 @@ T = {
         ("", "month_start", "DATE", "E", 0)]),
     "DIM_CHANNEL": (DIM, "One row per media channel", [
         ("PK", "channel_id", "INT", "E", 0), ("", "channel_name", "TEXT", "D", 0),
-        ("", "channel_group", "TEXT", "E", 0), ("", "data_status", "TEXT", "B", 0)]),
+        ("", "channel_group", "TEXT", "E", 0)]),
     "DIM_FESTIVAL": (DIM, "One row per festival per zone", [
         ("PK", "festival_id", "INT", "E", 0), ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
         ("", "festival_name", "TEXT", "J", 0), ("", "festival_date", "DATE", "J", 0),
@@ -115,7 +114,7 @@ def legend():
     return ('<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="3">'
             '<TR><TD ALIGN="LEFT"><FONT COLOR="#9fc3e0" POINT-SIZE="32"><B>AQUAVEIL | MMM ER DIAGRAM</B></FONT></TD></TR>'
             '<TR><TD ALIGN="LEFT"><FONT COLOR="#d7dadd" POINT-SIZE="17">Media Mix Modelling &amp; Spend Planner | 11 entities | Weekly modelling dataset and its sources (Objective 1)</FONT></TD></TR>'
-            '<TR><TD ALIGN="LEFT"><FONT COLOR="#9aa0a6" POINT-SIZE="13">Src: D = direct from Conjura | E = easy derivation (keys, formulas) | J = joined public data | M = missing | B = business rule. '
+            '<TR><TD ALIGN="LEFT"><FONT COLOR="#9aa0a6" POINT-SIZE="13">Src: D = direct from Conjura | E = easy derivation (keys, formulas) | J = joined public data | M = missing. '
             '<FONT COLOR="#e05252">■</FONT> = commercially sensitive.</FONT></TD></TR>'
             '<TR><TD ALIGN="LEFT"><FONT COLOR="#9aa0a6" POINT-SIZE="13">Granularity: zone × week (macro: zone × month). Relationships: 1 zone : N weeks of facts; 1 zone : N festivals; 1 week : N festivals; 1 channel : N media rows. '
             'Lags: 4 macro factors enter one month late; ad carry-over is estimated in the model.</FONT></TD></TR>'

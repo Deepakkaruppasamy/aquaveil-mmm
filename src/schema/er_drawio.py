@@ -10,8 +10,7 @@ ns = {"__file__": str(Path(__file__).resolve().parent / "er_simple.py")}
 exec(open(ns["__file__"]).read().split("def esc")[0], ns)
 T, RELS = ns["T"], ns["RELS"]
 CODES = {"D": ("Direct (Conjura)", "#d4edda", "#1e6b34"), "E": ("Easy derivation", "#dbe7f5", "#24507f"),
-         "J": ("Joined public data", "#f6e7c4", "#7a5410"), "M": ("Missing", "#f6d5d5", "#8a2525"),
-         "B": ("Business rule", "#e6dcef", "#5b3c75")}
+         "J": ("Joined public data", "#f6e7c4", "#7a5410"), "M": ("Missing", "#f6d5d5", "#8a2525")}
 HEADC = {"#86b6d6": "#3d7fb0", "#6fbfaa": "#2a8f78", "#e0a17a": "#c46f3c", "#8a8f94": "#7d8287"}
 OUT = Path(__file__).resolve().parents[2] / "docs" / "schema"
 
@@ -123,7 +122,7 @@ for p, c, kind in RELS:
 cell("AQUAVEIL | MMM ER DIAGRAM", "text;html=1;fontSize=30;fontStyle=1;fontColor=#2b5d86;align=left;verticalAlign=top;", 40, 20, 900, 40)
 cell("Media Mix Modelling &amp; Spend Planner | 11 entities | Weekly modelling dataset and its sources (Objective 1)",
      "text;html=1;fontSize=16;fontColor=#2b3036;align=left;", 40, 64, 1100, 26)
-cell("Src: D = direct from Conjura | E = easy derivation | J = joined public data | M = missing | B = business rule. "
+cell("Src: D = direct from Conjura | E = easy derivation | J = joined public data | M = missing. "
      "<font color='#d12b2b'>■</font> = commercially sensitive. Grain: zone × week (macro: zone × month). "
      "Lags: 4 macro factors enter one month late; ad carry-over is estimated in the model.",
      "text;html=1;fontSize=12;fontColor=#5c646c;align=left;whiteSpace=wrap;", 40, 92, 1500, 36)

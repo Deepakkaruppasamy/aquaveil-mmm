@@ -272,6 +272,43 @@ The mentor asked for **more macro factors** and **fewer repeated attributes**. O
 
 ---
 
+## 12. Simple ER diagram (Objective 1 view, 10 December 2026)
+
+After the mentor asked for a simpler diagram, the ER diagram was redrawn to follow Objective 1 word for word. It lists every attribute the use case needs and marks the ones the dataset lacks as **M**, so the gaps are visible on the diagram itself. The detailed 16-table schema above stays as the physical design the code uses.
+
+![Simple ER diagram](er_diagram_simple.png)
+
+Editable version: [er_diagram_simple.drawio](er_diagram_simple.drawio) (open in diagrams.net). Regenerate with `make er-simple`; check keys with `make validate-er`.
+
+| Objective 1 item | Entity |
+|---|---|
+| Weekly modelling dataset | WEEKLY_MODELLING_DATASET (a view built from the tables, not stored twice) |
+| Sales by zone | FACT_WEEKLY_SALES + DIM_ZONE |
+| Media spend and impressions | FACT_MEDIA + DIM_CHANNEL |
+| Price and promotions | FACT_PRICE_PROMOTION |
+| Distribution | FACT_DISTRIBUTION |
+| Competitor activity | FACT_COMPETITOR |
+| Festival calendar | DIM_FESTIVAL |
+| Macro factors | FACT_MACRO_MONTHLY |
+| Weekly grain | DIM_WEEK |
+
+**Source codes:** D = direct from Conjura · E = easy derivation (keys, formulas) · J = joined public data · M = missing · B = business rule. Red ■ = commercially sensitive.
+
+**Needed by the use case but missing (M):**
+
+| Entity | Missing attributes |
+|---|---|
+| FACT_PRICE_PROMOTION | list_price, promo_type |
+| FACT_DISTRIBUTION | numeric_distribution_pct, weighted_distribution_pct, stockout_days |
+| FACT_COMPETITOR | competitor_name, competitor_ad_spend, competitor_price, competitor_promotion |
+| WEEKLY_MODELLING_DATASET | distribution_pct, stockout_days, competitor_ad_spend |
+
+**Keys:** 16 foreign keys, each pointing to the primary key of DIM_ZONE, DIM_WEEK or DIM_CHANNEL; checked in SQLite with 0 problems. FACT_MACRO_MONTHLY joins DIM_WEEK on month_start (dashed line: many weeks to one month), because month_start is not unique in DIM_WEEK.
+
+**Relationships:** 1 zone : N rows in every fact table and N festivals; 1 week : N rows in every weekly fact and N festivals; 1 channel : N media rows; N weeks : 1 macro month.
+
+**Not in the simple view (kept in the physical schema):** brand (one brand per model), organic clicks, exchange rates, lift evidence and the source list.
+
 ## Appendix: ER diagram (Mermaid, renders on GitHub)
 
 <details><summary>Show Mermaid source</summary>

@@ -20,7 +20,7 @@ The model measures how much each ad channel adds to weekly sales after allowing 
 
 ## ER diagram
 
-**Simple view (Objective 1):** 11 entities at a zone × week grain. Every attribute shows its key, type and source (D direct, E derived, J joined, M missing, B business rule), so missing data such as distribution and competitor activity is visible. [Editable draw.io file](docs/schema/er_diagram_simple.drawio).
+**Simple view (Objective 1):** 11 entities at a zone × week grain. Every attribute shows its key, type and source (D direct, E derived, J joined, M missing), so missing data such as distribution and competitor activity is visible. [Editable draw.io file](docs/schema/er_diagram_simple.drawio).
 
 ![Simple ER diagram](docs/schema/er_diagram_simple.png)
 

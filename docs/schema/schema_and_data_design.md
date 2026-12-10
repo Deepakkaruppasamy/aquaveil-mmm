@@ -292,7 +292,7 @@ Editable version: [er_diagram_simple.drawio](er_diagram_simple.drawio) (open in 
 | Macro factors | FACT_MACRO_MONTHLY |
 | Weekly grain | DIM_WEEK |
 
-**Source codes:** D = direct from Conjura · E = easy derivation (keys, formulas) · J = joined public data · M = missing · B = business rule. Red ■ = commercially sensitive.
+**Source codes:** D = direct from Conjura · E = easy derivation (keys, formulas) · J = joined public data · M = missing. Red ■ = commercially sensitive.
 
 **Needed by the use case but missing (M):**
 

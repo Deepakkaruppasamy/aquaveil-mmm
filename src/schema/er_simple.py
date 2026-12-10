@@ -41,9 +41,10 @@ T = {
         ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
         ("", "orders", "INT", "D", 1), ("", "units", "INT", "D", 1),
         ("", "gross_sales", "DECIMAL", "D", 1), ("", "net_sales", "DECIMAL", "E", 1)]),
-    "FACT_MEDIA": (FACT, "Zone × week × channel", [
-        ("PK FK", "zone_id", "INT", "E", 0), ("PK FK", "week_id", "INT", "E", 0),
-        ("PK FK", "channel_id", "INT", "E", 0), ("", "spend", "DECIMAL", "D", 1),
+    "FACT_MEDIA": (FACT, "Zone × week × channel (one row per zone_id + week_id + channel_id)", [
+        ("PK", "media_id", "INT", "E", 0),
+        ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
+        ("FK", "channel_id", "INT", "E", 0), ("", "spend", "DECIMAL", "D", 1),
         ("", "impressions", "INT", "D", 0)]),
     "FACT_PRICE_PROMOTION": (FACT, "Zone × week (one row per zone_id + week_id)", [
         ("PK", "price_promotion_id", "INT", "E", 0),
@@ -51,22 +52,26 @@ T = {
         ("", "list_price", "DECIMAL", "M", 1), ("", "gross_discount", "DECIMAL", "D", 1),
         ("", "avg_selling_price", "DECIMAL", "E", 1), ("", "discount_rate", "DECIMAL", "E", 1),
         ("", "promo_type", "TEXT", "M", 0)]),
-    "FACT_DISTRIBUTION": (GREY, "Zone × week (no public data)", [
-        ("PK FK", "zone_id", "INT", "E", 0), ("PK FK", "week_id", "INT", "E", 0),
+    "FACT_DISTRIBUTION": (GREY, "Zone × week (one row per zone_id + week_id; no public data)", [
+        ("PK", "distribution_id", "INT", "E", 0),
+        ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
         ("", "numeric_distribution_pct", "DECIMAL", "M", 1), ("", "weighted_distribution_pct", "DECIMAL", "M", 1),
         ("", "stockout_days", "INT", "M", 1)]),
-    "FACT_COMPETITOR": (FACT, "Zone × week × competitor", [
-        ("PK FK", "zone_id", "INT", "E", 0), ("PK FK", "week_id", "INT", "E", 0),
-        ("PK", "competitor_name", "TEXT", "M", 0), ("", "competitor_ad_spend", "DECIMAL", "M", 0),
+    "FACT_COMPETITOR": (FACT, "Zone × week × competitor (one row per zone_id + week_id + competitor)", [
+        ("PK", "competitor_activity_id", "INT", "E", 0),
+        ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
+        ("", "competitor_name", "TEXT", "M", 0), ("", "competitor_ad_spend", "DECIMAL", "M", 0),
         ("", "competitor_price", "DECIMAL", "M", 0), ("", "competitor_promotion", "BOOL", "M", 0)]),
-    "FACT_MACRO_MONTHLY": (FACT, "Zone (country) × month", [
-        ("PK FK", "zone_id", "INT", "E", 0), ("PK", "month_start", "DATE", "E", 0),
+    "FACT_MACRO_MONTHLY": (FACT, "Zone (country) × month (one row per zone_id + month_start)", [
+        ("PK", "macro_id", "INT", "E", 0),
+        ("FK", "zone_id", "INT", "E", 0), ("", "month_start", "DATE", "E", 0),
         ("", "cpi_index", "DECIMAL", "J", 0), ("", "unemployment_rate", "DECIMAL", "J", 0),
         ("", "consumer_confidence", "DECIMAL", "J", 0), ("", "retail_sales_index", "DECIMAL", "J", 0),
         ("", "interest_rate_3m", "DECIMAL", "J", 0), ("", "fuel_price", "DECIMAL", "J", 0),
         ("", "covid_stringency", "DECIMAL", "J", 0)]),
     "WEEKLY_MODELLING_DATASET": (MODEL, "Zone × week (view built from the tables above, not stored twice)", [
-        ("PK FK", "zone_id", "INT", "E", 0), ("PK FK", "week_id", "INT", "E", 0),
+        ("PK", "model_row_id", "INT", "E", 0),
+        ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
         ("", "net_sales (target)", "DECIMAL", "E", 1), ("", "spend_<channel>", "DECIMAL", "E", 1),
         ("", "impressions_<channel>", "INT", "E", 0), ("", "avg_selling_price", "DECIMAL", "E", 1),
         ("", "discount_rate", "DECIMAL", "E", 1), ("", "distribution_pct", "DECIMAL", "M", 1),

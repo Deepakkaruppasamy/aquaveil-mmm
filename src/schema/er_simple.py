@@ -35,8 +35,9 @@ T = {
         ("PK", "festival_id", "INT", "E", 0), ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
         ("", "festival_name", "TEXT", "J", 0), ("", "festival_date", "DATE", "J", 0),
         ("", "festival_type", "TEXT", "E", 0)]),
-    "FACT_WEEKLY_SALES": (FACT, "Zone × week", [
-        ("PK FK", "zone_id", "INT", "E", 0), ("PK FK", "week_id", "INT", "E", 0),
+    "FACT_WEEKLY_SALES": (FACT, "Zone × week (one row per zone_id + week_id)", [
+        ("PK", "sales_id", "INT", "E", 0),
+        ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
         ("", "orders", "INT", "D", 1), ("", "units", "INT", "D", 1),
         ("", "gross_sales", "DECIMAL", "D", 1), ("", "net_sales", "DECIMAL", "E", 1)]),
     "FACT_MEDIA": (FACT, "Zone × week × channel", [

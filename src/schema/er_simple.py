@@ -27,7 +27,8 @@ T = {
         ("", "country_code", "TEXT", "E", 0), ("", "currency_code", "TEXT", "D", 0)]),
     "DIM_WEEK": (DIM, "One row per week (Monday start)", [
         ("PK", "week_id", "INT", "E", 0), ("", "week_start_date", "DATE", "E", 0),
-        ("", "month_start", "DATE", "E", 0)]),
+        ("", "month_start", "DATE", "E", 0), ("", "week_of_year", "INT", "E", 0),
+        ("", "month_of_year", "INT", "E", 0), ("", "quarter", "INT", "E", 0)]),
     "DIM_CHANNEL": (DIM, "One row per media channel", [
         ("PK", "channel_id", "INT", "E", 0), ("", "channel_name", "TEXT", "D", 0),
         ("", "channel_group", "TEXT", "E", 0)]),

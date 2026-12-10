@@ -48,7 +48,6 @@ T = {
         ("PK FK", "zone_id", "INT", "E", 0), ("PK FK", "week_id", "INT", "E", 0),
         ("", "list_price", "DECIMAL", "M", 1), ("", "gross_discount", "DECIMAL", "D", 1),
         ("", "avg_selling_price", "DECIMAL", "E", 1), ("", "discount_rate", "DECIMAL", "E", 1),
-        ("", "discount_rate_last_week", "DECIMAL", "E", 1),
         ("", "promo_type", "TEXT", "M", 0)]),
     "FACT_DISTRIBUTION": (GREY, "Zone × week (no public data)", [
         ("PK FK", "zone_id", "INT", "E", 0), ("PK FK", "week_id", "INT", "E", 0),
@@ -68,8 +67,7 @@ T = {
         ("PK FK", "zone_id", "INT", "E", 0), ("PK FK", "week_id", "INT", "E", 0),
         ("", "net_sales (target)", "DECIMAL", "E", 1), ("", "spend_<channel>", "DECIMAL", "E", 1),
         ("", "impressions_<channel>", "INT", "E", 0), ("", "avg_selling_price", "DECIMAL", "E", 1),
-        ("", "discount_rate", "DECIMAL", "E", 1), ("", "discount_rate_last_week", "DECIMAL", "E", 1),
-        ("", "distribution_pct", "DECIMAL", "M", 1),
+        ("", "discount_rate", "DECIMAL", "E", 1), ("", "distribution_pct", "DECIMAL", "M", 1),
         ("", "stockout_days", "INT", "M", 1),
         ("", "competitor_ad_spend", "DECIMAL", "M", 0),
         ("", "festival_flag", "INT", "E", 0),
@@ -120,7 +118,7 @@ def legend():
             '<TR><TD ALIGN="LEFT"><FONT COLOR="#9aa0a6" POINT-SIZE="13">Src: D = direct from Conjura | E = easy derivation (keys, formulas) | J = joined public data | M = missing. '
             '<FONT COLOR="#e05252">■</FONT> = commercially sensitive.</FONT></TD></TR>'
             '<TR><TD ALIGN="LEFT"><FONT COLOR="#9aa0a6" POINT-SIZE="13">Granularity: zone × week (macro: zone × month). Relationships: 1 zone : N weeks of facts; 1 zone : N festivals; 1 week : N festivals; 1 channel : N media rows. '
-            'Lags: 4 macro factors enter one month late; discount rate also enters one week late; ad carry-over is estimated in the model.</FONT></TD></TR>'
+            'Lags: 4 macro factors enter one month late; ad carry-over is estimated in the model.</FONT></TD></TR>'
             f'<TR><TD ALIGN="LEFT"><TABLE BORDER="0" CELLSPACING="0"><TR>{cells}</TR></TABLE></TD></TR></TABLE>')
 
 

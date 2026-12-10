@@ -124,7 +124,7 @@ cell("Media Mix Modelling &amp; Spend Planner | 11 entities | Weekly modelling d
      "text;html=1;fontSize=16;fontColor=#2b3036;align=left;", 40, 64, 1100, 26)
 cell("Src: D = direct from Conjura | E = easy derivation | J = joined public data | M = missing. "
      "<font color='#d12b2b'>■</font> = commercially sensitive. Grain: zone × week (macro: zone × month). "
-     "Lags: 4 macro factors enter one month late; discount rate also enters one week late; ad carry-over is estimated in the model.",
+     "Lags: 4 macro factors enter one month late; ad carry-over is estimated in the model.",
      "text;html=1;fontSize=12;fontColor=#5c646c;align=left;whiteSpace=wrap;", 40, 92, 1500, 36)
 cell("Lines: <font color='#9b59b6'><b>purple</b></font> = DIM_CHANNEL | <font color='#2e86c1'><b>blue</b></font> = DIM_ZONE | "
      "<font color='#28a06e'><b>green</b></font> = DIM_WEEK | <font color='#d68910'><b>orange dashed</b></font> = month join (many weeks : 1 month). "

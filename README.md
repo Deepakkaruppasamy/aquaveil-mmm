@@ -10,7 +10,7 @@ The model measures how much each ad channel adds to weekly sales after allowing 
 
 | # | Objective | Status | Output |
 |---|---|---|---|
-| 1 | Schema and data design | Done | [Design doc](docs/schema/schema_and_data_design.md), [ER diagram](docs/schema/er_diagram.png), [changes after review](docs/schema/er_changes.png), [data dictionary](docs/schema/data_dictionary.csv), [data by table](docs/schema/data_by_table.md), [SQL](docs/schema/schema.sql) |
+| 1 | Schema and data design | Done | [Design doc](docs/schema/schema_and_data_design.md), [simple ER diagram](docs/schema/er_diagram_simple.png), [full ER diagram](docs/schema/er_diagram.png), [changes after review](docs/schema/er_changes.png), [data dictionary](docs/schema/data_dictionary.csv), [data by table](docs/schema/data_by_table.md), [SQL](docs/schema/schema.sql) |
 | 2 | Data sourcing | Done | [Data-sourcing note](docs/data_sourcing_note.md) |
 | 3 | Data validation and quality | To do | |
 | 4 | EDA and feature engineering | To do | |
@@ -20,9 +20,11 @@ The model measures how much each ad channel adds to weekly sales after allowing 
 
 ## ER diagram
 
-16 tables and 116 columns at a brand × zone × week grain. After the mentor review, 10 duplicate attributes were removed and six macro factors added; columns that add value were kept.
+**Simple view (Objective 1):** 11 entities at a zone × week grain. Every attribute shows its key, type and source (D direct, E derived, J joined, M missing, B business rule), so missing data such as distribution and competitor activity is visible. [Editable draw.io file](docs/schema/er_diagram_simple.drawio).
 
-![ER diagram](docs/schema/er_diagram.png)
+![Simple ER diagram](docs/schema/er_diagram_simple.png)
+
+**Detailed physical schema:** 16 tables and 116 columns at a brand × zone × week grain, used by the code. See the [full ER diagram](docs/schema/er_diagram.png) and the [design doc](docs/schema/schema_and_data_design.md).
 
 ## Repository layout
 
@@ -50,6 +52,7 @@ pip install -r requirements.txt
 make data       # download Conjura data into data/raw/
 make validate   # load the candidate brand into the schema and check keys and totals
 make schema er  # regenerate schema files and the ER diagram (needs Graphviz)
+make er-simple validate-er  # simple ER diagram (PNG, SVG, draw.io) and its key check
 ```
 
 ## Data attribution

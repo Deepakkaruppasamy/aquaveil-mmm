@@ -60,4 +60,4 @@ Brand `df208255` · 1 zone · 182 full weeks (23 Nov 2020 – 19 May 2024) · ge
 
 ## Columns still empty
 
-`covid_stringency (110 of 182 weeks)`
+None

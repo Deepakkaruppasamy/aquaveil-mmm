@@ -70,7 +70,8 @@ def main() -> None:
 
     # Trend and yearly seasonality (two harmonics of the week of the year)
     m = m.sort_values(keys).reset_index(drop=True)
-    m["trend"] = m.groupby("zone_id").cumcount()
+    order = {w: i for i, w in enumerate(sorted(weeks["week_id"]))}       # same calendar for every zone
+    m["trend"] = m["week_id"].map(order)
     angle = 2 * np.pi * m["week_of_year"] / 52.1775
     m["season_sin_1"], m["season_cos_1"] = np.sin(angle).round(6), np.cos(angle).round(6)
     m["season_sin_2"], m["season_cos_2"] = np.sin(2 * angle).round(6), np.cos(2 * angle).round(6)

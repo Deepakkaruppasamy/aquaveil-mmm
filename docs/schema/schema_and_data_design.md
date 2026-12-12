@@ -274,7 +274,7 @@ The mentor asked for **more macro factors** and **fewer repeated attributes**. O
 
 ## 12. Simple ER diagram (Objective 1 view, 10 December 2026)
 
-After the mentor asked for a simpler diagram, the ER diagram was redrawn to follow Objective 1 word for word. It lists every attribute the use case needs and marks the ones the dataset lacks as **M**, so the gaps are visible on the diagram itself. The detailed 16-table schema above stays as the physical design the code uses.
+After the mentor asked for a simpler diagram, the ER diagram was redrawn to follow Objective 1 word for word. It lists every attribute the use case needs. Attributes the Conjura dataset lacks were first marked **M** (missing); on 12 December 2026 they were filled with labelled synthetic data and are now marked **S**, so the gaps stay visible on the diagram itself. The detailed 16-table schema above stays as the physical design the code uses.
 
 ![Simple ER diagram](er_diagram_simple.png)
 
@@ -292,12 +292,13 @@ Editable version: [er_diagram_simple.drawio](er_diagram_simple.drawio) (open in 
 | Macro factors | FACT_MACRO_MONTHLY |
 | Weekly grain | DIM_WEEK |
 
-**Source codes:** D = direct from Conjura · E = easy derivation (keys, formulas) · J = joined public data · M = missing. Red ■ = commercially sensitive.
+**Source codes:** D = direct from Conjura · E = easy derivation (keys, formulas) · J = joined public data · S = synthetic (generated; real sales unchanged) · D/S = direct for online channels, synthetic for offline channels. Red ■ = commercially sensitive.
 
-**Needed by the use case but missing (M):**
+**Missing in Conjura, generated as synthetic data (S)** (see [synthetic data assumptions](../data/synthetic_data_assumptions.md)):
 
-| Entity | Missing attributes |
+| Entity | Synthetic attributes |
 |---|---|
+| FACT_MEDIA | spend and impressions of the offline channels TV, OUTDOOR, SAMPLING (D/S) |
 | FACT_PRICE_PROMOTION | list_price, promo_type |
 | FACT_DISTRIBUTION | numeric_distribution_pct, weighted_distribution_pct, stockout_days |
 | FACT_COMPETITOR | competitor_name, competitor_ad_spend, competitor_price, competitor_promotion |

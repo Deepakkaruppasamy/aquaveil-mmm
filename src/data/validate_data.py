@@ -84,6 +84,8 @@ def main() -> None:
     check("stockout_days between 0 and 7", d["stockout_days"].between(0, 7).all())
     check("list_price never below avg_selling_price", (p["list_price"] >= p["avg_selling_price"]).all())
     check("discount_rate between 0 and 1", p["discount_rate"].between(0, 1).all())
+    check("avg_selling_price = avg_unit_value x (1 - discount_rate)",
+          (p["avg_selling_price"] - p["avg_unit_value"] * (1 - p["discount_rate"])).abs().max() < 0.01)
 
     # Modelling dataset consistent with the tables
     check("Modelling dataset: one row per zone and week, same weeks as sales",

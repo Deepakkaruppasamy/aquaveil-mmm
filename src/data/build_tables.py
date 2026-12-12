@@ -79,6 +79,8 @@ def main(brand: str = BRAND) -> None:
                        "list_price": pd.NA,
                        "gross_discount": s["ALL_PURCHASES_GROSS_DISCOUNT"].round(2),
                        "avg_selling_price": (sales["net_sales"] / sales["units"]).round(4),
+                       # value of an item before discount: moves with the product mix, not with promotions
+                       "avg_unit_value": (s["ALL_PURCHASES_ORIGINAL_PRICE"] / s["ALL_PURCHASES_UNITS"]).round(4),
                        "discount_rate": (s["ALL_PURCHASES_GROSS_DISCOUNT"] / s["ALL_PURCHASES_ORIGINAL_PRICE"]).round(6),
                        "promo_type": pd.NA})
 

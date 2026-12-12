@@ -154,13 +154,13 @@
 <!-- DIM_ZONE&#45;&gt;DIM_FESTIVAL -->
 <g id="edge7" class="edge">
 <title>DIM_ZONE&#45;&gt;DIM_FESTIVAL</title>
-<path fill="none" stroke="#8a9096" stroke-width="1.4" d="M632.6,-1007.75C632.6,-1007.75 648.5,-1007.75 648.5,-1007.75 648.5,-1007.75 648.5,-1164 648.5,-1164 648.5,-1164 911.4,-1164 911.4,-1164"/>
-<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="623.6,-1012.75 623.6,-1002.75 625.6,-1002.75 625.6,-1012.75 623.6,-1012.75"/>
-<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="622.6,-1007.75 627.6,-1007.75 "/>
-<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="628.6,-1012.75 628.6,-1002.75 630.6,-1002.75 630.6,-1012.75 628.6,-1012.75"/>
-<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="627.6,-1007.75 632.6,-1007.75 "/>
-<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="919.4,-1164 929.4,-1168.5 924.4,-1164 929.4,-1164 929.4,-1164 929.4,-1164 924.4,-1164 929.4,-1159.5 919.4,-1164 919.4,-1164"/>
-<ellipse fill="none" stroke="#8a9096" stroke-width="1.4" cx="915.4" cy="-1164" rx="4" ry="4"/>
+<path fill="none" stroke="#8a9096" stroke-width="1.4" d="M632.63,-1029.12C632.63,-1029.12 643.5,-1029.12 643.5,-1029.12 643.5,-1029.12 643.5,-1164 643.5,-1164 643.5,-1164 911.34,-1164 911.34,-1164"/>
+<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="623.63,-1034.13 623.63,-1024.13 625.63,-1024.13 625.63,-1034.13 623.63,-1034.13"/>
+<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="622.63,-1029.12 627.63,-1029.13 "/>
+<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="628.63,-1034.13 628.63,-1024.13 630.63,-1024.13 630.63,-1034.13 628.63,-1034.13"/>
+<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="627.63,-1029.13 632.63,-1029.13 "/>
+<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="919.34,-1164 929.34,-1168.5 924.34,-1164 929.34,-1164 929.34,-1164 929.34,-1164 924.34,-1164 929.34,-1159.5 919.34,-1164 919.34,-1164"/>
+<ellipse fill="none" stroke="#8a9096" stroke-width="1.4" cx="915.34" cy="-1164" rx="4" ry="4"/>
 </g>
 <!-- FACT_WEEKLY_SALES -->
 <g id="node5" class="node">
@@ -321,13 +321,13 @@
 <!-- DIM_ZONE&#45;&gt;FACT_MEDIA -->
 <g id="edge2" class="edge">
 <title>DIM_ZONE&#45;&gt;FACT_MEDIA</title>
-<path fill="none" stroke="#8a9096" stroke-width="1.4" d="M632.59,-1029.12C632.59,-1029.12 638.5,-1029.12 638.5,-1029.12 638.5,-1029.12 638.5,-2207.83 638.5,-2207.83 638.5,-2207.83 814.85,-2207.83 814.85,-2207.83"/>
-<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="623.59,-1034.13 623.59,-1024.13 625.59,-1024.13 625.59,-1034.13 623.59,-1034.13"/>
-<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="622.59,-1029.12 627.59,-1029.13 "/>
-<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="628.59,-1034.13 628.59,-1024.13 630.59,-1024.13 630.59,-1034.13 628.59,-1034.13"/>
-<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="627.59,-1029.13 632.59,-1029.13 "/>
-<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="822.85,-2207.83 832.85,-2212.33 827.85,-2207.83 832.85,-2207.83 832.85,-2207.83 832.85,-2207.83 827.85,-2207.83 832.85,-2203.33 822.85,-2207.83 822.85,-2207.83"/>
-<ellipse fill="none" stroke="#8a9096" stroke-width="1.4" cx="818.85" cy="-2207.83" rx="4" ry="4"/>
+<path fill="none" stroke="#8a9096" stroke-width="1.4" d="M632.82,-1007.75C632.82,-1007.75 690.5,-1007.75 690.5,-1007.75 690.5,-1007.75 690.5,-2203.67 690.5,-2203.67 690.5,-2203.67 814.79,-2203.67 814.79,-2203.67"/>
+<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="623.82,-1012.75 623.82,-1002.75 625.82,-1002.75 625.82,-1012.75 623.82,-1012.75"/>
+<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="622.82,-1007.75 627.82,-1007.75 "/>
+<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="628.82,-1012.75 628.82,-1002.75 630.82,-1002.75 630.82,-1012.75 628.82,-1012.75"/>
+<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="627.82,-1007.75 632.82,-1007.75 "/>
+<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="822.79,-2203.67 832.79,-2208.17 827.79,-2203.67 832.79,-2203.67 832.79,-2203.67 832.79,-2203.67 827.79,-2203.67 832.79,-2199.17 822.79,-2203.67 822.79,-2203.67"/>
+<ellipse fill="none" stroke="#8a9096" stroke-width="1.4" cx="818.79" cy="-2203.67" rx="4" ry="4"/>
 </g>
 <!-- FACT_PRICE_PROMOTION -->
 <g id="node7" class="node">
@@ -692,13 +692,13 @@
 <!-- DIM_ZONE&#45;&gt;FACT_MACRO_MONTHLY -->
 <g id="edge6" class="edge">
 <title>DIM_ZONE&#45;&gt;FACT_MACRO_MONTHLY</title>
-<path fill="none" stroke="#8a9096" stroke-width="1.4" d="M632.64,-986.38C632.64,-986.38 701.5,-986.38 701.5,-986.38 701.5,-986.38 701.5,-1951.83 701.5,-1951.83 701.5,-1951.83 838.86,-1951.83 838.86,-1951.83"/>
-<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="623.64,-991.38 623.64,-981.38 625.64,-981.38 625.64,-991.38 623.64,-991.38"/>
-<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="622.64,-986.38 627.64,-986.38 "/>
-<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="628.64,-991.38 628.64,-981.38 630.64,-981.38 630.64,-991.38 628.64,-991.38"/>
-<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="627.64,-986.38 632.64,-986.38 "/>
-<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="846.86,-1951.83 856.86,-1956.33 851.86,-1951.83 856.86,-1951.83 856.86,-1951.83 856.86,-1951.83 851.86,-1951.83 856.86,-1947.33 846.86,-1951.83 846.86,-1951.83"/>
-<ellipse fill="none" stroke="#8a9096" stroke-width="1.4" cx="842.86" cy="-1951.83" rx="4" ry="4"/>
+<path fill="none" stroke="#8a9096" stroke-width="1.4" d="M632.68,-986.38C632.68,-986.38 722.5,-986.38 722.5,-986.38 722.5,-986.38 722.5,-1951.83 722.5,-1951.83 722.5,-1951.83 838.71,-1951.83 838.71,-1951.83"/>
+<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="623.68,-991.38 623.68,-981.38 625.68,-981.38 625.68,-991.38 623.68,-991.38"/>
+<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="622.68,-986.38 627.68,-986.38 "/>
+<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="628.68,-991.38 628.68,-981.38 630.68,-981.38 630.68,-991.38 628.68,-991.38"/>
+<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="627.68,-986.38 632.68,-986.38 "/>
+<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="846.71,-1951.83 856.71,-1956.33 851.71,-1951.83 856.71,-1951.83 856.71,-1951.83 856.71,-1951.83 851.71,-1951.83 856.71,-1947.33 846.71,-1951.83 846.71,-1951.83"/>
+<ellipse fill="none" stroke="#8a9096" stroke-width="1.4" cx="842.71" cy="-1951.83" rx="4" ry="4"/>
 </g>
 <!-- WEEKLY_MODELLING_DATASET -->
 <g id="node11" class="node">
@@ -750,8 +750,8 @@
 <polygon fill="#1b1e21" stroke="transparent" points="788.5,-1639 788.5,-1664 822.5,-1664 822.5,-1639 788.5,-1639"/>
 <text text-anchor="start" x="793.5" y="-1647.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
 <polygon fill="#1b1e21" stroke="transparent" points="822.5,-1639 822.5,-1664 1180.5,-1664 1180.5,-1639 822.5,-1639"/>
-<text text-anchor="start" x="827.5" y="-1649.4" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#e6e8ea">spend_&lt;channel&gt; </text>
-<text text-anchor="start" x="940.5" y="-1649.4" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#e05252">■</text>
+<text text-anchor="start" x="827.5" y="-1649.4" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#e6e8ea">spend_&lt;model_group&gt; </text>
+<text text-anchor="start" x="971.5" y="-1649.4" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#e05252">■</text>
 <polygon fill="#1b1e21" stroke="transparent" points="1180.5,-1639 1180.5,-1664 1239.5,-1664 1239.5,-1639 1180.5,-1639"/>
 <text text-anchor="start" x="1185.5" y="-1648.7" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b8bdc2">DECIMAL</text>
 <polygon fill="#1b2b40" stroke="transparent" points="1239.5,-1639 1239.5,-1664 1270.5,-1664 1270.5,-1639 1239.5,-1639"/>
@@ -759,7 +759,7 @@
 <polygon fill="#202427" stroke="transparent" points="788.5,-1614 788.5,-1639 822.5,-1639 822.5,-1614 788.5,-1614"/>
 <text text-anchor="start" x="793.5" y="-1622.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
 <polygon fill="#202427" stroke="transparent" points="822.5,-1614 822.5,-1639 1180.5,-1639 1180.5,-1614 822.5,-1614"/>
-<text text-anchor="start" x="827.5" y="-1623.4" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#e6e8ea">impressions_&lt;channel&gt;</text>
+<text text-anchor="start" x="827.5" y="-1623.4" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#e6e8ea">impressions_&lt;model_group&gt;</text>
 <polygon fill="#202427" stroke="transparent" points="1180.5,-1614 1180.5,-1639 1239.5,-1639 1239.5,-1614 1180.5,-1614"/>
 <text text-anchor="start" x="1185.5" y="-1623.7" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b8bdc2">INT</text>
 <polygon fill="#1b2b40" stroke="transparent" points="1239.5,-1614 1239.5,-1639 1270.5,-1639 1270.5,-1614 1239.5,-1614"/>
@@ -946,24 +946,24 @@
 <!-- DIM_WEEK&#45;&gt;FACT_MEDIA -->
 <g id="edge10" class="edge">
 <title>DIM_WEEK&#45;&gt;FACT_MEDIA</title>
-<path fill="none" stroke="#8a9096" stroke-width="1.4" d="M485.5,-1325.51C485.5,-1325.51 485.5,-2215.17 485.5,-2215.17 485.5,-2215.17 814.72,-2215.17 814.72,-2215.17"/>
-<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="480.5,-1316.51 490.5,-1316.51 490.5,-1318.51 480.5,-1318.51 480.5,-1316.51"/>
-<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="485.5,-1315.51 485.5,-1320.51 "/>
-<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="480.5,-1321.51 490.5,-1321.51 490.5,-1323.51 480.5,-1323.51 480.5,-1321.51"/>
-<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="485.5,-1320.51 485.5,-1325.51 "/>
-<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="822.72,-2215.17 832.72,-2219.67 827.72,-2215.17 832.72,-2215.17 832.72,-2215.17 832.72,-2215.17 827.72,-2215.17 832.72,-2210.67 822.72,-2215.17 822.72,-2215.17"/>
-<ellipse fill="none" stroke="#8a9096" stroke-width="1.4" cx="818.72" cy="-2215.17" rx="4" ry="4"/>
+<path fill="none" stroke="#8a9096" stroke-width="1.4" d="M485.5,-1325.56C485.5,-1325.56 485.5,-2206.83 485.5,-2206.83 485.5,-2206.83 814.72,-2206.83 814.72,-2206.83"/>
+<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="480.5,-1316.56 490.5,-1316.56 490.5,-1318.56 480.5,-1318.56 480.5,-1316.56"/>
+<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="485.5,-1315.56 485.5,-1320.56 "/>
+<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="480.5,-1321.56 490.5,-1321.56 490.5,-1323.56 480.5,-1323.56 480.5,-1321.56"/>
+<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="485.5,-1320.56 485.5,-1325.56 "/>
+<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="822.72,-2206.83 832.72,-2211.33 827.72,-2206.83 832.72,-2206.83 832.72,-2206.83 832.72,-2206.83 827.72,-2206.83 832.72,-2202.33 822.72,-2206.83 822.72,-2206.83"/>
+<ellipse fill="none" stroke="#8a9096" stroke-width="1.4" cx="818.72" cy="-2206.83" rx="4" ry="4"/>
 </g>
 <!-- DIM_WEEK&#45;&gt;FACT_PRICE_PROMOTION -->
 <g id="edge11" class="edge">
 <title>DIM_WEEK&#45;&gt;FACT_PRICE_PROMOTION</title>
-<path fill="none" stroke="#8a9096" stroke-width="1.4" d="M638.24,-1098.3C638.24,-1098.3 744.5,-1098.3 744.5,-1098.3 744.5,-1098.3 744.5,-709.5 744.5,-709.5 744.5,-709.5 874.43,-709.5 874.43,-709.5"/>
-<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="629.24,-1103.3 629.24,-1093.3 631.24,-1093.3 631.24,-1103.3 629.24,-1103.3"/>
-<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="628.24,-1098.3 633.24,-1098.3 "/>
-<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="634.24,-1103.3 634.24,-1093.3 636.24,-1093.3 636.24,-1103.3 634.24,-1103.3"/>
-<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="633.24,-1098.3 638.24,-1098.3 "/>
-<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="882.43,-709.5 892.43,-714 887.43,-709.5 892.43,-709.5 892.43,-709.5 892.43,-709.5 887.43,-709.5 892.43,-705 882.43,-709.5 882.43,-709.5"/>
-<ellipse fill="none" stroke="#8a9096" stroke-width="1.4" cx="878.43" cy="-709.5" rx="4" ry="4"/>
+<path fill="none" stroke="#8a9096" stroke-width="1.4" d="M638.03,-1098.3C638.03,-1098.3 755.5,-1098.3 755.5,-1098.3 755.5,-1098.3 755.5,-709.5 755.5,-709.5 755.5,-709.5 874.1,-709.5 874.1,-709.5"/>
+<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="629.03,-1103.3 629.03,-1093.3 631.03,-1093.3 631.03,-1103.3 629.03,-1103.3"/>
+<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="628.03,-1098.3 633.03,-1098.3 "/>
+<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="634.03,-1103.3 634.03,-1093.3 636.03,-1093.3 636.03,-1103.3 634.03,-1103.3"/>
+<polyline fill="none" stroke="#8a9096" stroke-width="1.4" points="633.03,-1098.3 638.03,-1098.3 "/>
+<polygon fill="#8a9096" stroke="#8a9096" stroke-width="1.4" points="882.1,-709.5 892.1,-714 887.1,-709.5 892.1,-709.5 892.1,-709.5 892.1,-709.5 887.1,-709.5 892.1,-705 882.1,-709.5 882.1,-709.5"/>
+<ellipse fill="none" stroke="#8a9096" stroke-width="1.4" cx="878.1" cy="-709.5" rx="4" ry="4"/>
 </g>
 <!-- DIM_WEEK&#45;&gt;FACT_DISTRIBUTION -->
 <g id="edge12" class="edge">
@@ -1012,52 +1012,60 @@
 <!-- DIM_CHANNEL -->
 <g id="node3" class="node">
 <title>DIM_CHANNEL</title>
-<polygon fill="#1b1e21" stroke="transparent" points="383.5,-2222.5 383.5,-2393.5 657.5,-2393.5 657.5,-2222.5 383.5,-2222.5"/>
-<polygon fill="#86b6d6" stroke="transparent" points="384.5,-2364 384.5,-2392 656.5,-2392 656.5,-2364 384.5,-2364"/>
-<text text-anchor="start" x="455" y="-2375.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#101214">DIM_CHANNEL</text>
-<polygon fill="#262a2e" stroke="transparent" points="384.5,-2342 384.5,-2364 453.5,-2364 453.5,-2342 384.5,-2342"/>
-<text text-anchor="start" x="389.5" y="-2351.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#d7dadd">Key</text>
-<polygon fill="#262a2e" stroke="transparent" points="453.5,-2342 453.5,-2364 568.5,-2364 568.5,-2342 453.5,-2342"/>
-<text text-anchor="start" x="458.5" y="-2351.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#d7dadd">Attribute</text>
-<polygon fill="#262a2e" stroke="transparent" points="568.5,-2342 568.5,-2364 616.5,-2364 616.5,-2342 568.5,-2342"/>
-<text text-anchor="start" x="573.5" y="-2351.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#d7dadd">Type</text>
-<polygon fill="#262a2e" stroke="transparent" points="616.5,-2342 616.5,-2364 656.5,-2364 656.5,-2342 616.5,-2342"/>
-<text text-anchor="start" x="621.5" y="-2351.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#d7dadd">Src</text>
-<polygon fill="#1b1e21" stroke="transparent" points="384.5,-2319 384.5,-2342 453.5,-2342 453.5,-2319 384.5,-2319"/>
-<text text-anchor="start" x="389.5" y="-2328.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#e8a050">PK</text>
-<polygon fill="#1b1e21" stroke="transparent" points="453.5,-2319 453.5,-2342 568.5,-2342 568.5,-2319 453.5,-2319"/>
-<text text-anchor="start" x="458.5" y="-2327.4" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#e6e8ea">channel_id</text>
-<polygon fill="#1b1e21" stroke="transparent" points="568.5,-2319 568.5,-2342 616.5,-2342 616.5,-2319 568.5,-2319"/>
-<text text-anchor="start" x="573.5" y="-2327.7" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b8bdc2">INT</text>
-<polygon fill="#1b2b40" stroke="transparent" points="616.5,-2319 616.5,-2342 656.5,-2342 656.5,-2319 616.5,-2319"/>
-<text text-anchor="start" x="632" y="-2328.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#8fb4e0">E</text>
-<polygon fill="#202427" stroke="transparent" points="384.5,-2294 384.5,-2319 453.5,-2319 453.5,-2294 384.5,-2294"/>
-<text text-anchor="start" x="389.5" y="-2302.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
-<polygon fill="#202427" stroke="transparent" points="453.5,-2294 453.5,-2319 568.5,-2319 568.5,-2294 453.5,-2294"/>
-<text text-anchor="start" x="458.5" y="-2303.4" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#e6e8ea">channel_name</text>
-<polygon fill="#202427" stroke="transparent" points="568.5,-2294 568.5,-2319 616.5,-2319 616.5,-2294 568.5,-2294"/>
-<text text-anchor="start" x="573.5" y="-2303.7" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b8bdc2">TEXT</text>
-<polygon fill="#173d24" stroke="transparent" points="616.5,-2294 616.5,-2319 656.5,-2319 656.5,-2294 616.5,-2294"/>
-<text text-anchor="start" x="631.5" y="-2304.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#7fd18b">D</text>
-<polygon fill="#1b1e21" stroke="transparent" points="384.5,-2269 384.5,-2294 453.5,-2294 453.5,-2269 384.5,-2269"/>
-<text text-anchor="start" x="389.5" y="-2277.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
-<polygon fill="#1b1e21" stroke="transparent" points="453.5,-2269 453.5,-2294 568.5,-2294 568.5,-2269 453.5,-2269"/>
-<text text-anchor="start" x="458.5" y="-2278.4" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#e6e8ea">media_type</text>
-<polygon fill="#1b1e21" stroke="transparent" points="568.5,-2269 568.5,-2294 616.5,-2294 616.5,-2269 568.5,-2269"/>
-<text text-anchor="start" x="573.5" y="-2278.7" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b8bdc2">TEXT</text>
-<polygon fill="#1b2b40" stroke="transparent" points="616.5,-2269 616.5,-2294 656.5,-2294 656.5,-2269 616.5,-2269"/>
-<text text-anchor="start" x="632" y="-2279.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#8fb4e0">E</text>
-<polygon fill="#202427" stroke="transparent" points="384.5,-2244 384.5,-2269 453.5,-2269 453.5,-2244 384.5,-2244"/>
-<text text-anchor="start" x="389.5" y="-2252.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
-<polygon fill="#202427" stroke="transparent" points="453.5,-2244 453.5,-2269 568.5,-2269 568.5,-2244 453.5,-2244"/>
-<text text-anchor="start" x="458.5" y="-2253.4" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#e6e8ea">channel_group</text>
-<polygon fill="#202427" stroke="transparent" points="568.5,-2244 568.5,-2269 616.5,-2269 616.5,-2244 568.5,-2244"/>
-<text text-anchor="start" x="573.5" y="-2253.7" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b8bdc2">TEXT</text>
-<polygon fill="#1b2b40" stroke="transparent" points="616.5,-2244 616.5,-2269 656.5,-2269 656.5,-2244 616.5,-2244"/>
-<text text-anchor="start" x="632" y="-2254.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#8fb4e0">E</text>
-<polygon fill="#1f2a28" stroke="transparent" points="384.5,-2223 384.5,-2244 656.5,-2244 656.5,-2223 384.5,-2223"/>
-<text text-anchor="start" x="389.5" y="-2231" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#7fc7b2">Grain: One row per media channel (online and offline)</text>
-<polygon fill="none" stroke="#3a3f44" points="383.5,-2222.5 383.5,-2393.5 657.5,-2393.5 657.5,-2222.5 383.5,-2222.5"/>
+<polygon fill="#1b1e21" stroke="transparent" points="383.5,-2210 383.5,-2406 657.5,-2406 657.5,-2210 383.5,-2210"/>
+<polygon fill="#86b6d6" stroke="transparent" points="384.5,-2377 384.5,-2405 656.5,-2405 656.5,-2377 384.5,-2377"/>
+<text text-anchor="start" x="455" y="-2388.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="16.00" fill="#101214">DIM_CHANNEL</text>
+<polygon fill="#262a2e" stroke="transparent" points="384.5,-2355 384.5,-2377 453.5,-2377 453.5,-2355 384.5,-2355"/>
+<text text-anchor="start" x="389.5" y="-2364.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#d7dadd">Key</text>
+<polygon fill="#262a2e" stroke="transparent" points="453.5,-2355 453.5,-2377 568.5,-2377 568.5,-2355 453.5,-2355"/>
+<text text-anchor="start" x="458.5" y="-2364.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#d7dadd">Attribute</text>
+<polygon fill="#262a2e" stroke="transparent" points="568.5,-2355 568.5,-2377 616.5,-2377 616.5,-2355 568.5,-2355"/>
+<text text-anchor="start" x="573.5" y="-2364.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#d7dadd">Type</text>
+<polygon fill="#262a2e" stroke="transparent" points="616.5,-2355 616.5,-2377 656.5,-2377 656.5,-2355 616.5,-2355"/>
+<text text-anchor="start" x="621.5" y="-2364.2" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#d7dadd">Src</text>
+<polygon fill="#1b1e21" stroke="transparent" points="384.5,-2332 384.5,-2355 453.5,-2355 453.5,-2332 384.5,-2332"/>
+<text text-anchor="start" x="389.5" y="-2341.7" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00" fill="#e8a050">PK</text>
+<polygon fill="#1b1e21" stroke="transparent" points="453.5,-2332 453.5,-2355 568.5,-2355 568.5,-2332 453.5,-2332"/>
+<text text-anchor="start" x="458.5" y="-2340.4" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#e6e8ea">channel_id</text>
+<polygon fill="#1b1e21" stroke="transparent" points="568.5,-2332 568.5,-2355 616.5,-2355 616.5,-2332 568.5,-2332"/>
+<text text-anchor="start" x="573.5" y="-2340.7" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b8bdc2">INT</text>
+<polygon fill="#1b2b40" stroke="transparent" points="616.5,-2332 616.5,-2355 656.5,-2355 656.5,-2332 616.5,-2332"/>
+<text text-anchor="start" x="632" y="-2341.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#8fb4e0">E</text>
+<polygon fill="#202427" stroke="transparent" points="384.5,-2307 384.5,-2332 453.5,-2332 453.5,-2307 384.5,-2307"/>
+<text text-anchor="start" x="389.5" y="-2315.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
+<polygon fill="#202427" stroke="transparent" points="453.5,-2307 453.5,-2332 568.5,-2332 568.5,-2307 453.5,-2307"/>
+<text text-anchor="start" x="458.5" y="-2316.4" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#e6e8ea">channel_name</text>
+<polygon fill="#202427" stroke="transparent" points="568.5,-2307 568.5,-2332 616.5,-2332 616.5,-2307 568.5,-2307"/>
+<text text-anchor="start" x="573.5" y="-2316.7" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b8bdc2">TEXT</text>
+<polygon fill="#173d24" stroke="transparent" points="616.5,-2307 616.5,-2332 656.5,-2332 656.5,-2307 616.5,-2307"/>
+<text text-anchor="start" x="631.5" y="-2317.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#7fd18b">D</text>
+<polygon fill="#1b1e21" stroke="transparent" points="384.5,-2282 384.5,-2307 453.5,-2307 453.5,-2282 384.5,-2282"/>
+<text text-anchor="start" x="389.5" y="-2290.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
+<polygon fill="#1b1e21" stroke="transparent" points="453.5,-2282 453.5,-2307 568.5,-2307 568.5,-2282 453.5,-2282"/>
+<text text-anchor="start" x="458.5" y="-2291.4" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#e6e8ea">media_type</text>
+<polygon fill="#1b1e21" stroke="transparent" points="568.5,-2282 568.5,-2307 616.5,-2307 616.5,-2282 568.5,-2282"/>
+<text text-anchor="start" x="573.5" y="-2291.7" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b8bdc2">TEXT</text>
+<polygon fill="#1b2b40" stroke="transparent" points="616.5,-2282 616.5,-2307 656.5,-2307 656.5,-2282 616.5,-2282"/>
+<text text-anchor="start" x="632" y="-2292.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#8fb4e0">E</text>
+<polygon fill="#202427" stroke="transparent" points="384.5,-2257 384.5,-2282 453.5,-2282 453.5,-2257 384.5,-2257"/>
+<text text-anchor="start" x="389.5" y="-2265.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
+<polygon fill="#202427" stroke="transparent" points="453.5,-2257 453.5,-2282 568.5,-2282 568.5,-2257 453.5,-2257"/>
+<text text-anchor="start" x="458.5" y="-2266.4" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#e6e8ea">channel_group</text>
+<polygon fill="#202427" stroke="transparent" points="568.5,-2257 568.5,-2282 616.5,-2282 616.5,-2257 568.5,-2257"/>
+<text text-anchor="start" x="573.5" y="-2266.7" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b8bdc2">TEXT</text>
+<polygon fill="#1b2b40" stroke="transparent" points="616.5,-2257 616.5,-2282 656.5,-2282 656.5,-2257 616.5,-2257"/>
+<text text-anchor="start" x="632" y="-2267.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#8fb4e0">E</text>
+<polygon fill="#1b1e21" stroke="transparent" points="384.5,-2232 384.5,-2257 453.5,-2257 453.5,-2232 384.5,-2232"/>
+<text text-anchor="start" x="389.5" y="-2240.8" font-family="Helvetica,sans-Serif" font-size="14.00"> </text>
+<polygon fill="#1b1e21" stroke="transparent" points="453.5,-2232 453.5,-2257 568.5,-2257 568.5,-2232 453.5,-2232"/>
+<text text-anchor="start" x="458.5" y="-2241.4" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#e6e8ea">model_group</text>
+<polygon fill="#1b1e21" stroke="transparent" points="568.5,-2232 568.5,-2257 616.5,-2257 616.5,-2232 568.5,-2232"/>
+<text text-anchor="start" x="573.5" y="-2241.7" font-family="Helvetica,sans-Serif" font-size="11.00" fill="#b8bdc2">TEXT</text>
+<polygon fill="#1b2b40" stroke="transparent" points="616.5,-2232 616.5,-2257 656.5,-2257 656.5,-2232 616.5,-2232"/>
+<text text-anchor="start" x="632" y="-2242.4" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#8fb4e0">E</text>
+<polygon fill="#1f2a28" stroke="transparent" points="384.5,-2211 384.5,-2232 656.5,-2232 656.5,-2211 384.5,-2211"/>
+<text text-anchor="start" x="389.5" y="-2219" font-family="Helvetica,sans-Serif" font-size="10.00" fill="#7fc7b2">Grain: One row per media channel (online and offline)</text>
+<polygon fill="none" stroke="#3a3f44" points="383.5,-2210 383.5,-2406 657.5,-2406 657.5,-2210 383.5,-2210"/>
 </g>
 <!-- DIM_CHANNEL&#45;&gt;FACT_MEDIA -->
 <g id="edge16" class="edge">

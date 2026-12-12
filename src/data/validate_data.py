@@ -92,6 +92,14 @@ def main() -> None:
     spend_cols = [c for c in model.columns if c.startswith("spend_")]
     check("Modelling spend columns equal FACT_MEDIA total", abs(model[spend_cols].sum().sum() - t["fact_media"]["spend"].sum()) < 1)
 
+    # Synthetic drivers must not line up with real sales, trend, festivals or season
+    syn = ["spend_tv", "spend_outdoor", "spend_sampling", "distribution_pct", "stockout_days", "competitor_ad_spend"]
+    ref = ["net_sales", "trend", "festival_flag", "season_sin_1", "season_cos_1", "season_sin_2", "season_cos_2"]
+    r = model[syn + ref].corr().loc[syn, ref].abs()
+    worst = r.stack().idxmax()
+    check("Synthetic drivers unrelated to sales, trend, festivals and season (all |r| < 0.3)",
+          (r < 0.3).all().all(), f"largest |r| = {r.max().max():.2f} ({worst[0]} vs {worst[1]})")
+
     # Public data coverage
     macro_cols = ["cpi", "unemployment", "confidence", "retail_sales", "interest_rate", "fuel_price", "covid_stringency"]
     gaps = {c: int(model[c].isna().sum()) for c in macro_cols if c in model}

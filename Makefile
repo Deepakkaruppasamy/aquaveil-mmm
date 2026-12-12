@@ -2,7 +2,7 @@ PY ?= python3
 DATA ?= data/raw/conjura_mmm_data.csv
 BRAND ?= f7e5ba
 
-.PHONY: data schema er er-simple validate validate-er tables synthetic dataset check-data
+.PHONY: data schema er er-simple validate validate-er tables external synthetic dataset check-data
 
 data:      ## Download the Conjura dataset into data/raw/
 	bash scripts/download_data.sh
@@ -30,7 +30,10 @@ tables:     ## Build the real ER tables from Conjura (data/interim)
 synthetic:  ## Generate synthetic data for the missing attributes (data/synthetic)
 	cd src/data && $(PY) generate_synthetic.py
 
-dataset: tables synthetic  ## Build all ER tables and the weekly modelling dataset (data/processed)
+external:   ## Build festival and macro tables from the public files in data/raw/external
+	cd src/data && $(PY) build_external.py
+
+dataset: tables external synthetic  ## Build all ER tables and the weekly modelling dataset (data/processed)
 	cd src/data && $(PY) build_dataset.py
 
 check-data: ## Check keys, totals and ranges; write docs/data/data_quality_report.md

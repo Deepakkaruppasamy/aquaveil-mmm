@@ -52,7 +52,8 @@ T = {
         ("PK", "price_promotion_id", "INT", "E", 0),
         ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
         ("", "list_price", "DECIMAL", "S", 1), ("", "gross_discount", "DECIMAL", "D", 1),
-        ("", "avg_selling_price", "DECIMAL", "E", 1), ("", "discount_rate", "DECIMAL", "E", 1),
+        ("", "avg_selling_price", "DECIMAL", "E", 1), ("", "avg_unit_value", "DECIMAL", "E", 1),
+        ("", "discount_rate", "DECIMAL", "E", 1),
         ("", "promo_type", "TEXT", "S", 0)]),
     "FACT_DISTRIBUTION": (FACT, "Zone × week (one row per zone_id + week_id; synthetic)", [
         ("PK", "distribution_id", "INT", "E", 0),
@@ -75,7 +76,7 @@ T = {
         ("PK", "model_row_id", "INT", "E", 0),
         ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
         ("", "net_sales (target)", "DECIMAL", "E", 1), ("", "spend_<model_group>", "DECIMAL", "E", 1),
-        ("", "impressions_<model_group>", "INT", "E", 0), ("", "avg_selling_price", "DECIMAL", "E", 1),
+        ("", "impressions_<model_group>", "INT", "E", 0), ("", "avg_unit_value", "DECIMAL", "E", 1),
         ("", "discount_rate", "DECIMAL", "E", 1), ("", "distribution_pct", "DECIMAL", "S", 1),
         ("", "stockout_days", "INT", "S", 1),
         ("", "competitor_ad_spend", "DECIMAL", "S", 0),

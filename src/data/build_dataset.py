@@ -32,7 +32,7 @@ def main() -> None:
     pp = (read(INTERIM, "fact_price_promotion").drop(columns=["list_price", "promo_type"])
           .merge(read(SYNTHETIC, "price_promotion_synthetic"), on="price_promotion_id"))
     pp = pp[["price_promotion_id", "zone_id", "week_id", "list_price", "gross_discount",
-             "avg_selling_price", "discount_rate", "promo_type"]]
+             "avg_selling_price", "avg_unit_value", "discount_rate", "promo_type"]]
     dist, comp = read(SYNTHETIC, "fact_distribution"), read(SYNTHETIC, "fact_competitor")
 
     for name, t in [("dim_zone", zones), ("dim_week", weeks), ("dim_channel", chans), ("dim_festival", festival),
@@ -50,7 +50,9 @@ def main() -> None:
         wide.columns = [f"{col}_{c.lower()}" for c in wide.columns]
         m = m.merge(wide.reset_index(), on=keys, how="left")
 
-    m = m.merge(pp[keys + ["avg_selling_price", "discount_rate"]], on=keys, how="left")
+    # Price: discount_rate is the price/promotion driver (a %, not affected by which products sell);
+    # avg_unit_value controls for the product mix. avg_selling_price mixes both, so it is not used.
+    m = m.merge(pp[keys + ["avg_unit_value", "discount_rate"]], on=keys, how="left")
     m = m.merge(dist[keys + ["weighted_distribution_pct", "stockout_days"]]
                 .rename(columns={"weighted_distribution_pct": "distribution_pct"}), on=keys, how="left")
     m = m.merge(comp.groupby(keys)["competitor_ad_spend"].sum().reset_index(), on=keys, how="left")

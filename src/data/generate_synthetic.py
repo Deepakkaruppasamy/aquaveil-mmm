@@ -6,11 +6,14 @@ Missing in Conjura -> generated here (data/synthetic):
   * FACT_COMPETITOR: three fictional rivals with ad spend, price, promotion
   * FACT_PRICE_PROMOTION: list_price and promo_type
 
-Each series is built from a trend, a yearly retail season, week-to-week memory
-(AR(1) noise), random disturbances and occasional shocks. Scales are anchored
-to the brand's real data (online spend, prices, discounts) so the numbers are
-plausible. Real sales are NOT changed. The seed is fixed, so every run gives
-the same data. Assumptions: docs/data/synthetic_data_assumptions.md
+Each series is built from a stable level, week-to-week memory (AR(1) noise),
+random disturbances and occasional shocks. Campaign timing is random. Nothing
+is tied to the real sales trend, the retail season or real high-demand weeks,
+so the synthetic drivers cannot copy real sales and get credit for them in the
+model (checked by validate_data.py). Scales are anchored to the brand's real
+online spend and prices so the numbers are plausible. Real sales are NOT
+changed. The seed is fixed, so every run gives the same data.
+Assumptions: docs/data/synthetic_data_assumptions.md
 """
 import numpy as np
 import pandas as pd
@@ -29,10 +32,17 @@ def ar1(n: int, phi: float, sd: float) -> np.ndarray:
     return x
 
 
-def retail_season(weeks: pd.DataFrame) -> np.ndarray:
-    """1.0 normally; higher in November-December (holiday season) and May (Mother's Day)."""
-    m = weeks["month_of_year"].to_numpy()
-    return 1 + 0.6 * np.isin(m, [11, 12]) + 0.2 * (m == 5)
+def without_calendar(x: np.ndarray, weeks: pd.DataFrame) -> np.ndarray:
+    """Remove any part of x that lines up with the trend or the yearly season by chance.
+
+    A slowly drifting series can accidentally follow a slow wave; the model would then
+    mistake it for seasonality. The level and the week-to-week movement are kept.
+    """
+    t = np.arange(len(x))
+    a = 2 * np.pi * weeks["week_of_year"].to_numpy() / 52.1775
+    X = np.column_stack([np.ones_like(t), t, np.sin(a), np.cos(a), np.sin(2 * a), np.cos(2 * a)])
+    beta, *_ = np.linalg.lstsq(X, x, rcond=None)
+    return x - X[:, 1:] @ beta[1:]
 
 
 def flights(n: int, on: tuple, off: tuple, force_on: np.ndarray) -> np.ndarray:
@@ -55,26 +65,25 @@ def main() -> None:
     zone_id = int(sales["zone_id"].iloc[0])
 
     n = len(weeks)
-    season = retail_season(weeks)
-    peak = weeks["month_of_year"].isin([11, 12]).to_numpy()
+    peak = weeks["month_of_year"].isin([11, 12]).to_numpy()   # used only to label promo_type
     online_week = media.groupby("week_id")["spend"].sum().reindex(weeks["week_id"]).to_numpy()
     base_spend = float(np.mean(online_week))                       # real average weekly online spend
     price_before_discount = (sales["gross_sales"] / sales["units"]).to_numpy()
 
     # ---- Offline media (same columns as FACT_MEDIA) ----
     cid = dict(zip(chans["channel_name"], chans["channel_id"]))
-    month = weeks["month_of_year"].to_numpy()
-    tv_on = flights(n, (4, 6), (6, 10), force_on=peak)
-    outdoor_on = np.isin(month, [3, 6, 9, 11])
-    sampling_on = (month == 5) | ((month == 11) & (weeks["week_start_date"].dt.day.to_numpy() >= 8))
+    none = np.zeros(n, dtype=bool)
+    tv_on = flights(n, (4, 6), (6, 10), force_on=none)          # random bursts
+    outdoor_on = flights(n, (4, 5), (8, 12), force_on=none)     # month-long campaigns at random times
+    sampling_on = flights(n, (2, 3), (20, 30), force_on=none)   # short pushes twice a year
     spec = {  # channel: (on-weeks, share of real online spend, cost per 1000 impressions or per sample)
-        "TV": (tv_on, 0.60, 30.0 / 1000),
-        "OUTDOOR": (outdoor_on, 0.15, 6.0 / 1000),
-        "SAMPLING": (sampling_on, 0.08, 1.80),
+        "TV": (tv_on, 0.25, 30.0 / 1000),
+        "OUTDOOR": (outdoor_on, 0.10, 6.0 / 1000),
+        "SAMPLING": (sampling_on, 0.05, 1.80),
     }
     rows = []
     for name, (on, share, unit_cost) in spec.items():
-        level = share * base_spend * season * np.exp(ar1(n, 0.6, 0.12))
+        level = share * base_spend * np.exp(ar1(n, 0.6, 0.12))
         spend = np.where(on, level, 0.0)
         cost = unit_cost * (1 + rng.normal(0, 0.05, n))          # cost per impression varies a little
         rows.append(pd.DataFrame({"zone_id": zone_id, "week_id": weeks["week_id"], "channel_id": cid[name],
@@ -84,12 +93,10 @@ def main() -> None:
                                         int(media["media_id"].max()) + 1 + len(offline)))
 
     # ---- Distribution: slow growth that levels off, small wobble, stock-out weeks ----
-    t = np.linspace(0, 1, n)
-    numeric = 55 + 30 / (1 + np.exp(-8 * (t - 0.4))) + ar1(n, 0.7, 0.6)
-    numeric = np.clip(numeric, 40, 95)
+    level = 78 + np.cumsum(np.where(rng.random(n) < 1 / 40, rng.normal(0, 2.5, n), 0.0))  # rare listing gains/losses
+    numeric = np.clip(without_calendar(level + ar1(n, 0.8, 0.6), weeks), 40, 95)
     weighted = np.clip(numeric + 7 + ar1(n, 0.7, 0.5), numeric, 98)
-    busy = sales["units"].to_numpy() > np.quantile(sales["units"], 0.9)      # real high-demand weeks
-    stockout = rng.poisson(0.1 + 0.5 * busy)
+    stockout = rng.poisson(0.15, n)
     for start in rng.choice(np.arange(10, n - 4), size=2, replace=False):   # two supply shocks
         stockout[start:start + int(rng.integers(2, 4))] += rng.integers(2, 6)
     dist = pd.DataFrame({"distribution_id": range(1, n + 1), "zone_id": zone_id, "week_id": weeks["week_id"],
@@ -106,13 +113,14 @@ def main() -> None:
     }
     comp = []
     for name, (scale, rel_price, active) in rivals.items():
-        on = flights(n, (3, 8), (1, 4), force_on=peak) if active < 1 else np.ones(n, dtype=bool)
-        if active < 1:   # thin out to roughly the target share of active weeks
-            on &= rng.random(n) < active / max(on.mean(), 1e-9)
-            on |= peak
-        ad = np.where(on, scale * base_spend * season * np.exp(ar1(n, 0.8, 0.15)), 0.0)
+        if active < 1:   # bursts of advertising covering roughly the target share of weeks
+            gap = (round(5 * (1 - active) / active), round(8 * (1 - active) / active))
+            on = flights(n, (3, 8), gap, force_on=np.zeros(n, dtype=bool))
+        else:
+            on = np.ones(n, dtype=bool)
+        ad = np.where(on, scale * base_spend * np.exp(ar1(n, 0.8, 0.15)), 0.0)
         steps = np.cumsum(np.where(rng.random(n) < 1 / 26, rng.normal(0, 0.03, n), 0.0))  # ~2 price changes a year
-        promo = rng.random(n) < (0.12 + 0.35 * peak)
+        promo = rng.random(n) < 0.15
         price = ref_price * rel_price * np.exp(steps) * np.where(promo, 1 - rng.uniform(0.10, 0.25, n), 1.0)
         comp.append(pd.DataFrame({"zone_id": zone_id, "week_id": weeks["week_id"], "competitor_name": name,
                                   "competitor_ad_spend": ad.round(2), "competitor_price": price.round(2),

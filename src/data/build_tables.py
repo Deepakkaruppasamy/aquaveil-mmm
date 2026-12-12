@@ -11,7 +11,7 @@ import sys
 
 import pandas as pd
 
-from common import (BRAND, COUNTRY_CODES, INTERIM, OFFLINE_CHANNELS, ONLINE_CHANNELS, RAW,
+from common import (BRAND, COUNTRY_CODES, INTERIM, MODEL_GROUP, OFFLINE_CHANNELS, ONLINE_CHANNELS, RAW,
                     week_id, week_start, write)
 
 
@@ -57,6 +57,7 @@ def main(brand: str = BRAND) -> None:
     chans = {**ONLINE_CHANNELS, **OFFLINE_CHANNELS}
     channels = pd.DataFrame([(i + 1, name, mt, grp) for i, (name, (mt, grp)) in enumerate(chans.items())],
                             columns=["channel_id", "channel_name", "media_type", "channel_group"])
+    channels["model_group"] = channels["channel_name"].map(MODEL_GROUP)
 
     zid = dict(zip(zones["zone_name"], zones["zone_id"]))
     wid = dict(zip(weeks["week_start_date"], weeks["week_id"]))

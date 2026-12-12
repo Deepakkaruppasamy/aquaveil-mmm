@@ -34,6 +34,17 @@ OFFLINE_CHANNELS = {
     "SAMPLING": ("Offline", "sampling"),
 }
 
+# Channels grouped for the model: Google moved Smart Shopping into Performance Max in 2022
+# (shopping spend stops as PMAX starts), display and video are too sparse on their own,
+# and META_OTHER is about 0% of spend.
+MODEL_GROUP = {
+    "GOOGLE_PAID_SEARCH": "google_search", "GOOGLE_SHOPPING": "google_shopping_pmax",
+    "GOOGLE_PMAX": "google_shopping_pmax", "GOOGLE_DISPLAY": "google_display_video",
+    "GOOGLE_VIDEO": "google_display_video", "META_FACEBOOK": "meta_facebook", "META_OTHER": "meta_facebook",
+    "META_INSTAGRAM": "meta_instagram", "TIKTOK": "tiktok", "TV": "tv", "OUTDOOR": "outdoor",
+    "SAMPLING": "sampling",
+}
+
 COUNTRY_CODES = {"US": "US", "UK": "GB", "Australia": "AU", "Canada": "CA", "Germany": "DE",
                  "France": "FR", "Spain": "ES", "Italy": "IT", "Ireland": "IE"}
 

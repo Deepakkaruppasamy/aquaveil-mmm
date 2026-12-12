@@ -3,17 +3,21 @@
 The tables follow the simple ER diagram (docs/schema/er_diagram_simple.png):
 one CSV per entity, keyed by zone_id, week_id and channel_id.
 """
+import os
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw" / "conjura_mmm_data.csv"
-INTERIM = ROOT / "data" / "interim"        # real tables built from Conjura
-SYNTHETIC = ROOT / "data" / "synthetic"    # generated stand-ins for missing data
-PROCESSED = ROOT / "data" / "processed"    # final ER tables and the modelling dataset
 
-BRAND = "df208255"   # Face & Body Care, US (Conjura ORGANISATION_ID prefix)
+# Brand to build (Conjura ORGANISATION_ID prefix). Main model: df208255 (Face & Body Care, US).
+# Two-zone example: DATA_BRAND=f7e5ba (Home & Interior Decor, UK + US).
+BRAND = os.environ.get("DATA_BRAND", "df208255")
+INTERIM = ROOT / "data" / "interim" / BRAND        # real tables built from Conjura
+SYNTHETIC = ROOT / "data" / "synthetic" / BRAND    # generated stand-ins for missing data
+PROCESSED = ROOT / "data" / "processed" / BRAND    # final ER tables and the modelling dataset
+LIFT = ROOT / "data" / "processed" / "lift_evidence.csv"
 SEED = 20261212      # fixed seed: the synthetic data is the same on every run
 
 # Conjura channel prefix -> (media_type, channel_group)

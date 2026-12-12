@@ -116,7 +116,7 @@ def main() -> None:
     lines += [f"| weekly_modelling_dataset | {len(model):,} ({model.shape[1]} columns) | Join of the tables above |", "",
               "## Checks", "", "| Check | Result | Detail |", "|---|---|---|"]
     lines += [f"| {c} | {'Pass' if ok else '**FAIL**'} | {d} |" for c, ok, d in results]
-    empty = [c for c in model.columns if model[c].isna().all()]
+    empty = [f"{c} ({int(model[c].isna().sum())} of {len(model)} weeks)" for c in model.columns if model[c].isna().any()]
     lines += ["", f"**Passed {sum(ok for _, ok, _ in results)} of {len(results)} checks.**", "",
               "## Columns still empty", "", ", ".join(f"`{c}`" for c in empty) or "None", ""]
     REPORT.parent.mkdir(parents=True, exist_ok=True)

@@ -4,7 +4,7 @@
 
 Files:
   fred_<series>.csv              six monthly US series from FRED, September 2020 - May 2024
-  covid-stringency-index.csv     daily OxCGRT stringency index from Our World in Data (all countries)
+  covid-stringency-index.csv     daily OxCGRT stringency index for the US from Our World in Data
 
 Then rebuild:  make dataset && make check-data
 """
@@ -14,8 +14,8 @@ from pathlib import Path
 OUT = Path(__file__).resolve().parents[1] / "data" / "raw" / "external"
 START, END = "2020-09-01", "2024-05-31"
 FRED = ["CPIAUCSL", "UNRATE", "UMCSENT", "RSAFS", "IR3TIB01USM156N", "GASREGW"]
-OWID = ("https://ourworldindata.org/grapher/covid-stringency-index.csv"
-        "?v=1&csvType=full&useColumnShortNames=true")
+OWID = ("https://ourworldindata.org/grapher/covid.csv?v=1&csvType=filtered&useColumnShortNames=false"
+        "&metric=stringency&interval=daily&relative=absolute&country=~USA")
 
 
 def get(url: str, path: Path) -> None:

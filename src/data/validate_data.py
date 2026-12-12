@@ -93,7 +93,7 @@ def main() -> None:
     check("Modelling spend columns equal FACT_MEDIA total", abs(model[spend_cols].sum().sum() - t["fact_media"]["spend"].sum()) < 1)
 
     # Public data coverage
-    macro_cols = ["cpi", "unemployment", "confidence", "retail_sales", "interest_rate", "fuel_price"]
+    macro_cols = ["cpi", "unemployment", "confidence", "retail_sales", "interest_rate", "fuel_price", "covid_stringency"]
     gaps = {c: int(model[c].isna().sum()) for c in macro_cols if c in model}
     check("Every week has its macro values (previous or same month)", sum(gaps.values()) == 0,
           ", ".join(f"{c}: {n} empty" for c, n in gaps.items() if n) or "all filled")

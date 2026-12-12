@@ -304,6 +304,8 @@ Editable version: [er_diagram_simple.drawio](er_diagram_simple.drawio) (open in 
 | FACT_COMPETITOR | competitor_name, competitor_ad_spend, competitor_price, competitor_promotion |
 | WEEKLY_MODELLING_DATASET | distribution_pct, stockout_days, competitor_ad_spend |
 
+**Channel groups (12 December 2026):** DIM_CHANNEL.model_group merges channels the model cannot estimate on their own (Shopping with PMAX, Display with Video, META_OTHER with Facebook); the modelling dataset has spend and impressions per model group.
+
 **Keys:** 16 foreign keys, each pointing to the primary key of DIM_ZONE, DIM_WEEK or DIM_CHANNEL; checked in SQLite with 0 problems. FACT_MACRO_MONTHLY joins DIM_WEEK on month_start (dashed line: many weeks to one month), because month_start is not unique in DIM_WEEK.
 
 **Relationships:** 1 zone : N rows in every fact table and N festivals; 1 week : N rows in every weekly fact and N festivals; 1 channel : N media rows; N weeks : 1 macro month.

@@ -9,13 +9,13 @@ Brand `df208255` · 1 zone · 182 full weeks (23 Nov 2020 – 19 May 2024) · ge
 | dim_zone | 1 | Conjura |
 | dim_week | 182 | Conjura (dates) |
 | dim_channel | 12 | Conjura (9 online) + use case (3 offline) |
-| dim_festival | 0 | Public data, not yet downloaded |
+| dim_festival | 57 | US federal holidays and retail events (calculated from their rules) |
 | fact_weekly_sales | 182 | Conjura |
 | fact_media | 2,002 | Conjura (online) + synthetic (offline) |
 | fact_price_promotion | 182 | Conjura + synthetic list_price, promo_type |
 | fact_distribution | 182 | Synthetic |
 | fact_competitor | 546 | Synthetic |
-| fact_macro_monthly | 0 | Public data, not yet downloaded |
+| fact_macro_monthly | 45 | FRED (BLS, Census, OECD, EIA, Univ. of Michigan); COVID stringency: Oxford tracker |
 | weekly_modelling_dataset | 182 (45 columns) | Join of the tables above |
 
 ## Checks
@@ -25,13 +25,13 @@ Brand `df208255` · 1 zone · 182 full weeks (23 Nov 2020 – 19 May 2024) · ge
 | PK dim_zone.zone_id unique and not empty | Pass | 1 rows |
 | PK dim_week.week_id unique and not empty | Pass | 182 rows |
 | PK dim_channel.channel_id unique and not empty | Pass | 12 rows |
-| PK dim_festival.festival_id unique and not empty | Pass | 0 rows |
+| PK dim_festival.festival_id unique and not empty | Pass | 57 rows |
 | PK fact_weekly_sales.sales_id unique and not empty | Pass | 182 rows |
 | PK fact_media.media_id unique and not empty | Pass | 2002 rows |
 | PK fact_price_promotion.price_promotion_id unique and not empty | Pass | 182 rows |
 | PK fact_distribution.distribution_id unique and not empty | Pass | 182 rows |
 | PK fact_competitor.competitor_activity_id unique and not empty | Pass | 546 rows |
-| PK fact_macro_monthly.macro_id unique and not empty | Pass | 0 rows |
+| PK fact_macro_monthly.macro_id unique and not empty | Pass | 45 rows |
 | All 16 foreign keys point to an existing primary key | Pass | 0 broken links |
 | fact_weekly_sales: one row per zone_id + week_id | Pass |  |
 | fact_media: one row per zone_id + week_id + channel_id | Pass |  |
@@ -53,9 +53,11 @@ Brand `df208255` · 1 zone · 182 full weeks (23 Nov 2020 – 19 May 2024) · ge
 | Modelling dataset: one row per zone and week, same weeks as sales | Pass |  |
 | Modelling net_sales equals FACT_WEEKLY_SALES | Pass |  |
 | Modelling spend columns equal FACT_MEDIA total | Pass |  |
+| Every week has its macro values (previous or same month) | Pass | all filled |
+| Every festival falls in a week of DIM_WEEK | Pass | 57 festivals in 51 weeks |
 
-**Passed 31 of 31 checks.**
+**Passed 33 of 33 checks.**
 
-## Empty until public data is downloaded
+## Columns still empty
 
-`festival_flag`, `cpi`, `unemployment`, `confidence`, `retail_sales`, `interest_rate`, `fuel_price`, `covid_stringency`
+None

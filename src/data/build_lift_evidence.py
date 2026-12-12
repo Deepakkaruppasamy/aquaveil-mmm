@@ -15,12 +15,12 @@ Uncertainty: the same calculation on every other 4+6-week window in which US
 Meta spend did not change much (placebo windows) shows how large the "lift" is
 by chance; the 90% range uses that spread.
 
-Output: data/processed/lift_evidence.csv
+Output: data/processed/lift_evidence.csv (shared by all brands)
 """
 import numpy as np
 import pandas as pd
 
-from common import PROCESSED, RAW, write
+from common import LIFT, RAW, ROOT
 
 BRAND = "f7e5ba"
 BASE = ("2023-01-16", "2023-02-06")      # Monday of the first and last baseline week
@@ -79,9 +79,10 @@ def main() -> None:
         "iroas_high_90": round((lift + 1.645 * sd) / extra, 2),
         "placebo_windows": len(noise), "currency": "USD",
     }])
-    p = write(row, PROCESSED, "lift_evidence")
+    LIFT.parent.mkdir(parents=True, exist_ok=True)
+    row.to_csv(LIFT, index=False)
     print(row.T.to_string(header=False))
-    print(f"written {p.name}")
+    print(f"written {LIFT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

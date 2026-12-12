@@ -11,7 +11,7 @@ import sys
 
 import pandas as pd
 
-from common import (BRAND, COUNTRY_CODES, INTERIM, MODEL_GROUP, OFFLINE_CHANNELS, ONLINE_CHANNELS, RAW,
+from common import (BRAND, COUNTRY_CODES, INTERIM, MODEL_GROUP, OFFLINE_CHANNELS, ONLINE_CHANNELS, RAW, ROOT,
                     week_id, week_start, write)
 
 
@@ -21,7 +21,10 @@ def load(brand: str) -> pd.DataFrame:
     if df.empty:
         sys.exit(f"No rows for brand {brand}")
     df["DATE_DAY"] = pd.to_datetime(df["DATE_DAY"])
-    # "All Territories" series: the real market is the primary territory
+    if (df["TERRITORY_NAME"] != "All Territories").any():
+        # brand with real zones (e.g. UK and US): "All Territories" is their total, so it is left out
+        df = df[df["TERRITORY_NAME"] != "All Territories"].copy()
+    # a brand with only an "All Territories" series: the real market is the primary territory
     df["zone_name"] = df["TERRITORY_NAME"].where(df["TERRITORY_NAME"] != "All Territories",
                                                  df["ORGANISATION_PRIMARY_TERRITORY_NAME"])
     df["week_start_date"] = week_start(df["DATE_DAY"])
@@ -88,9 +91,11 @@ def main(brand: str = BRAND) -> None:
     rows = []
     for name in ONLINE_CHANNELS:
         sp, im = f"{name}_SPEND", f"{name}_IMPRESSIONS"
-        if df[sp].fillna(0).sum() == 0 and df[im].fillna(0).sum() == 0:
-            continue  # channel never used by this brand (e.g. TikTok)
-        g = df.groupby(keys)[[sp, im]].sum(min_count=0).fillna(0).reset_index()
+        used = df.groupby("zone_id")[[sp, im]].sum().fillna(0).sum(axis=1)
+        zones_used = used[used > 0].index         # zones where the channel was ever used (e.g. no TikTok)
+        if zones_used.empty:
+            continue
+        g = df[df["zone_id"].isin(zones_used)].groupby(keys)[[sp, im]].sum(min_count=0).fillna(0).reset_index()
         g["channel_id"] = int(channels.loc[channels["channel_name"] == name, "channel_id"].iloc[0])
         rows.append(g.rename(columns={sp: "spend", im: "impressions"}))
     media = pd.concat(rows, ignore_index=True).sort_values(keys + ["channel_id"]).reset_index(drop=True)
@@ -115,8 +120,8 @@ def main(brand: str = BRAND) -> None:
                     ("fact_price_promotion", pp), ("fact_distribution", dist),
                     ("fact_competitor", comp), ("fact_macro_monthly", macro)]:
         p = write(t, INTERIM, name)
-        print(f"{p.relative_to(INTERIM.parents[1])}: {len(t)} rows")
+        print(f"{p.relative_to(ROOT)}: {len(t)} rows")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else BRAND)
+    main()

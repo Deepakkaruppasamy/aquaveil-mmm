@@ -26,11 +26,20 @@ bash scripts/download_data.sh
 ## Building the dataset
 
 ```bash
-make dataset     # real tables, synthetic tables, final tables and the modelling dataset
-make check-data  # keys, totals and ranges -> docs/data/data_quality_report.md
+make dataset                      # main brand df208255
+make dataset DATA_BRAND=f7e5ba    # two-zone example (UK + US)
+make check-data [DATA_BRAND=...]  # keys, totals and ranges -> docs/data/data_quality_report_<brand>.md
+make lift                         # Meta lift evidence -> data/processed/lift_evidence.csv
 ```
 
-Brand: `df208255` (Face & Body Care, US), 182 full weeks from 23 November 2020 to 19 May 2024.
+Output folders: `data/interim/<brand>/`, `data/synthetic/<brand>/`, `data/processed/<brand>/`.
+
+| Brand | Role | Zones | Weeks | Currency |
+|---|---|---|---|---|
+| `df208255` (Face & Body Care) | Main model and spend planner | US | 182 (23 Nov 2020 – 19 May 2024) | USD |
+| `f7e5ba` (Home & Interior Decor) | Two-zone example; its Meta ROI is checked against its own lift evidence | UK, US | UK 154 (14 Jun 2021 – 26 May 2024), US 100 (4 Jul 2022 – 2 Jun 2024) | GBP, USD |
+
+For a brand with real zones, Conjura's "All Territories" series is their total and is left out, so nothing is counted twice. Each zone keeps its own currency and units; the model compares values within a zone.
 
 | ER entity | File | Source |
 |---|---|---|
@@ -39,8 +48,8 @@ Brand: `df208255` (Face & Body Care, US), 182 full weeks from 23 November 2020 t
 | FACT_MEDIA | `fact_media.csv` | Conjura for online channels; synthetic for TV, OUTDOOR, SAMPLING |
 | FACT_PRICE_PROMOTION | `fact_price_promotion.csv` | Conjura; synthetic `list_price` and `promo_type` |
 | FACT_DISTRIBUTION, FACT_COMPETITOR | `fact_distribution.csv`, `fact_competitor.csv` | Synthetic |
-| DIM_FESTIVAL | `dim_festival.csv` | US federal holidays and retail events, calculated from their rules |
-| FACT_MACRO_MONTHLY | `fact_macro_monthly.csv` | FRED monthly series (`data/raw/external/fred_*.csv`); COVID stringency from Our World in Data (`covid-stringency-index.csv`) |
+| DIM_FESTIVAL | `dim_festival.csv` | US: federal holidays and retail events, calculated from their rules. UK: official gov.uk bank holidays (including the 2022 Jubilee, the 2022 State Funeral and the 2023 coronation) plus retail events |
+| FACT_MACRO_MONTHLY | `fact_macro_monthly.csv` | US and UK monthly series from FRED (`data/raw/external/fred_*.csv`), UK petrol prices from gov.uk, COVID stringency from Our World in Data; sources per country in `src/data/build_external.py` |
 | WEEKLY_MODELLING_DATASET | `weekly_modelling_dataset.csv` | Join of the tables above; spend and impressions per `model_group` |
 | (supporting, not an ER entity) | `lift_evidence.csv` | Meta lift measured on brand f7e5ba, for the ROI check |
 
@@ -48,7 +57,7 @@ Synthetic data never changes real sales; how it is generated: [docs/data/synthet
 
 ## Public macro data
 
-`python scripts/download_external.py` saves the six FRED series and the COVID stringency file into `data/raw/external/`. `make dataset` then rebuilds everything. Sources are listed in `src/data/build_external.py`.
+`python scripts/download_external.py` saves the US and UK FRED series, the COVID stringency file and the UK bank holidays into `data/raw/external/` (UK petrol prices: see the note it prints). Sources are listed in `src/data/build_external.py`. UK consumer confidence is a survey net balance, so it is often below 0.
 
 ## Channel groups for the model
 
@@ -69,6 +78,6 @@ Synthetic data never changes real sales; how it is generated: [docs/data/synthet
 
 ## Known limits
 
-- One zone (US): the tables support more zones; brand df208255 has one market.
+- One zone (US) in the main brand; sales by zone are shown with real UK and US data in brand f7e5ba, built by the same code.
 - Price and product mix: `avg_selling_price` moved almost entirely with the product mix (correlation 0.97 with the average item value). It is split into `discount_rate` (price and promotion driver, a percentage that does not depend on which products sell) and `avg_unit_value` (gross_sales ÷ units, a product-mix control); the modelling dataset uses these two. Shelf-price changes inside `avg_unit_value` cannot be separated from mix without product-level data.
 - Online channels grew together over time (e.g. PMAX vs trend 0.90); the model needs priors and the lift evidence to separate them.

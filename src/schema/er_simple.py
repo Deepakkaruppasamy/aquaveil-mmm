@@ -32,7 +32,8 @@ T = {
         ("", "month_of_year", "INT", "E", 0), ("", "quarter", "INT", "E", 0)]),
     "DIM_CHANNEL": (DIM, "One row per media channel (online and offline)", [
         ("PK", "channel_id", "INT", "E", 0), ("", "channel_name", "TEXT", "D", 0),
-        ("", "media_type", "TEXT", "E", 0), ("", "channel_group", "TEXT", "E", 0)]),
+        ("", "media_type", "TEXT", "E", 0), ("", "channel_group", "TEXT", "E", 0),
+        ("", "model_group", "TEXT", "E", 0)]),
     "DIM_FESTIVAL": (DIM, "One row per festival per zone", [
         ("PK", "festival_id", "INT", "E", 0), ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
         ("", "festival_name", "TEXT", "J", 0), ("", "festival_date", "DATE", "J", 0),
@@ -73,8 +74,8 @@ T = {
     "WEEKLY_MODELLING_DATASET": (MODEL, "Zone × week (view built from the tables above, not stored twice)", [
         ("PK", "model_row_id", "INT", "E", 0),
         ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
-        ("", "net_sales (target)", "DECIMAL", "E", 1), ("", "spend_<channel>", "DECIMAL", "E", 1),
-        ("", "impressions_<channel>", "INT", "E", 0), ("", "avg_selling_price", "DECIMAL", "E", 1),
+        ("", "net_sales (target)", "DECIMAL", "E", 1), ("", "spend_<model_group>", "DECIMAL", "E", 1),
+        ("", "impressions_<model_group>", "INT", "E", 0), ("", "avg_selling_price", "DECIMAL", "E", 1),
         ("", "discount_rate", "DECIMAL", "E", 1), ("", "distribution_pct", "DECIMAL", "S", 1),
         ("", "stockout_days", "INT", "S", 1),
         ("", "competitor_ad_spend", "DECIMAL", "S", 0),

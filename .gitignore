@@ -10,6 +10,7 @@ venv/
 data/raw/*
 data/interim/*
 data/processed/*
+data/synthetic/*
 !data/**/.gitkeep
 
 # Model artefacts

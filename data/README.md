@@ -70,5 +70,5 @@ Synthetic data never changes real sales; how it is generated: [docs/data/synthet
 ## Known limits
 
 - One zone (US): the tables support more zones; brand df208255 has one market.
-- `avg_selling_price` also moves with the product mix, not only with price changes.
+- Price and product mix: `avg_selling_price` moved almost entirely with the product mix (correlation 0.97 with the average item value). It is split into `discount_rate` (price and promotion driver, a percentage that does not depend on which products sell) and `avg_unit_value` (gross_sales ÷ units, a product-mix control); the modelling dataset uses these two. Shelf-price changes inside `avg_unit_value` cannot be separated from mix without product-level data.
 - Online channels grew together over time (e.g. PMAX vs trend 0.90); the model needs priors and the lift evidence to separate them.

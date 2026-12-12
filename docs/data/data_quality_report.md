@@ -50,6 +50,7 @@ Brand `df208255` · 1 zone · 182 full weeks (23 Nov 2020 – 19 May 2024) · ge
 | stockout_days between 0 and 7 | Pass |  |
 | list_price never below avg_selling_price | Pass |  |
 | discount_rate between 0 and 1 | Pass |  |
+| avg_selling_price = avg_unit_value x (1 - discount_rate) | Pass |  |
 | Modelling dataset: one row per zone and week, same weeks as sales | Pass |  |
 | Modelling net_sales equals FACT_WEEKLY_SALES | Pass |  |
 | Modelling spend columns equal FACT_MEDIA total | Pass |  |
@@ -57,7 +58,7 @@ Brand `df208255` · 1 zone · 182 full weeks (23 Nov 2020 – 19 May 2024) · ge
 | Every week has its macro values (previous or same month) | Pass | all filled |
 | Every festival falls in a week of DIM_WEEK | Pass | 57 festivals in 51 weeks |
 
-**Passed 34 of 34 checks.**
+**Passed 35 of 35 checks.**
 
 ## Columns still empty
 

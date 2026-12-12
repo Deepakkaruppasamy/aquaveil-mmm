@@ -16,7 +16,7 @@ Brand `df208255` · 1 zone · 182 full weeks (23 Nov 2020 – 19 May 2024) · ge
 | fact_distribution | 182 | Synthetic |
 | fact_competitor | 546 | Synthetic |
 | fact_macro_monthly | 45 | FRED (BLS, Census, OECD, EIA, Univ. of Michigan); COVID stringency: Oxford tracker |
-| weekly_modelling_dataset | 182 (45 columns) | Join of the tables above |
+| weekly_modelling_dataset | 182 (39 columns) | Join of the tables above |
 
 ## Checks
 
@@ -53,10 +53,11 @@ Brand `df208255` · 1 zone · 182 full weeks (23 Nov 2020 – 19 May 2024) · ge
 | Modelling dataset: one row per zone and week, same weeks as sales | Pass |  |
 | Modelling net_sales equals FACT_WEEKLY_SALES | Pass |  |
 | Modelling spend columns equal FACT_MEDIA total | Pass |  |
+| Synthetic drivers unrelated to sales, trend, festivals and season (all |r| < 0.3) | Pass | largest |r| = 0.18 (spend_sampling vs season_sin_2) |
 | Every week has its macro values (previous or same month) | Pass | all filled |
 | Every festival falls in a week of DIM_WEEK | Pass | 57 festivals in 51 weeks |
 
-**Passed 33 of 33 checks.**
+**Passed 34 of 34 checks.**
 
 ## Columns still empty
 

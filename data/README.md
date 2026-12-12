@@ -41,10 +41,34 @@ Brand: `df208255` (Face & Body Care, US), 182 full weeks from 23 November 2020 t
 | FACT_DISTRIBUTION, FACT_COMPETITOR | `fact_distribution.csv`, `fact_competitor.csv` | Synthetic |
 | DIM_FESTIVAL | `dim_festival.csv` | US federal holidays and retail events, calculated from their rules |
 | FACT_MACRO_MONTHLY | `fact_macro_monthly.csv` | FRED monthly series (`data/raw/external/fred_*.csv`); COVID stringency from Our World in Data (`covid-stringency-index.csv`) |
-| WEEKLY_MODELLING_DATASET | `weekly_modelling_dataset.csv` | Join of the tables above |
+| WEEKLY_MODELLING_DATASET | `weekly_modelling_dataset.csv` | Join of the tables above; spend and impressions per `model_group` |
+| (supporting, not an ER entity) | `lift_evidence.csv` | Meta lift measured on brand f7e5ba, for the ROI check |
 
 Synthetic data never changes real sales; how it is generated: [docs/data/synthetic_data_assumptions.md](../docs/data/synthetic_data_assumptions.md).
 
 ## Public macro data
 
 `python scripts/download_external.py` saves the six FRED series and the COVID stringency file into `data/raw/external/`. `make dataset` then rebuilds everything. Sources are listed in `src/data/build_external.py`.
+
+## Channel groups for the model
+
+`dim_channel.model_group` merges channels that cannot be estimated on their own:
+
+| model_group | Channels | Why |
+|---|---|---|
+| google_search | GOOGLE_PAID_SEARCH | – |
+| google_shopping_pmax | GOOGLE_SHOPPING, GOOGLE_PMAX | Google moved Smart Shopping campaigns into Performance Max in 2022: shopping spend stops as PMAX starts |
+| google_display_video | GOOGLE_DISPLAY, GOOGLE_VIDEO | Spend in only 15 and 53 of 182 weeks |
+| meta_facebook | META_FACEBOOK, META_OTHER | META_OTHER is about 0% of spend |
+| meta_instagram | META_INSTAGRAM | – |
+| tv, outdoor, sampling | Offline (synthetic) | – |
+
+## Lift evidence
+
+`make lift` measures a real Meta effect for the ROI check. Brand f7e5ba's US Meta spend went from about USD 100 a week (16 Jan – 12 Feb 2023) to about USD 3,100 a week (13 Feb – 26 Mar 2023) while the UK stayed steady. With the UK as control: **iROAS 1.86** (each extra dollar of Meta spend brought USD 1.86 of net sales), **90% range −1.28 to 4.99** from 37 placebo windows. The earlier "pause" (three weeks at 0) is not usable on its own: spend before it was only USD 40–270 a week.
+
+## Known limits
+
+- One zone (US): the tables support more zones; brand df208255 has one market.
+- `avg_selling_price` also moves with the product mix, not only with price changes.
+- Online channels grew together over time (e.g. PMAX vs trend 0.90); the model needs priors and the lift evidence to separate them.

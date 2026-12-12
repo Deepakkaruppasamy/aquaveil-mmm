@@ -44,9 +44,9 @@ def main() -> None:
     keys = ["zone_id", "week_id"]
     m = sales[keys + ["net_sales"]].merge(weeks[["week_id", "week_start_date", "month_start", "week_of_year"]], on="week_id")
 
-    named = media.merge(chans[["channel_id", "channel_name"]], on="channel_id")
+    named = media.merge(chans[["channel_id", "model_group"]], on="channel_id")   # grouped channels
     for col in ["spend", "impressions"]:
-        wide = named.pivot_table(index=keys, columns="channel_name", values=col, aggfunc="sum", fill_value=0)
+        wide = named.pivot_table(index=keys, columns="model_group", values=col, aggfunc="sum", fill_value=0)
         wide.columns = [f"{col}_{c.lower()}" for c in wide.columns]
         m = m.merge(wide.reset_index(), on=keys, how="left")
 

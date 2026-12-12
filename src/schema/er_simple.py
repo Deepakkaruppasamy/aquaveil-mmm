@@ -29,9 +29,9 @@ T = {
         ("PK", "week_id", "INT", "E", 0), ("", "week_start_date", "DATE", "E", 0),
         ("", "month_start", "DATE", "E", 0), ("", "week_of_year", "INT", "E", 0),
         ("", "month_of_year", "INT", "E", 0), ("", "quarter", "INT", "E", 0)]),
-    "DIM_CHANNEL": (DIM, "One row per media channel", [
+    "DIM_CHANNEL": (DIM, "One row per media channel (online and offline)", [
         ("PK", "channel_id", "INT", "E", 0), ("", "channel_name", "TEXT", "D", 0),
-        ("", "channel_group", "TEXT", "E", 0)]),
+        ("", "media_type", "TEXT", "E", 0), ("", "channel_group", "TEXT", "E", 0)]),
     "DIM_FESTIVAL": (DIM, "One row per festival per zone", [
         ("PK", "festival_id", "INT", "E", 0), ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
         ("", "festival_name", "TEXT", "J", 0), ("", "festival_date", "DATE", "J", 0),

@@ -13,8 +13,9 @@ saved in data/raw/external/fred_<series>.csv by scripts/download_external.py:
   retail_sales_index  RSAFS            retail and food services sales (Census), 2021 average = 100
   interest_rate_3m    IR3TIB01USM156N  3-month interbank rate, % (OECD)
   fuel_price          GASREGW          regular petrol, USD per gallon (EIA), weekly averaged to months
-  covid_stringency    OxCGRT stringency index (Our World in Data file
-                      data/raw/external/covid-stringency-index.csv), daily averaged to months;
+  covid_stringency    OxCGRT stringency index, weighted average of vaccinated and
+                      non-vaccinated (Our World in Data, data/raw/external/covid-stringency-index.csv),
+                      daily averaged to months;
                       0 from January 2023, when the tracker and the measures ended
 """
 from datetime import date, timedelta
@@ -93,9 +94,10 @@ def main() -> None:
     covid_file = EXT / "covid-stringency-index.csv"
     if covid_file.exists():
         c = pd.read_csv(covid_file)
-        c = c[c.iloc[:, 1] == "USA"]                                  # columns: Entity, Code, Day, value
-        c = c.assign(month_start=pd.to_datetime(c.iloc[:, 2]).dt.to_period("M").dt.to_timestamp())
-        monthly = c.groupby("month_start")[c.columns[3]].mean().round(2).rename("covid_stringency")
+        value = c.columns[-1]                   # columns: Entity, Code, Day, ..., weighted average (last)
+        c = c[c["Code"] == "USA"]
+        c = c.assign(month_start=pd.to_datetime(c["Day"]).dt.to_period("M").dt.to_timestamp())
+        monthly = c.groupby("month_start")[value].mean().round(2).rename("covid_stringency")
         macro = macro.merge(monthly.reset_index(), on="month_start", how="left")
     else:
         macro["covid_stringency"] = pd.NA

@@ -2,7 +2,7 @@ PY ?= python3
 DATA ?= data/raw/conjura_mmm_data.csv
 BRAND ?= f7e5ba
 
-.PHONY: data schema er er-simple validate validate-er
+.PHONY: data schema er er-simple validate validate-er tables synthetic dataset check-data
 
 data:      ## Download the Conjura dataset into data/raw/
 	bash scripts/download_data.sh
@@ -23,3 +23,15 @@ validate-er: ## Check keys and lines of the simple ER diagram
 
 validate:  ## Load one brand into the schema and check keys and totals
 	$(PY) src/schema/validate_schema.py $(DATA) $(BRAND)
+
+tables:     ## Build the real ER tables from Conjura (data/interim)
+	cd src/data && $(PY) build_tables.py
+
+synthetic:  ## Generate synthetic data for the missing attributes (data/synthetic)
+	cd src/data && $(PY) generate_synthetic.py
+
+dataset: tables synthetic  ## Build all ER tables and the weekly modelling dataset (data/processed)
+	cd src/data && $(PY) build_dataset.py
+
+check-data: ## Check keys, totals and ranges; write docs/data/data_quality_report.md
+	cd src/data && $(PY) validate_data.py

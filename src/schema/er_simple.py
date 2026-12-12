@@ -16,7 +16,8 @@ CODES = {
     "D": ("Direct (Conjura)", "#173d24", "#7fd18b"),
     "E": ("Easy derivation", "#1b2b40", "#8fb4e0"),
     "J": ("Joined public data", "#3d2f12", "#e3b04f"),
-    "M": ("Missing", "#421f1f", "#e07a7a"),
+    "D/S": ("Direct online / synthetic offline", "#2a3320", "#b9d98a"),
+    "S": ("Synthetic (generated)", "#3a2342", "#d09ae0"),
 }
 DIM, FACT, MODEL, GREY = "#86b6d6", "#6fbfaa", "#e0a17a", "#8a8f94"
 
@@ -44,24 +45,24 @@ T = {
     "FACT_MEDIA": (FACT, "Zone × week × channel (one row per zone_id + week_id + channel_id)", [
         ("PK", "media_id", "INT", "E", 0),
         ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
-        ("FK", "channel_id", "INT", "E", 0), ("", "spend", "DECIMAL", "D", 1),
-        ("", "impressions", "INT", "D", 0)]),
+        ("FK", "channel_id", "INT", "E", 0), ("", "spend", "DECIMAL", "D/S", 1),
+        ("", "impressions", "INT", "D/S", 0)]),
     "FACT_PRICE_PROMOTION": (FACT, "Zone × week (one row per zone_id + week_id)", [
         ("PK", "price_promotion_id", "INT", "E", 0),
         ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
-        ("", "list_price", "DECIMAL", "M", 1), ("", "gross_discount", "DECIMAL", "D", 1),
+        ("", "list_price", "DECIMAL", "S", 1), ("", "gross_discount", "DECIMAL", "D", 1),
         ("", "avg_selling_price", "DECIMAL", "E", 1), ("", "discount_rate", "DECIMAL", "E", 1),
-        ("", "promo_type", "TEXT", "M", 0)]),
-    "FACT_DISTRIBUTION": (GREY, "Zone × week (one row per zone_id + week_id; no public data)", [
+        ("", "promo_type", "TEXT", "S", 0)]),
+    "FACT_DISTRIBUTION": (FACT, "Zone × week (one row per zone_id + week_id; synthetic)", [
         ("PK", "distribution_id", "INT", "E", 0),
         ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
-        ("", "numeric_distribution_pct", "DECIMAL", "M", 1), ("", "weighted_distribution_pct", "DECIMAL", "M", 1),
-        ("", "stockout_days", "INT", "M", 1)]),
+        ("", "numeric_distribution_pct", "DECIMAL", "S", 1), ("", "weighted_distribution_pct", "DECIMAL", "S", 1),
+        ("", "stockout_days", "INT", "S", 1)]),
     "FACT_COMPETITOR": (FACT, "Zone × week × competitor (one row per zone_id + week_id + competitor)", [
         ("PK", "competitor_activity_id", "INT", "E", 0),
         ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
-        ("", "competitor_name", "TEXT", "M", 0), ("", "competitor_ad_spend", "DECIMAL", "M", 0),
-        ("", "competitor_price", "DECIMAL", "M", 0), ("", "competitor_promotion", "BOOL", "M", 0)]),
+        ("", "competitor_name", "TEXT", "S", 0), ("", "competitor_ad_spend", "DECIMAL", "S", 0),
+        ("", "competitor_price", "DECIMAL", "S", 0), ("", "competitor_promotion", "BOOL", "S", 0)]),
     "FACT_MACRO_MONTHLY": (FACT, "Zone (country) × month (one row per zone_id + month_start)", [
         ("PK", "macro_id", "INT", "E", 0),
         ("FK", "zone_id", "INT", "E", 0), ("", "month_start", "DATE", "E", 0),
@@ -74,9 +75,9 @@ T = {
         ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
         ("", "net_sales (target)", "DECIMAL", "E", 1), ("", "spend_<channel>", "DECIMAL", "E", 1),
         ("", "impressions_<channel>", "INT", "E", 0), ("", "avg_selling_price", "DECIMAL", "E", 1),
-        ("", "discount_rate", "DECIMAL", "E", 1), ("", "distribution_pct", "DECIMAL", "M", 1),
-        ("", "stockout_days", "INT", "M", 1),
-        ("", "competitor_ad_spend", "DECIMAL", "M", 0),
+        ("", "discount_rate", "DECIMAL", "E", 1), ("", "distribution_pct", "DECIMAL", "S", 1),
+        ("", "stockout_days", "INT", "S", 1),
+        ("", "competitor_ad_spend", "DECIMAL", "S", 0),
         ("", "festival_flag", "INT", "E", 0),
         ("", "cpi, unemployment, confidence, retail_sales (lag 1 month)", "DECIMAL", "E", 0),
         ("", "interest_rate, fuel_price, covid_stringency (same month)", "DECIMAL", "E", 0),
@@ -122,7 +123,7 @@ def legend():
     return ('<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="3">'
             '<TR><TD ALIGN="LEFT"><FONT COLOR="#9fc3e0" POINT-SIZE="32"><B>AQUAVEIL | MMM ER DIAGRAM</B></FONT></TD></TR>'
             '<TR><TD ALIGN="LEFT"><FONT COLOR="#d7dadd" POINT-SIZE="17">Media Mix Modelling &amp; Spend Planner | 11 entities | Weekly modelling dataset and its sources (Objective 1)</FONT></TD></TR>'
-            '<TR><TD ALIGN="LEFT"><FONT COLOR="#9aa0a6" POINT-SIZE="13">Src: D = direct from Conjura | E = easy derivation (keys, formulas) | J = joined public data | M = missing. '
+            '<TR><TD ALIGN="LEFT"><FONT COLOR="#9aa0a6" POINT-SIZE="13">Src: D = direct from Conjura | E = easy derivation (keys, formulas) | J = joined public data | S = synthetic (generated; real sales unchanged) | D/S = direct for online, synthetic for offline channels. '
             '<FONT COLOR="#e05252">■</FONT> = commercially sensitive.</FONT></TD></TR>'
             '<TR><TD ALIGN="LEFT"><FONT COLOR="#9aa0a6" POINT-SIZE="13">Granularity: zone × week (macro: zone × month). Relationships: 1 zone : N weeks of facts; 1 zone : N festivals; 1 week : N festivals; 1 channel : N media rows. '
             'Lags: 4 macro factors enter one month late; ad carry-over is estimated in the model.</FONT></TD></TR>'

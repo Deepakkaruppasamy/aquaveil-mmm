@@ -10,7 +10,8 @@ ns = {"__file__": str(Path(__file__).resolve().parent / "er_simple.py")}
 exec(open(ns["__file__"]).read().split("def esc")[0], ns)
 T, RELS = ns["T"], ns["RELS"]
 CODES = {"D": ("Direct (Conjura)", "#d4edda", "#1e6b34"), "E": ("Easy derivation", "#dbe7f5", "#24507f"),
-         "J": ("Joined public data", "#f6e7c4", "#7a5410"), "M": ("Missing", "#f6d5d5", "#8a2525")}
+         "J": ("Joined public data", "#f6e7c4", "#7a5410"), "D/S": ("Direct online / synthetic offline", "#e8f2d6", "#41621a"),
+         "S": ("Synthetic (generated)", "#efdff5", "#6a2f80")}
 HEADC = {"#86b6d6": "#3d7fb0", "#6fbfaa": "#2a8f78", "#e0a17a": "#c46f3c", "#8a8f94": "#7d8287"}
 OUT = Path(__file__).resolve().parents[2] / "docs" / "schema"
 
@@ -122,7 +123,7 @@ for p, c, kind in RELS:
 cell("AQUAVEIL | MMM ER DIAGRAM", "text;html=1;fontSize=30;fontStyle=1;fontColor=#2b5d86;align=left;verticalAlign=top;", 40, 20, 900, 40)
 cell("Media Mix Modelling &amp; Spend Planner | 11 entities | Weekly modelling dataset and its sources (Objective 1)",
      "text;html=1;fontSize=16;fontColor=#2b3036;align=left;", 40, 64, 1100, 26)
-cell("Src: D = direct from Conjura | E = easy derivation | J = joined public data | M = missing. "
+cell("Src: D = direct from Conjura | E = easy derivation | J = joined public data | S = synthetic (generated; real sales unchanged) | D/S = direct for online, synthetic for offline channels. "
      "<font color='#d12b2b'>■</font> = commercially sensitive. Grain: zone × week (macro: zone × month). "
      "Lags: 4 macro factors enter one month late; ad carry-over is estimated in the model.",
      "text;html=1;fontSize=12;fontColor=#5c646c;align=left;whiteSpace=wrap;", 40, 92, 1500, 36)
@@ -132,8 +133,8 @@ cell("Lines: <font color='#9b59b6'><b>purple</b></font> = DIM_CHANNEL | <font co
      "text;html=1;fontSize=12;fontColor=#5c646c;align=left;whiteSpace=wrap;", 40, 178, 1500, 24)
 x = 40
 for code, (lab, bg, fg) in CODES.items():
-    cell(f"{code} — {lab}", f"rounded=0;html=1;fillColor={bg};fontColor={fg};strokeColor=#9aa3ab;fontSize=12;", x, 140, 190, 30)
-    x += 205
+    cell(f"{code} — {lab}", f"rounded=0;html=1;fillColor={bg};fontColor={fg};strokeColor=#9aa3ab;fontSize=12;", x, 140, 270, 30)
+    x += 285
 
 xml = ('<mxfile host="app.diagrams.net"><diagram name="Aquaveil ER (simple)" id="aquaveil-er">'
        '<mxGraphModel dx="1600" dy="1200" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" '

@@ -39,7 +39,12 @@ Brand: `df208255` (Face & Body Care, US), 182 full weeks from 23 November 2020 t
 | FACT_MEDIA | `fact_media.csv` | Conjura for online channels; synthetic for TV, OUTDOOR, SAMPLING |
 | FACT_PRICE_PROMOTION | `fact_price_promotion.csv` | Conjura; synthetic `list_price` and `promo_type` |
 | FACT_DISTRIBUTION, FACT_COMPETITOR | `fact_distribution.csv`, `fact_competitor.csv` | Synthetic |
-| DIM_FESTIVAL, FACT_MACRO_MONTHLY | `dim_festival.csv`, `fact_macro_monthly.csv` | Public data (headers only until downloaded) |
+| DIM_FESTIVAL | `dim_festival.csv` | US federal holidays and retail events, calculated from their rules |
+| FACT_MACRO_MONTHLY | `fact_macro_monthly.csv` | FRED monthly series (`data/raw/external/fred_*.csv`); COVID stringency from Our World in Data (`covid-stringency-index.csv`) |
 | WEEKLY_MODELLING_DATASET | `weekly_modelling_dataset.csv` | Join of the tables above |
 
 Synthetic data never changes real sales; how it is generated: [docs/data/synthetic_data_assumptions.md](../docs/data/synthetic_data_assumptions.md).
+
+## Public macro data
+
+`python scripts/download_external.py` saves the six FRED series and the COVID stringency file into `data/raw/external/`. `make dataset` then rebuilds everything. Sources are listed in `src/data/build_external.py`.

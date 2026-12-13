@@ -77,7 +77,8 @@ def main() -> None:
     m["season_sin_2"], m["season_cos_2"] = np.sin(2 * angle).round(6), np.cos(2 * angle).round(6)
 
     m.insert(0, "model_row_id", range(1, len(m) + 1))
-    m = m.drop(columns=["month_start", "week_of_year"])
+    # week_start_date is in DIM_WEEK (join on week_id); the modelling dataset does not store it twice
+    m = m.drop(columns=["week_start_date", "month_start", "week_of_year"])
     p = write(m, PROCESSED, "weekly_modelling_dataset")
     print(f"tables: {TABLES.relative_to(PROCESSED.parents[1])} (10 files)")
     print(f"{p.relative_to(PROCESSED.parents[1])}: {len(m)} rows x {m.shape[1]} columns")

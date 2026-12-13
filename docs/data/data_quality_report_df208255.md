@@ -16,7 +16,7 @@ Brand `df208255` · 1 zone(s): US · 182 full weeks (23 Nov 2020 – 19 May 2024
 | fact_distribution | 182 | Synthetic |
 | fact_competitor | 546 | Synthetic |
 | fact_macro_monthly | 45 | FRED (BLS, Census, OECD, EIA, Univ. of Michigan), gov.uk fuel prices; COVID stringency: Oxford tracker |
-| weekly_modelling_dataset | 182 (39 columns) | Join of the tables above |
+| weekly_modelling_dataset | 182 (38 columns) | Join of the tables above |
 
 ## Checks
 

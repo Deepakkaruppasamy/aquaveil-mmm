@@ -16,7 +16,7 @@ Brand `f7e5ba` · 2 zone(s): UK, US · 155 full weeks (14 Jun 2021 – 02 Jun 20
 | fact_distribution | 254 | Synthetic |
 | fact_competitor | 762 | Synthetic |
 | fact_macro_monthly | 83 | FRED (BLS, Census, OECD, EIA, Univ. of Michigan), gov.uk fuel prices; COVID stringency: Oxford tracker |
-| weekly_modelling_dataset | 254 (39 columns) | Join of the tables above |
+| weekly_modelling_dataset | 254 (38 columns) | Join of the tables above |
 
 ## Checks
 

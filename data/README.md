@@ -59,6 +59,10 @@ Synthetic data never changes real sales; how it is generated: [docs/data/synthet
 
 `python scripts/download_external.py` saves the US and UK FRED series, the COVID stringency file and the UK bank holidays into `data/raw/external/` (UK petrol prices: see the note it prints). Sources are listed in `src/data/build_external.py`. UK consumer confidence is a survey net balance, so it is often below 0.
 
+## Modelling dataset columns
+
+One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. The week's date is in `dim_week` (join on `week_id`), so it is not stored twice. The ER row "trend, seasonality" is stored as `trend` (week number, same calendar for every zone) and four season columns: `season_sin_1`, `season_cos_1`, `season_sin_2`, `season_cos_2` = sine and cosine of `week_of_year`, two harmonics (one main yearly peak plus a smaller second one).
+
 ## Channel groups for the model
 
 `dim_channel.model_group` merges channels that cannot be estimated on their own:

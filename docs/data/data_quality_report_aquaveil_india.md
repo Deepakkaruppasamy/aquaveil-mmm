@@ -9,12 +9,14 @@ Dataset `aquaveil_india` (15 Conjura brands, converted to INR at fixed rates) ·
 | dim_zone | 1 | Defined (India, INR) |
 | dim_week | 182 | Conjura (dates) |
 | dim_channel | 12 | Conjura (9 online) + use case (3 offline) |
+| dim_outlet | 3 | Use case (kirana, supermarket, quick-commerce) |
 | dim_festival | 63 | Government of India gazetted holidays (DoPT) + Black Friday |
 | fact_weekly_sales | 182 | Conjura, 15 brands converted to INR |
 | fact_media | 2,002 | Conjura, 15 brands converted to INR (online) + synthetic (offline) |
 | fact_price_promotion | 182 | Conjura, 15 brands converted to INR + synthetic list_price, promo_type |
 | fact_distribution | 182 | Synthetic |
 | fact_competitor | 546 | Synthetic |
+| fact_outlet_sales | 546 | Synthetic split of the real net sales (Conjura, 15 brands converted to INR) |
 | fact_macro_monthly | 45 | OECD via FRED (CPI, 3-month rate), MoSPI PLFS (unemployment), RBI (consumer confidence), PPAC (petrol from Dec 2021), Oxford tracker (COVID); synthetic retail sales and earlier petrol |
 | weekly_modelling_dataset | 182 (38 columns) | Join of the tables above |
 
@@ -25,19 +27,22 @@ Dataset `aquaveil_india` (15 Conjura brands, converted to INR at fixed rates) ·
 | PK dim_zone.zone_id unique and not empty | Pass | 1 rows |
 | PK dim_week.week_id unique and not empty | Pass | 182 rows |
 | PK dim_channel.channel_id unique and not empty | Pass | 12 rows |
+| PK dim_outlet.outlet_id unique and not empty | Pass | 3 rows |
 | PK dim_festival.festival_id unique and not empty | Pass | 63 rows |
 | PK fact_weekly_sales.sales_id unique and not empty | Pass | 182 rows |
 | PK fact_media.media_id unique and not empty | Pass | 2002 rows |
 | PK fact_price_promotion.price_promotion_id unique and not empty | Pass | 182 rows |
 | PK fact_distribution.distribution_id unique and not empty | Pass | 182 rows |
 | PK fact_competitor.competitor_activity_id unique and not empty | Pass | 546 rows |
+| PK fact_outlet_sales.outlet_sales_id unique and not empty | Pass | 546 rows |
 | PK fact_macro_monthly.macro_id unique and not empty | Pass | 45 rows |
-| All 16 foreign keys point to an existing primary key | Pass | 0 broken links |
+| All 19 foreign keys point to an existing primary key | Pass | 0 broken links |
 | fact_weekly_sales: one row per zone_id + week_id | Pass |  |
 | fact_media: one row per zone_id + week_id + channel_id | Pass |  |
 | fact_price_promotion: one row per zone_id + week_id | Pass |  |
 | fact_distribution: one row per zone_id + week_id | Pass |  |
 | fact_competitor: one row per zone_id + week_id + competitor_name | Pass |  |
+| fact_outlet_sales: one row per zone_id + week_id + outlet_id | Pass |  |
 | fact_macro_monthly: one row per zone_id + month_start | Pass |  |
 | Weekly orders total equals raw daily total | Pass | raw 3,056,414.00 vs weekly 3,056,414.00 |
 | Weekly units total equals raw daily total | Pass | raw 6,942,433.00 vs weekly 6,942,433.00 |
@@ -51,6 +56,8 @@ Dataset `aquaveil_india` (15 Conjura brands, converted to INR at fixed rates) ·
 | list_price never below avg_selling_price | Pass |  |
 | discount_rate between 0 and 1 | Pass |  |
 | avg_selling_price = avg_unit_value x (1 - discount_rate) | Pass |  |
+| Outlet sales shares add up to 1 every week | Pass | 3 outlet types |
+| Outlet net sales add up to FACT_WEEKLY_SALES net_sales every week | Pass |  |
 | Modelling dataset: one row per zone and week, same weeks as sales | Pass |  |
 | Modelling net_sales equals FACT_WEEKLY_SALES | Pass |  |
 | Modelling spend columns equal FACT_MEDIA total | Pass |  |
@@ -58,7 +65,7 @@ Dataset `aquaveil_india` (15 Conjura brands, converted to INR at fixed rates) ·
 | Every week has its macro values (previous or same month) | Pass | all filled |
 | Every festival falls in a week of DIM_WEEK | Pass | 63 festivals in 55 weeks |
 
-**Passed 35 of 35 checks.**
+**Passed 40 of 40 checks.**
 
 ## Columns still empty
 

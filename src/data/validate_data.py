@@ -12,19 +12,22 @@ from common import BRAND, DATASETS, PROCESSED, ROOT, load_days
 
 T = PROCESSED / "tables"
 REPORT = ROOT / "docs" / "data" / f"data_quality_report_{BRAND}.md"
-PK = {"dim_zone": "zone_id", "dim_week": "week_id", "dim_channel": "channel_id", "dim_festival": "festival_id",
+PK = {"dim_zone": "zone_id", "dim_week": "week_id", "dim_channel": "channel_id", "dim_outlet": "outlet_id",
+      "dim_festival": "festival_id",
       "fact_weekly_sales": "sales_id", "fact_media": "media_id", "fact_price_promotion": "price_promotion_id",
       "fact_distribution": "distribution_id", "fact_competitor": "competitor_activity_id",
-      "fact_macro_monthly": "macro_id"}
+      "fact_outlet_sales": "outlet_sales_id", "fact_macro_monthly": "macro_id"}
 FK = [(t, "zone_id", "dim_zone") for t in ["dim_festival", "fact_weekly_sales", "fact_media", "fact_price_promotion",
-                                           "fact_distribution", "fact_competitor", "fact_macro_monthly"]]
+                                           "fact_distribution", "fact_competitor", "fact_outlet_sales",
+                                           "fact_macro_monthly"]]
 FK += [(t, "week_id", "dim_week") for t in ["dim_festival", "fact_weekly_sales", "fact_media", "fact_price_promotion",
-                                            "fact_distribution", "fact_competitor"]]
-FK += [("fact_media", "channel_id", "dim_channel"),
+                                            "fact_distribution", "fact_competitor", "fact_outlet_sales"]]
+FK += [("fact_media", "channel_id", "dim_channel"), ("fact_outlet_sales", "outlet_id", "dim_outlet"),
        ("weekly_modelling_dataset", "zone_id", "dim_zone"), ("weekly_modelling_dataset", "week_id", "dim_week")]
 GRAIN = {"fact_weekly_sales": ["zone_id", "week_id"], "fact_media": ["zone_id", "week_id", "channel_id"],
          "fact_price_promotion": ["zone_id", "week_id"], "fact_distribution": ["zone_id", "week_id"],
-         "fact_competitor": ["zone_id", "week_id", "competitor_name"], "fact_macro_monthly": ["zone_id", "month_start"]}
+         "fact_competitor": ["zone_id", "week_id", "competitor_name"],
+         "fact_outlet_sales": ["zone_id", "week_id", "outlet_id"], "fact_macro_monthly": ["zone_id", "month_start"]}
 
 
 def main() -> None:
@@ -88,6 +91,15 @@ def main() -> None:
     check("avg_selling_price = avg_unit_value x (1 - discount_rate)",
           (p["avg_selling_price"] - p["avg_unit_value"] * (1 - p["discount_rate"])).abs().max() < 0.01)
 
+    # Outlet split: shares add up to 1 and outlet sales add up to the real weekly net sales
+    o = t["fact_outlet_sales"]
+    check("Outlet sales shares add up to 1 every week",
+          (o.groupby(["zone_id", "week_id"])["sales_share"].sum() - 1).abs().max() < 0.0002,
+          f"{o['outlet_id'].nunique()} outlet types")
+    osum = o.groupby(["zone_id", "week_id"])["net_sales"].sum().reindex(s.set_index(["zone_id", "week_id"]).index)
+    check("Outlet net sales add up to FACT_WEEKLY_SALES net_sales every week",
+          (osum.to_numpy() - s["net_sales"].to_numpy()).__abs__().max() < 0.02)
+
     # Modelling dataset consistent with the tables
     check("Modelling dataset: one row per zone and week, same weeks as sales",
           not model.duplicated(["zone_id", "week_id"]).any() and len(model) == len(s))
@@ -125,11 +137,13 @@ def main() -> None:
     conj = "Conjura, 15 brands converted to INR" if india else "Conjura"
     src = {"dim_zone": "Defined (India, INR)" if india else "Conjura", "dim_week": "Conjura (dates)",
            "dim_channel": "Conjura (9 online) + use case (3 offline)",
+           "dim_outlet": "Use case (kirana, supermarket, quick-commerce)",
            "dim_festival": ("Government of India gazetted holidays (DoPT) + Black Friday" if india
                             else "US federal holidays and retail events, calculated from their rules"),
            "fact_weekly_sales": conj, "fact_media": f"{conj} (online) + synthetic (offline)",
            "fact_price_promotion": f"{conj} + synthetic list_price, promo_type",
            "fact_distribution": "Synthetic", "fact_competitor": "Synthetic",
+           "fact_outlet_sales": f"Synthetic split of the real net sales ({conj})",
            "fact_macro_monthly": ("OECD via FRED (CPI, 3-month rate), MoSPI PLFS (unemployment), RBI (consumer confidence), "
                                   "PPAC (petrol from Dec 2021), Oxford tracker (COVID); synthetic retail sales and earlier petrol"
                                   if india else "FRED (BLS, Census, OECD, EIA, Univ. of Michigan); COVID stringency: Oxford tracker")}

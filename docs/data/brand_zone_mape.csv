@@ -1,0 +1,34 @@
+brand,zone,currency,weeks,validation_mape,holdout_mape,channels,reliable
+df208255,US (main),USD,182,9.4,5.6,5,True
+0d1fc3f1,Australia,AUD,169,13.7,40.6,2,False
+0d1fc3f1,UK,GBP,172,12.1,19.8,2,False
+246b6e2f,UK,GBP,109,12.0,10.4,4,False
+246b6e2f,US,USD,107,13.6,14.8,4,False
+429c8d00,Canada,CAD,174,27.3,8.9,2,False
+429c8d00,Hong Kong,HKD,130,30.4,36.2,2,False
+429c8d00,UK,GBP,127,12.3,12.8,3,False
+429c8d00,US,USD,170,18.8,16.4,3,False
+4a762f02,UK,GBP,134,15.4,87.7,4,False
+4a762f02,US,USD,147,17.0,63.7,4,False
+7569a6a9,Canada,CAD,116,25.0,34.8,3,False
+7569a6a9,US,USD,116,14.4,33.4,5,False
+784d6aa3,UK,GBP,197,14.8,22.1,5,False
+784d6aa3,US,USD,201,13.4,11.9,5,False
+7c374835,Australia,AUD,140,17.9,23.6,3,False
+7c374835,New Zealand,NZD,101,15.3,9.7,3,False
+882ce7e2,Germany,EUR,244,19.3,15.2,3,False
+882ce7e2,Spain,EUR,243,30.5,19.0,1,False
+882ce7e2,UK,GBP,244,19.2,9.3,3,False
+ba773ebd,Australia,AUD,193,18.3,16.8,2,False
+ba773ebd,Canada,CAD,193,21.4,10.8,2,False
+ba773ebd,France,EUR,218,22.5,10.3,2,False
+ba773ebd,Germany,EUR,230,15.7,16.6,2,False
+ba773ebd,Hong Kong,HKD,132,31.8,28.8,2,False
+ba773ebd,Ireland,EUR,114,20.7,15.5,1,False
+ba773ebd,Italy,EUR,216,20.1,24.4,2,False
+ba773ebd,UK,GBP,221,16.9,8.3,3,False
+ba773ebd,US,USD,228,21.6,16.0,2,False
+eee32137,Austria,EUR,134,23.7,50.1,3,False
+eee32137,Germany,EUR,134,18.5,12.2,3,False
+f7e5ba45,UK,GBP,154,11.2,18.5,5,False
+f7e5ba45,US,USD,100,16.7,22.4,4,False

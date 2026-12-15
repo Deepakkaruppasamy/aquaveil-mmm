@@ -10,7 +10,7 @@ No public dataset has weekly sales *and* media spend for an Indian FMCG brand, b
 
 | Source | What it provides | Licence / access | Period | Joined by |
 |---|---|---|---|---|
-| [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841) (Anthony Anderson, Figshare, v3, 3 Jun 2024) | Orders, units, sales before discount, discounts; spend and impressions for 9 online channels, for 14 brands | CC BY 4.0 | Daily; 23 Nov 2020 – 19 May 2024 used | Base table |
+| [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841) (Anthony Anderson, Figshare, v3, 3 Jun 2024) | Orders, units, sales before discount, discounts; spend and impressions for 9 online channels, for 15 brands | CC BY 4.0 | Daily; 23 Nov 2020 – 19 May 2024 used | Base table |
 | [FRED](https://fred.stlouisfed.org) exchange rates DEXINUS, DEXUSUK | Rupees per US dollar and dollars per pound; the averages give the fixed rates ₹78.71 per $ and ₹100.94 per £ | Public | Monthly, Nov 2020 – May 2024 | Currency |
 | Government of India gazetted holidays (DoPT lists for Delhi, 2020–2024; 2024 also in the Gazette of India) | 59 holidays: Diwali, Holi, Dussehra, Id-ul-Fitr, Christmas, Republic Day and others | Public | 2020–2024 | Week |
 | Black Friday (day after the 4th Thursday of November) | Biggest online sale week of the brands | Date rule | 2020–2023 | Week |
@@ -34,15 +34,15 @@ No public dataset has weekly sales *and* media spend for an Indian FMCG brand, b
 | Blank media cells | Read as channel not running; set to 0 |
 | Closest to home care | One "Cleaning" brand, but only 97 weeks |
 | Largest single brand | About ₹36 crore a year of ad spend; none reaches the use case's ₹80 crore |
-| **Dataset used** | **14 brands combined (13 with daily data for the whole period + 200b4005), one zone India, INR: 182 full weeks, online ad spend ≈ ₹79 crore a year, net sales ≈ ₹1,218 crore a year** |
+| **Dataset used** | **15 brands combined (13 with daily data for the whole period + 200b4005 + 3ddd8315), one zone India, INR: 182 full weeks, online ad spend ₹80 crore a year, net sales ≈ ₹1,252 crore a year** |
 
-**Why this dataset.** The use case describes an Indian brand spending about ₹80 crore a year on ads. A single US brand (df208255) forecast well but spends only about ₹22 crore a year. Brands that sell in two or more countries could not be forecast reliably zone by zone. Following the mentor, brands were combined in one currency: the 14 brands reach about ₹80 crore a year and meet the MAPE target in screening (9.1% on the last 12 weeks). Details: [brand and zone choice](data/brand_and_zone_choice.md).
+**Why this dataset.** The use case describes an Indian brand spending about ₹80 crore a year on ads. A single US brand (df208255) forecast well but spends only about ₹22 crore a year. Brands that sell in two or more countries could not be forecast reliably zone by zone. Following the mentor, brands were combined in one currency: the 15 brands reach ₹80 crore a year and meet the MAPE target in screening (6.9% on the last 12 weeks). Details: [brand and zone choice](data/brand_and_zone_choice.md).
 
 ## 3. Mapping to the ER diagram
 
 | Use case needs | Source | Status |
 |---|---|---|
-| Sales by zone | Conjura, 14 brands summed, zone India | Real (converted to INR) |
+| Sales by zone | Conjura, 15 brands summed, zone India | Real (converted to INR) |
 | Media spend and impressions, online | Conjura: 8 active online channels in 5 model groups | Real (converted to INR) |
 | Media spend and impressions, offline (TV, outdoor, sampling) | Generated: random campaign bursts, AR(1) noise, assumed Indian costs | Synthetic |
 | Price and promotions | Conjura: discount rate, selling price, unit value; generated list price and promotion type | Real + synthetic |

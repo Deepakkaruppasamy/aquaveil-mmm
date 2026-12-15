@@ -5,6 +5,8 @@ Missing in Conjura -> generated here (data/synthetic):
   * FACT_DISTRIBUTION: numeric / weighted distribution %, stockout_days
   * FACT_COMPETITOR: three fictional rivals with ad spend, price, promotion
   * FACT_PRICE_PROMOTION: list_price and promo_type
+  * FACT_MACRO_MONTHLY (India): retail_sales_index (no official monthly index) and
+    fuel_price before December 2021 (no free official monthly series)
 
 Each series is built from a stable level, week-to-week memory (AR(1) noise),
 random disturbances and occasional shocks. Campaign timing is random. Nothing
@@ -19,7 +21,7 @@ Assumptions: docs/data/synthetic_data_assumptions.md
 import numpy as np
 import pandas as pd
 
-from common import INTERIM, ROOT, SEED, SYNTHETIC, write
+from common import EXTERNAL, INTERIM, ROOT, SEED, SYNTHETIC, write
 
 rng = np.random.default_rng(SEED)
 
@@ -89,8 +91,20 @@ def flights(n: int, on: tuple, off: tuple, force_on: np.ndarray) -> np.ndarray:
     return state | force_on
 
 
+# Assumed media costs in each currency: (TV per impression, outdoor per impression, per sample)
+UNIT_COSTS = {"USD": (30.0 / 1000, 6.0 / 1000, 1.80),      # US working assumptions
+              "INR": (200.0 / 1000, 50.0 / 1000, 15.0)}    # Indian working assumptions
+
+
+def round_list_price(x: np.ndarray, currency: str) -> np.ndarray:
+    """Shelf-price style: up to .99 in USD/GBP, up to a whole-rupee price ending in 9 in INR."""
+    if currency == "INR":
+        return np.ceil((x + 1) / 10) * 10 - 1
+    return np.ceil(x + 0.01) - 0.01
+
+
 def zone_synthetic(zone_id: int, weeks: pd.DataFrame, sales: pd.DataFrame, media: pd.DataFrame,
-                   pp: pd.DataFrame, cid: dict, festival_weeks: set) -> tuple:
+                   pp: pd.DataFrame, cid: dict, festival_weeks: set, currency: str = "USD") -> tuple:
     """Synthetic tables for one zone (weeks, sales, media and pp limited to that zone, in week order)."""
     n = len(weeks)
     peak = weeks["month_of_year"].isin([11, 12]).to_numpy()   # used only to label promo_type
@@ -104,10 +118,11 @@ def zone_synthetic(zone_id: int, weeks: pd.DataFrame, sales: pd.DataFrame, media
     tv_on = flights(n, (4, 6), (6, 10), force_on=none)          # random bursts
     outdoor_on = flights(n, (4, 5), (8, 12), force_on=none)     # month-long campaigns at random times
     sampling_on = flights(n, (2, 3), (20, 30), force_on=none)   # short pushes twice a year
-    spec = {  # channel: (on-weeks, share of real online spend, cost per 1000 impressions or per sample)
-        "TV": (tv_on, 0.25, 30.0 / 1000),
-        "OUTDOOR": (outdoor_on, 0.10, 6.0 / 1000),
-        "SAMPLING": (sampling_on, 0.05, 1.80),
+    tv_cost, outdoor_cost, sample_cost = UNIT_COSTS[currency]
+    spec = {  # channel: (on-weeks, share of real online spend, cost per impression or per sample)
+        "TV": (tv_on, 0.25, tv_cost),
+        "OUTDOOR": (outdoor_on, 0.10, outdoor_cost),
+        "SAMPLING": (sampling_on, 0.05, sample_cost),
     }
     patterns = {"TV": ((4, 6), (6, 10)), "OUTDOOR": ((4, 5), (8, 12)), "SAMPLING": ((2, 3), (20, 30))}
     rows = []
@@ -166,10 +181,10 @@ def zone_synthetic(zone_id: int, weeks: pd.DataFrame, sales: pd.DataFrame, media
 
     # ---- List price and promotion type (anchored to the real price and discount) ----
     # Shelf price held for a quarter, set at the quarter's highest real price before discount,
-    # so it is never below what customers actually paid; rounded up to .99
+    # so it is never below what customers actually paid; rounded up to a shelf price
     quarter_key = weeks["week_start_date"].dt.to_period("Q").astype(str).to_numpy()
     list_price = pd.Series(price_before_discount).groupby(quarter_key).transform("max").to_numpy()
-    list_price = np.ceil(list_price + 0.01) - 0.01
+    list_price = round_list_price(list_price, currency)
     dr = pp["discount_rate"].to_numpy()
     mad = np.median(np.abs(dr - np.median(dr)))
     is_promo = dr > np.median(dr) + 1.5 * mad                             # real deep-discount weeks
@@ -180,6 +195,54 @@ def zone_synthetic(zone_id: int, weeks: pd.DataFrame, sales: pd.DataFrame, media
     return offline, dist, comp, price_syn
 
 
+def india_macro_synthetic(macro: pd.DataFrame, weeks: pd.DataFrame, sales: pd.DataFrame,
+                          festival_weeks: set) -> pd.DataFrame:
+    """Monthly retail_sales_index and the missing fuel_price months for an Indian zone.
+
+    retail_sales_index (2021 average = 100): stable level with month-to-month memory and noise,
+    plus the second COVID wave (April-June 2021). No trend or season, so it cannot copy sales.
+    fuel_price before December 2021 (Rs per litre, Delhi petrol): a path from the official
+    FY 2020-21 average (Rs 80.84) rising so that, with the official prices from December 2021,
+    the FY 2021-22 average equals the official Rs 98.05 (PPAC), plus small monthly noise.
+    """
+    months = pd.to_datetime(macro["month_start"]).reset_index(drop=True)
+    n = len(months)
+    week_month = weeks["month_start"] - pd.DateOffset(months=1)           # retail sales enters lagged
+    refs = calendar_refs(weeks, sales, festival_weeks)
+    wave = pd.Series(0.0, index=range(n))
+    for d, v in [("2021-04-01", -0.06), ("2021-05-01", -0.10), ("2021-06-01", -0.04)]:
+        wave[months == pd.Timestamp(d)] = v
+
+    def draw_retail():
+        x = 100 * np.exp(ar1(n, 0.8, 0.015) + wave.to_numpy())
+        return x / x[months.dt.year == 2021].mean() * 100
+    def weekly(x):
+        return pd.Series(x, index=months).reindex(week_month).to_numpy()
+    retail = draw_retail()
+    for _ in range(200):
+        if max_link(weekly(retail), refs) < LIMIT:
+            break
+        retail = draw_retail()
+
+    fuel = macro["fuel_price"].to_numpy(dtype=float).copy()
+    missing = np.isnan(fuel)
+    fy = pd.read_csv(EXTERNAL / "ppac_petrol_delhi_fy_average.csv").set_index("financial_year")["avg_petrol_rs_per_litre"]
+    k = np.arange(missing.sum())
+    noise = ar1(len(k), 0.7, 0.6)
+    a = float(fy["2020-21"])
+    fy22 = months.between("2021-04-01", "2022-03-01").to_numpy()
+    syn22 = fy22[missing]                                         # synthetic months inside FY 2021-22
+    real22 = np.nansum(fuel[fy22 & ~missing])
+    # a + (b - a) * k / K + noise, with b chosen so the FY 2021-22 average is the official one
+    K = k.max()
+    need = float(fy["2021-22"]) * fy22.sum() - real22 - (a * syn22.sum() + noise[syn22].sum())
+    b = a + need / (k[syn22] / K).sum()
+    fuel[missing] = a + (b - a) * k / K + noise
+    return pd.DataFrame({"zone_id": macro["zone_id"].to_numpy(), "month_start": macro["month_start"].to_numpy(),
+                         "retail_sales_index": np.round(retail, 2), "fuel_price": np.round(fuel, 2),
+                         "fuel_price_synthetic": missing})
+
+
 def main() -> None:
     weeks = pd.read_csv(INTERIM / "dim_week.csv", parse_dates=["week_start_date", "month_start"])
     sales = pd.read_csv(INTERIM / "fact_weekly_sales.csv")
@@ -188,6 +251,8 @@ def main() -> None:
     chans = pd.read_csv(INTERIM / "dim_channel.csv")
     cid = dict(zip(chans["channel_name"], chans["channel_id"]))
     fest = pd.read_csv(INTERIM / "dim_festival.csv")
+    zones = pd.read_csv(INTERIM / "dim_zone.csv")
+    macro = pd.read_csv(INTERIM / "fact_macro_monthly.csv")
 
     parts = [[], [], [], []]
     for zone_id in sorted(sales["zone_id"].unique()):          # each zone gets its own synthetic series
@@ -196,7 +261,8 @@ def main() -> None:
         for i, df in enumerate(zone_synthetic(int(zone_id), w, s.reset_index(drop=True),
                                               media[media["zone_id"] == zone_id],
                                               pp[pp["zone_id"] == zone_id].sort_values("week_id"), cid,
-                                              set(fest.loc[fest["zone_id"] == zone_id, "week_id"]))):
+                                              set(fest.loc[fest["zone_id"] == zone_id, "week_id"]),
+                                              zones.set_index("zone_id").loc[zone_id, "currency_code"])):
             parts[i].append(df)
     offline, dist, comp, price_syn = (pd.concat(p, ignore_index=True) for p in parts)
 
@@ -206,8 +272,18 @@ def main() -> None:
     comp = comp.sort_values(["zone_id", "week_id", "competitor_name"]).reset_index(drop=True)
     comp.insert(0, "competitor_activity_id", range(1, len(comp) + 1))
 
-    for name, df in [("fact_media_offline", offline), ("fact_distribution", dist),
-                     ("fact_competitor", comp), ("price_promotion_synthetic", price_syn)]:
+    outputs = [("fact_media_offline", offline), ("fact_distribution", dist),
+               ("fact_competitor", comp), ("price_promotion_synthetic", price_syn)]
+    india = zones.loc[zones["country_code"] == "IN", "zone_id"]
+    if len(india):
+        msyn = []
+        for zone_id in india:
+            s = sales[sales["zone_id"] == zone_id].sort_values("week_id").reset_index(drop=True)
+            w = weeks[weeks["week_id"].isin(s["week_id"])].sort_values("week_id").reset_index(drop=True)
+            msyn.append(india_macro_synthetic(macro[macro["zone_id"] == zone_id].sort_values("month_start"), w, s,
+                                              set(fest.loc[fest["zone_id"] == zone_id, "week_id"])))
+        outputs.append(("macro_synthetic", pd.concat(msyn, ignore_index=True)))
+    for name, df in outputs:
         p = write(df, SYNTHETIC, name)
         print(f"{p.relative_to(ROOT)}: {len(df)} rows")
 

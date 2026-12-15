@@ -57,11 +57,13 @@ The same code builds a real two-zone example (brand f7e5ba, UK in GBP and US in 
 
 ```
 aquaveil-mmm/
-├── data/            raw/ interim/ processed/ (not in Git; see data/README.md)
-├── docs/            brief, sourcing note, schema/ (design doc, ER diagram, dictionary, SQL)
-├── src/schema/      schema generator and validation script
-├── scripts/         download_data.sh
-├── notebooks/       EDA (coming)
+├── data/            raw/ interim/ synthetic/ processed/ (not in Git; see data/README.md)
+├── docs/            brief, sourcing note, schema/ (ER diagram, design doc, dictionary),
+│                    data/ (quality reports, synthetic assumptions, brand and zone choice)
+├── src/schema/      ER diagram generator and key check
+├── src/data/        dataset build: real tables, public data, synthetic data, modelling dataset, checks
+├── scripts/         data downloads, brand and zone screening test
+├── notebooks/       EDA (next)
 ├── models/          fitted models (not in Git)
 ├── api/             FastAPI service (coming)
 ├── dashboard/       Streamlit planner (coming)
@@ -76,10 +78,13 @@ aquaveil-mmm/
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-make data       # download Conjura data into data/raw/
-make validate   # load the candidate brand into the schema and check keys and totals
-make schema er  # regenerate schema files and the ER diagram (needs Graphviz)
-make er-simple validate-er  # simple ER diagram (PNG, SVG, draw.io) and its key check
+make data                      # download Conjura data into data/raw/
+python scripts/download_external.py   # download public holiday and macro files into data/raw/external/
+make dataset                   # build all ER tables and the weekly modelling dataset (brand df208255)
+make lift                      # measure the Meta lift evidence
+make check-data                # run the 35 data checks and write the quality report
+make er-simple validate-er     # render the final ER diagram and check its keys
+python scripts/test_brand_zones.py    # brand and zone screening test
 ```
 
 ## Data attribution

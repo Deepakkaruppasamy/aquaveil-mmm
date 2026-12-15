@@ -48,9 +48,21 @@ No public dataset has weekly sales *and* media spend for an Indian FMCG brand, b
 | Price and promotions | Conjura: discount rate, selling price, unit value; generated list price and promotion type | Real + synthetic |
 | Distribution and stock-outs | Generated: stable level, noise, rare listing changes, supply shocks | Synthetic |
 | Competitor activity | Generated: three fictional rivals | Synthetic |
+| Sales by outlet type (kirana, supermarket, quick-commerce) | Generated shares of the real weekly sales, anchored to Indian FMCG channel figures (NielsenIQ; company quick-commerce shares) | Synthetic split of real sales |
 | Festival calendar | Indian gazetted holidays + Black Friday | Real |
 | Macro factors | CPI, interest rate (OECD), unemployment (PLFS), consumer confidence (RBI), COVID (Oxford); petrol (PPAC from Dec 2021) | Real; retail sales and earlier petrol synthetic |
 | Lift test (ROI check) | Natural experiment in Conjura: Meta switch-on of brand f7e5ba, UK as control: iROAS 1.86 (90% range −1.28 to 4.99) | Real |
+
+How the use case's names map to the dataset:
+
+| Use case | In the dataset |
+|---|---|
+| Detergents, dishwash and surface cleaners | Sales of 15 Conjura brands (apparel, home, beauty and others), presented as Aquaveil home-care sales |
+| TV, outdoor hoardings, product sampling | TV, OUTDOOR, SAMPLING (synthetic) |
+| YouTube | GOOGLE_VIDEO (Google Ads video campaigns run mainly on YouTube) |
+| Instagram | META_INSTAGRAM |
+| Retail media on marketplaces and quick-commerce apps | GOOGLE_SHOPPING + GOOGLE_PMAX (product ads; stand-in) |
+| Kirana stores, supermarkets, quick-commerce apps | DIM_OUTLET + FACT_OUTLET_SALES (synthetic split of the real sales) |
 
 ## 4. Considered and not used
 

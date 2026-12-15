@@ -1,34 +1,17 @@
 """Build the real ER tables from the Conjura file (data/raw -> data/interim).
 
-Only the chosen brand is used. Daily rows are summed into Monday weeks;
+Rows of the chosen dataset (common.load_days: 14 brands converted to rupees and combined
+into one zone, India, or a single brand) are summed into Monday weeks;
 incomplete first and last weeks are dropped. A blank spend, click or
 impression value means the channel was not running that day and is read as 0.
 
 Tables with no real data (distribution, competitor) and tables that need
 public downloads (festival, macro) are written with headers only.
 """
-import sys
-
 import pandas as pd
 
-from common import (BRAND, COUNTRY_CODES, INTERIM, MODEL_GROUP, OFFLINE_CHANNELS, ONLINE_CHANNELS, RAW, ROOT,
-                    week_id, week_start, write)
-
-
-def load(brand: str) -> pd.DataFrame:
-    df = pd.read_csv(RAW)
-    df = df[df["ORGANISATION_ID"].astype(str).str.startswith(brand)].copy()
-    if df.empty:
-        sys.exit(f"No rows for brand {brand}")
-    df["DATE_DAY"] = pd.to_datetime(df["DATE_DAY"])
-    if (df["TERRITORY_NAME"] != "All Territories").any():
-        # brand with real zones (e.g. UK and US): "All Territories" is their total, so it is left out
-        df = df[df["TERRITORY_NAME"] != "All Territories"].copy()
-    # a brand with only an "All Territories" series: the real market is the primary territory
-    df["zone_name"] = df["TERRITORY_NAME"].where(df["TERRITORY_NAME"] != "All Territories",
-                                                 df["ORGANISATION_PRIMARY_TERRITORY_NAME"])
-    df["week_start_date"] = week_start(df["DATE_DAY"])
-    return df
+from common import (BRAND, COUNTRY_CODES, INTERIM, MODEL_GROUP, OFFLINE_CHANNELS, ONLINE_CHANNELS, ROOT,
+                    load_days, week_id, write)
 
 
 def full_weeks(df: pd.DataFrame) -> pd.DataFrame:
@@ -39,7 +22,7 @@ def full_weeks(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def main(brand: str = BRAND) -> None:
-    df = full_weeks(load(brand))
+    df = full_weeks(load_days(brand))
 
     # DIM_ZONE
     zones = (df.groupby("zone_name")["CURRENCY_CODE"].first().reset_index()

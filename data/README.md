@@ -37,7 +37,7 @@ Output folders: `data/interim/<brand>/`, `data/synthetic/<brand>/`, `data/proces
 | Brand | Role | Zones | Weeks | Currency |
 |---|---|---|---|---|
 | `df208255` (Face & Body Care) | Main model and spend planner | US | 182 (23 Nov 2020 – 19 May 2024) | USD |
-| `f7e5ba` (Home & Interior Decor) | Two-zone example; its Meta ROI is checked against its own lift evidence | UK, US | UK 154 (14 Jun 2021 – 26 May 2024), US 100 (4 Jul 2022 – 2 Jun 2024) | GBP, USD |
+| `f7e5ba` (Home & Interior Decor) | Source of the Meta lift evidence; shows the same code building real zones | UK, US | UK 154 (14 Jun 2021 – 26 May 2024), US 100 (4 Jul 2022 – 2 Jun 2024) | GBP, USD |
 
 For a brand with real zones, Conjura's "All Territories" series is their total and is left out, so nothing is counted twice. Each zone keeps its own currency and units; the model compares values within a zone.
 
@@ -82,6 +82,6 @@ One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. 
 
 ## Known limits
 
-- One zone (US) in the main brand; sales by zone are shown with real UK and US data in brand f7e5ba, built by the same code.
+- One zone (US) in the main brand: no multi-zone brand meets MAPE ≤ 10% reliably ([brand and zone choice](../docs/data/brand_and_zone_choice.md)). The design and code support more zones; `make dataset DATA_BRAND=f7e5ba` builds real UK and US tables.
 - Price and product mix: `avg_selling_price` moved almost entirely with the product mix (correlation 0.97 with the average item value). It is split into `discount_rate` (price and promotion driver, a percentage that does not depend on which products sell) and `avg_unit_value` (gross_sales ÷ units, a product-mix control); the modelling dataset uses these two. Shelf-price changes inside `avg_unit_value` cannot be separated from mix without product-level data.
 - Online channels grew together over time (e.g. PMAX vs trend 0.90); the model needs priors and the lift evidence to separate them.

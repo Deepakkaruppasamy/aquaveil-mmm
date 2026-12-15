@@ -1,24 +1,17 @@
-"""Build DIM_FESTIVAL and FACT_MACRO_MONTHLY from public data (Src J), for every zone.
+"""Build DIM_FESTIVAL and FACT_MACRO_MONTHLY from public data (Src J) for the US zone.
 
-Festivals
-  US: federal holiday calendar (5 U.S.C. 6103) and the main US retail events,
-      calculated from their fixed rules (e.g. Thanksgiving = 4th Thursday of November).
-  UK: official England and Wales bank holidays from gov.uk (including the 2022
-      Platinum Jubilee, the 2022 State Funeral and the 2023 coronation), plus retail
-      events (Valentine's Day, Mothering Sunday, Father's Day, Black Friday, Cyber Monday).
+Festivals: US federal holiday calendar (5 U.S.C. 6103) and the main US retail events,
+calculated from their fixed rules (e.g. Thanksgiving = 4th Thursday of November).
 
 Macro factors (monthly), files in data/raw/external/ (scripts/download_external.py):
-  attribute            US                                   UK
-  cpi_index            CPIAUCSL (BLS)                       GBRCPIALLMINMEI (OECD, 2015 = 100)
-  unemployment_rate    UNRATE (BLS)                         LRHUTTTTGBM156S (OECD)
-  consumer_confidence  UMCSENT (University of Michigan)     CSCICP02GBM460S (OECD consumer survey, net balance)
-  retail_sales_index   RSAFS (Census), 2021 average = 100   GBRSLRTTO01GPSAM monthly volume growth (OECD),
-                                                            chained, 2021 average = 100
-  interest_rate_3m     IR3TIB01USM156N (OECD)               IR3TIB01GBM156N (OECD)
-  fuel_price           GASREGW, USD per gallon (EIA)        weekly unleaded petrol, pence per litre (gov.uk)
+  cpi_index            CPIAUCSL (BLS)
+  unemployment_rate    UNRATE (BLS)
+  consumer_confidence  UMCSENT (University of Michigan)
+  retail_sales_index   RSAFS (Census), 2021 average = 100
+  interest_rate_3m     IR3TIB01USM156N (OECD)
+  fuel_price           GASREGW, USD per gallon (EIA), monthly average
   covid_stringency     OxCGRT stringency index via Our World in Data, daily averaged to months;
                        0 from January 2023, when the tracker and the measures ended
-Each zone keeps its own units; the model compares them within a zone.
 """
 from datetime import date, timedelta
 
@@ -29,11 +22,9 @@ from common import INTERIM, ROOT, write
 EXT = ROOT / "data" / "raw" / "external"
 US_FRED = {"cpi_index": "CPIAUCSL", "unemployment_rate": "UNRATE", "consumer_confidence": "UMCSENT",
            "retail_sales_index": "RSAFS", "interest_rate_3m": "IR3TIB01USM156N", "fuel_price": "GASREGW"}
-GB_FRED = {"cpi_index": "GBRCPIALLMINMEI", "unemployment_rate": "LRHUTTTTGBM156S",
-           "consumer_confidence": "CSCICP02GBM460S", "interest_rate_3m": "IR3TIB01GBM156N"}
 MACRO_COLS = ["cpi_index", "unemployment_rate", "consumer_confidence", "retail_sales_index",
               "interest_rate_3m", "fuel_price"]
-COVID_CODE = {"US": "USA", "GB": "GBR"}
+COVID_CODE = {"US": "USA"}
 
 
 def nth_weekday(year: int, month: int, weekday: int, n: int) -> date:
@@ -70,20 +61,6 @@ def us_festivals(year: int) -> list:
     return days
 
 
-def gb_festivals() -> list:
-    bh = pd.read_csv(EXT / "govuk_bank_holidays_england_and_wales.csv", parse_dates=["date"])
-    days = [(r.title, r.date.date(), "public_holiday") for r in bh.itertuples()]
-    for r in bh[bh["title"] == "Easter Monday"].itertuples():           # Mothering Sunday = Easter Sunday - 21 days
-        days.append(("Mothering Sunday", (r.date - pd.Timedelta(days=22)).date(), "retail_event"))
-    for year in sorted(bh["date"].dt.year.unique()):
-        thanksgiving = nth_weekday(year, 11, 3, 4)
-        days += [("Valentine's Day", date(year, 2, 14), "retail_event"),
-                 ("Father's Day", nth_weekday(year, 6, 6, 3), "retail_event"),
-                 ("Black Friday", thanksgiving + timedelta(days=1), "retail_event"),
-                 ("Cyber Monday", thanksgiving + timedelta(days=4), "retail_event")]
-    return days
-
-
 def fred(sid: str, col: str) -> pd.DataFrame:
     s = pd.read_csv(EXT / f"fred_{sid}.csv", parse_dates=["observation_date"])
     return s.rename(columns={"observation_date": "month_start", sid: col})
@@ -110,22 +87,6 @@ def us_macro() -> pd.DataFrame:
     return macro
 
 
-def gb_macro() -> pd.DataFrame:
-    macro = None
-    for col, sid in GB_FRED.items():
-        s = fred(sid, col)
-        macro = s if macro is None else macro.merge(s, on="month_start", how="outer")
-    g = fred("GBRSLRTTO01GPSAM", "growth")                  # monthly % change in retail volume
-    g["retail_sales_index"] = (1 + g["growth"] / 100).cumprod()
-    base = g.loc[g["month_start"].dt.year == 2021, "retail_sales_index"].mean()
-    g["retail_sales_index"] = (g["retail_sales_index"] / base * 100).round(2)
-    macro = macro.merge(g[["month_start", "retail_sales_index"]], on="month_start", how="left")
-    f = pd.read_csv(EXT / "govuk_weekly_road_fuel_prices.csv")
-    f["month_start"] = pd.to_datetime(f["Date"], format="%d/%m/%Y").dt.to_period("M").dt.to_timestamp()
-    fuel = f.groupby("month_start")["ULSP_pence_per_litre"].mean().round(2).rename("fuel_price").reset_index()
-    return macro.merge(fuel, on="month_start", how="left")
-
-
 def main() -> None:
     zones = pd.read_csv(INTERIM / "dim_zone.csv")
     weeks = pd.read_csv(INTERIM / "dim_week.csv", parse_dates=["week_start_date", "month_start"])
@@ -139,8 +100,6 @@ def main() -> None:
         first, last = zw["week_start_date"].min(), zw["week_start_date"].max() + pd.Timedelta(days=6)
         if z["country_code"] == "US":
             days = [f for y in range(first.year, last.year + 1) for f in us_festivals(y)]
-        elif z["country_code"] == "GB":
-            days = gb_festivals()
         else:
             days = []
         for name, d, kind in days:
@@ -158,7 +117,7 @@ def main() -> None:
         cc = z["country_code"]
         if cc not in COVID_CODE:
             continue
-        m = us_macro() if cc == "US" else gb_macro()
+        m = us_macro()
         m = m.merge(covid(COVID_CODE[cc]), on="month_start", how="left")
         m.loc[m["month_start"] >= "2023-01-01", "covid_stringency"] = 0.0
         parts.append(m.assign(zone_id=int(z["zone_id"])))

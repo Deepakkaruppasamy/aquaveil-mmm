@@ -51,8 +51,6 @@ Brand **df208255** (US, USD), **182 full weeks** from 23 Nov 2020 to 19 May 2024
 | **weekly_modelling_dataset** | **182 × 38** | Join of all tables; no empty cells |
 | lift_evidence | 1 × 17 | Meta switch-on of brand f7e5ba: iROAS 1.86 (90% range −1.28 to 4.99) |
 
-The same code builds a real two-zone example (brand f7e5ba, UK in GBP and US in USD) with `make dataset DATA_BRAND=f7e5ba`.
-
 ## Repository layout
 
 ```

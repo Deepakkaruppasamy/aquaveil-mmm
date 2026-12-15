@@ -10,12 +10,12 @@ export DATA_BRAND
 data:      ## Download the Conjura dataset into data/raw/
 	bash scripts/download_data.sh
 
-schema:    ## Regenerate schema.sql, data dictionary and diagram sources
+schema:    ## Regenerate the earlier detailed schema (docs/schema/earlier)
 	$(PY) src/schema/schema_spec.py
 
 er:        ## Render the ER diagram (needs Graphviz)
-	dot -Kneato -Tpng -Gdpi=160 docs/schema/er_diagram.dot -o docs/schema/er_diagram.png
-	dot -Kneato -Tsvg docs/schema/er_diagram.dot -o docs/schema/er_diagram.svg
+	dot -Kneato -Tpng -Gdpi=160 docs/schema/earlier/er_diagram.dot -o docs/schema/earlier/er_diagram.png
+	dot -Kneato -Tsvg docs/schema/earlier/er_diagram.dot -o docs/schema/earlier/er_diagram.svg
 
 er-simple: ## Render the simple ER diagram (PNG, SVG, draw.io)
 	$(PY) src/schema/er_simple.py

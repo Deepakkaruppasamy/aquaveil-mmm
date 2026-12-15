@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-SCHEMA_SQL = Path(__file__).resolve().parents[2] / "docs" / "schema" / "schema.sql"
+SCHEMA_SQL = Path(__file__).resolve().parents[2] / "docs" / "schema" / "earlier" / "schema.sql"
 CSV = sys.argv[1]
 ORG = sys.argv[2] if len(sys.argv) > 2 else "f7e5ba"
 CHANNELS = ["GOOGLE_PAID_SEARCH", "GOOGLE_SHOPPING", "GOOGLE_PMAX", "GOOGLE_DISPLAY", "GOOGLE_VIDEO",

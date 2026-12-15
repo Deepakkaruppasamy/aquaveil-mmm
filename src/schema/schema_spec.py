@@ -6,7 +6,7 @@ Run from repo root: python src/schema/schema_spec.py  (then `make er` to render 
 import csv
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[2] / "docs" / "schema"
+OUT = Path(__file__).resolve().parents[2] / "docs" / "schema" / "earlier"
 
 # Sensitivity classes
 C, I, P = "Confidential", "Internal", "Public"

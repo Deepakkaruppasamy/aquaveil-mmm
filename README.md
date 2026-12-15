@@ -30,7 +30,7 @@ See the [project brief](docs/project_brief.md), the [data-sourcing note](docs/da
 
 ![Final ER diagram](docs/schema/er_diagram_simple.png)
 
-An earlier detailed physical schema (16 tables, brand × zone × week) is kept for reference in the [full ER diagram](docs/schema/er_diagram.png); the dataset follows the final ER above.
+An earlier detailed physical schema (16 tables, brand × zone × week) is kept for reference in the [earlier ER diagram](docs/schema/earlier/er_diagram.png); the dataset follows the final ER above.
 
 ## Dataset
 

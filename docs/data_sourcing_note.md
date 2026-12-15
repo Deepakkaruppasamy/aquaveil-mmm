@@ -77,10 +77,3 @@ The use case asks for TV, outdoor, sampling, distribution and promotion data. Co
 Conjura's brands are anonymous, so outside brand-level data cannot be linked to them; only country-level data (macro factors, holidays) can be joined.
 
 **Decision (mentor, 12 December):** generate the missing data synthetically, like real-time data with patterns and noise. Safeguards: real sales are never changed; synthetic series have random timing and are redrawn if they line up with sales, trend, festivals or season (largest link 0.18); they are labelled S in the ER diagram; the model is reported with and without them.
-
-## 6. Gaps
-
-- **One zone (US).** Sales by zone is met by the design; the code builds any number of zones.
-- **Synthetic drivers are not measured data.** Offline media, distribution, competitors, list price and promotion type are generated, so their effects in the model are not real results.
-- **Not Indian or FMCG data.** The design stays India-framed; Conjura is the real stand-in.
-- **One lift test.** The Meta natural experiment comes from another brand (f7e5ba); no planned experiments are available.

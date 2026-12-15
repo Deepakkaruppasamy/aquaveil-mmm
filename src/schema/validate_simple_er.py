@@ -1,6 +1,6 @@
 """Check the keys of the simple ER diagram (er_simple.py).
 
-Builds the 11 tables in an in-memory SQLite database and checks that
+Builds the 13 tables in an in-memory SQLite database and checks that
 every foreign key points to the primary key of the right table and that
 every foreign key has a line in the diagram (and every solid line is a key).
 
@@ -17,7 +17,7 @@ exec(SPEC.read_text().split("def esc")[0], ns)
 T, RELS = ns["T"], ns["RELS"]
 
 TYPES = {"INT": "INTEGER", "DECIMAL": "REAL", "TEXT": "TEXT", "DATE": "TEXT", "BOOL": "INTEGER"}
-REF = {"zone_id": "DIM_ZONE", "week_id": "DIM_WEEK", "channel_id": "DIM_CHANNEL"}
+REF = {"zone_id": "DIM_ZONE", "week_id": "DIM_WEEK", "channel_id": "DIM_CHANNEL", "outlet_id": "DIM_OUTLET"}
 
 ddl = []
 for name, (_, _, cols) in T.items():

@@ -35,6 +35,9 @@ T = {
         ("PK", "channel_id", "INT", "E", 0), ("", "channel_name", "TEXT", "D", 0),
         ("", "media_type", "TEXT", "E", 0), ("", "channel_group", "TEXT", "E", 0),
         ("", "model_group", "TEXT", "E", 0)]),
+    "DIM_OUTLET": (DIM, "One row per outlet type (kirana, supermarket, quick-commerce)", [
+        ("PK", "outlet_id", "INT", "E", 0), ("", "outlet_name", "TEXT", "E", 0),
+        ("", "trade_type", "TEXT", "E", 0)]),
     "DIM_FESTIVAL": (DIM, "One row per festival per zone", [
         ("PK", "festival_id", "INT", "E", 0), ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
         ("", "festival_name", "TEXT", "J", 0), ("", "festival_date", "DATE", "J", 0),
@@ -66,6 +69,11 @@ T = {
         ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
         ("", "competitor_name", "TEXT", "S", 0), ("", "competitor_ad_spend", "DECIMAL", "S", 0),
         ("", "competitor_price", "DECIMAL", "S", 0), ("", "competitor_promotion", "BOOL", "S", 0)]),
+    "FACT_OUTLET_SALES": (FACT, "Zone × week × outlet type (one row per zone_id + week_id + outlet_id)", [
+        ("PK", "outlet_sales_id", "INT", "E", 0),
+        ("FK", "zone_id", "INT", "E", 0), ("FK", "week_id", "INT", "E", 0),
+        ("FK", "outlet_id", "INT", "E", 0), ("", "sales_share", "DECIMAL", "S", 1),
+        ("", "net_sales", "DECIMAL", "E", 1)]),
     "FACT_MACRO_MONTHLY": (FACT, "Zone (country) × month (one row per zone_id + month_start)", [
         ("PK", "macro_id", "INT", "E", 0),
         ("FK", "zone_id", "INT", "E", 0), ("", "month_start", "DATE", "E", 0),
@@ -89,12 +97,12 @@ T = {
 
 # (parent, child, kind): "1N" solid one-to-many, "via" dashed shared-value join
 RELS = [("DIM_ZONE", c, "1N") for c in ("FACT_WEEKLY_SALES", "FACT_MEDIA", "FACT_PRICE_PROMOTION",
-                                         "FACT_DISTRIBUTION", "FACT_COMPETITOR", "FACT_MACRO_MONTHLY",
-                                         "DIM_FESTIVAL", "WEEKLY_MODELLING_DATASET")]
+                                         "FACT_DISTRIBUTION", "FACT_COMPETITOR", "FACT_OUTLET_SALES",
+                                         "FACT_MACRO_MONTHLY", "DIM_FESTIVAL", "WEEKLY_MODELLING_DATASET")]
 RELS += [("DIM_WEEK", c, "1N") for c in ("FACT_WEEKLY_SALES", "FACT_MEDIA", "FACT_PRICE_PROMOTION",
-                                         "FACT_DISTRIBUTION", "FACT_COMPETITOR", "DIM_FESTIVAL",
-                                         "WEEKLY_MODELLING_DATASET")]
-RELS += [("DIM_CHANNEL", "FACT_MEDIA", "1N"), ("DIM_WEEK", "FACT_MACRO_MONTHLY", "via")]
+                                         "FACT_DISTRIBUTION", "FACT_COMPETITOR", "FACT_OUTLET_SALES",
+                                         "DIM_FESTIVAL", "WEEKLY_MODELLING_DATASET")]
+RELS += [("DIM_CHANNEL", "FACT_MEDIA", "1N"), ("DIM_OUTLET", "FACT_OUTLET_SALES", "1N"), ("DIM_WEEK", "FACT_MACRO_MONTHLY", "via")]
 
 
 def esc(x):
@@ -125,10 +133,10 @@ def legend():
                     for c, (lab, bg, fg) in CODES.items())
     return ('<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="3">'
             '<TR><TD ALIGN="LEFT"><FONT COLOR="#9fc3e0" POINT-SIZE="32"><B>AQUAVEIL | MMM ER DIAGRAM</B></FONT></TD></TR>'
-            '<TR><TD ALIGN="LEFT"><FONT COLOR="#d7dadd" POINT-SIZE="17">Media Mix Modelling &amp; Spend Planner | 11 entities | Weekly modelling dataset and its sources (Objective 1) | Zone: India, money in INR</FONT></TD></TR>'
+            '<TR><TD ALIGN="LEFT"><FONT COLOR="#d7dadd" POINT-SIZE="17">Media Mix Modelling &amp; Spend Planner | 13 entities | Weekly modelling dataset and its sources (Objective 1) | Zone: India, money in INR</FONT></TD></TR>'
             '<TR><TD ALIGN="LEFT"><FONT COLOR="#9aa0a6" POINT-SIZE="13">Src: D = direct from Conjura | E = easy derivation (keys, formulas) | J = joined public data | S = synthetic (generated; real sales unchanged) | D/S = direct for online, synthetic for offline channels | J/S = public data, synthetic for missing months. '
             '<FONT COLOR="#e05252">■</FONT> = commercially sensitive.</FONT></TD></TR>'
-            '<TR><TD ALIGN="LEFT"><FONT COLOR="#9aa0a6" POINT-SIZE="13">Granularity: zone × week (macro: zone × month). Relationships: 1 zone : N weeks of facts; 1 zone : N festivals; 1 week : N festivals; 1 channel : N media rows. '
+            '<TR><TD ALIGN="LEFT"><FONT COLOR="#9aa0a6" POINT-SIZE="13">Granularity: zone × week (macro: zone × month). Relationships: 1 zone : N weeks of facts; 1 zone : N festivals; 1 week : N festivals; 1 channel : N media rows; 1 outlet type : N outlet-sales rows. '
             'Lags: 4 macro factors enter one month late; ad carry-over is estimated in the model.</FONT></TD></TR>'
             f'<TR><TD ALIGN="LEFT"><TABLE BORDER="0" CELLSPACING="0"><TR>{cells}</TR></TABLE></TD></TR></TABLE>')
 
@@ -139,8 +147,8 @@ L = ['digraph ER {',
      '  edge [color="#8a9096", penwidth=1.4, arrowsize=1.0, dir=both];']
 for n, (h, g, c) in T.items():
     L.append(f'  {n} [label=<{label(n, h, g, c)}>];')
-L.append('  { rank=same; DIM_ZONE; DIM_WEEK; DIM_CHANNEL; }')
-L.append('  { rank=same; FACT_WEEKLY_SALES; FACT_MEDIA; FACT_PRICE_PROMOTION; FACT_DISTRIBUTION; FACT_COMPETITOR; DIM_FESTIVAL; FACT_MACRO_MONTHLY; }')
+L.append('  { rank=same; DIM_ZONE; DIM_WEEK; DIM_CHANNEL; DIM_OUTLET; }')
+L.append('  { rank=same; FACT_WEEKLY_SALES; FACT_MEDIA; FACT_PRICE_PROMOTION; FACT_DISTRIBUTION; FACT_COMPETITOR; FACT_OUTLET_SALES; DIM_FESTIVAL; FACT_MACRO_MONTHLY; }')
 for p, c, k in RELS:
     st = 'style=dashed, arrowtail=crowodot, arrowhead=teetee' if k == "via" else 'arrowtail=teetee, arrowhead=crowodot'
     L.append(f'  {p} -> {c} [{st}];')

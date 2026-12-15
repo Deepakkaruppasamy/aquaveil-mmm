@@ -20,9 +20,9 @@ W = [70, 250, 80, 40]          # Key | Attribute | Type | Src
 HEAD_H, COLH_H, ROW_H, FOOT_H = 32, 24, 24, 22
 TW = sum(W)
 
-LEFT = ["DIM_CHANNEL", "DIM_ZONE", "DIM_WEEK"]
+LEFT = ["DIM_CHANNEL", "DIM_ZONE", "DIM_WEEK", "DIM_OUTLET"]
 RIGHT = ["FACT_MEDIA", "FACT_WEEKLY_SALES", "FACT_PRICE_PROMOTION", "FACT_DISTRIBUTION", "FACT_COMPETITOR",
-         "DIM_FESTIVAL", "FACT_MACRO_MONTHLY", "WEEKLY_MODELLING_DATASET"]
+         "FACT_OUTLET_SALES", "DIM_FESTIVAL", "FACT_MACRO_MONTHLY", "WEEKLY_MODELLING_DATASET"]
 W_MODEL = [70, 420, 80, 40]
 
 
@@ -99,9 +99,9 @@ for name, (head, grain, cols) in T.items():
          0, 0, tw, FOOT_H, parent=foot)
 
 # relationship lines, row to row (PK row of the parent -> FK row of the child)
-KEY_OF = {"DIM_ZONE": "zone_id", "DIM_WEEK": "week_id", "DIM_CHANNEL": "channel_id"}
-LANE = {"DIM_CHANNEL": 580, "DIM_ZONE": 680, "DIM_WEEK": 780, "via": 880}  # one vertical lane per dimension
-COLOR = {"DIM_CHANNEL": "#9b59b6", "DIM_ZONE": "#2e86c1", "DIM_WEEK": "#28a06e", "via": "#d68910"}
+KEY_OF = {"DIM_ZONE": "zone_id", "DIM_WEEK": "week_id", "DIM_CHANNEL": "channel_id", "DIM_OUTLET": "outlet_id"}
+LANE = {"DIM_OUTLET": 530, "DIM_CHANNEL": 580, "DIM_ZONE": 680, "DIM_WEEK": 780, "via": 880}  # one vertical lane per dimension
+COLOR = {"DIM_OUTLET": "#c0392b", "DIM_CHANNEL": "#9b59b6", "DIM_ZONE": "#2e86c1", "DIM_WEEK": "#28a06e", "via": "#d68910"}
 for p, c, kind in RELS:
     if kind == "via":
         k = "month_start"
@@ -122,14 +122,14 @@ for p, c, kind in RELS:
 
 # title, subtitle and legend
 cell("AQUAVEIL | MMM ER DIAGRAM", "text;html=1;fontSize=30;fontStyle=1;fontColor=#2b5d86;align=left;verticalAlign=top;", 40, 20, 900, 40)
-cell("Media Mix Modelling &amp; Spend Planner | 11 entities | Weekly modelling dataset and its sources (Objective 1) | Zone: India, money in INR",
+cell("Media Mix Modelling &amp; Spend Planner | 13 entities | Weekly modelling dataset and its sources (Objective 1) | Zone: India, money in INR",
      "text;html=1;fontSize=16;fontColor=#2b3036;align=left;", 40, 64, 1100, 26)
 cell("Src: D = direct from Conjura | E = easy derivation | J = joined public data | S = synthetic (generated; real sales unchanged) | D/S = direct for online, synthetic for offline channels | J/S = public data, synthetic for missing months. "
      "<font color='#d12b2b'>■</font> = commercially sensitive. Grain: zone × week (macro: zone × month). "
      "Lags: 4 macro factors enter one month late; ad carry-over is estimated in the model.",
      "text;html=1;fontSize=12;fontColor=#5c646c;align=left;whiteSpace=wrap;", 40, 92, 1500, 36)
 cell("Lines: <font color='#9b59b6'><b>purple</b></font> = DIM_CHANNEL | <font color='#2e86c1'><b>blue</b></font> = DIM_ZONE | "
-     "<font color='#28a06e'><b>green</b></font> = DIM_WEEK | <font color='#d68910'><b>orange dashed</b></font> = month join (many weeks : 1 month). "
+     "<font color='#28a06e'><b>green</b></font> = DIM_WEEK | <font color='#c0392b'><b>red</b></font> = DIM_OUTLET | <font color='#d68910'><b>orange dashed</b></font> = month join (many weeks : 1 month). "
      "Crow's foot = many; bar = one; arc = lines cross, not joined.",
      "text;html=1;fontSize=12;fontColor=#5c646c;align=left;whiteSpace=wrap;", 40, 178, 1500, 24)
 x = 40

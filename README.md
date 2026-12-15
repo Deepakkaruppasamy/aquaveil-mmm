@@ -32,6 +32,27 @@ See the [project brief](docs/project_brief.md), the [data-sourcing note](docs/da
 
 An earlier detailed physical schema (16 tables, brand × zone × week) is kept for reference in the [full ER diagram](docs/schema/er_diagram.png); the dataset follows the final ER above.
 
+## Dataset
+
+Brand **df208255** (US, USD), **182 full weeks** from 23 Nov 2020 to 19 May 2024. It is the only Conjura brand that is accurate on both earlier test weeks and the last 12 weeks (screening MAPE 9.4% and 5.6%); see the [brand and zone choice](docs/data/brand_and_zone_choice.md). Files: [Google Drive](https://drive.google.com/drive/folders/1lVytulR2nR_gy-wn6P90YcLF1p78o-0a?usp=sharing).
+
+| Table | Rows × columns | Source |
+|---|---|---|
+| dim_zone | 1 × 4 | Conjura |
+| dim_week | 182 × 6 | Conjura dates (Monday weeks) |
+| dim_channel | 12 × 5 | 9 Conjura channels + 3 offline |
+| dim_festival | 57 × 6 | US holiday rules |
+| fact_weekly_sales | 182 × 7 | Conjura |
+| fact_media | 2,002 × 6 | Conjura online + synthetic offline |
+| fact_price_promotion | 182 × 9 | Conjura + synthetic list price and promotion type |
+| fact_distribution | 182 × 6 | Synthetic |
+| fact_competitor | 546 × 7 | Synthetic (3 fictional rivals) |
+| fact_macro_monthly | 45 × 10 | FRED, Oxford COVID tracker |
+| **weekly_modelling_dataset** | **182 × 38** | Join of all tables; no empty cells |
+| lift_evidence | 1 × 17 | Meta switch-on of brand f7e5ba: iROAS 1.86 (90% range −1.28 to 4.99) |
+
+The same code builds a real two-zone example (brand f7e5ba, UK in GBP and US in USD) with `make dataset DATA_BRAND=f7e5ba`.
+
 ## Repository layout
 
 ```

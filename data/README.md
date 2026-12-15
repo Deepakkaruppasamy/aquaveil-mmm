@@ -26,36 +26,38 @@ bash scripts/download_data.sh
 ## Building the dataset
 
 ```bash
-make dataset                      # brand df208255 (US)
-make check-data                   # keys, totals and ranges -> docs/data/data_quality_report_df208255.md
+python scripts/download_external.py   # FRED exchange rates and Indian series, COVID index
+python scripts/india_reference_data.py # Indian holidays, PLFS, RBI, PPAC tables (official releases)
+make dataset                      # dataset aquaveil_india (14 brands, zone India, INR)
+make check-data                   # keys, totals and ranges -> docs/data/data_quality_report_aquaveil_india.md
 make lift                         # Meta lift evidence -> data/processed/lift_evidence.csv
 ```
 
-Output folders: `data/interim/<brand>/`, `data/synthetic/<brand>/`, `data/processed/<brand>/`.
+Output folders: `data/interim/aquaveil_india/`, `data/synthetic/aquaveil_india/`, `data/processed/aquaveil_india/`.
 
-| Brand | Role | Zones | Weeks | Currency |
+| Dataset | Brands | Zone | Weeks | Currency |
 |---|---|---|---|---|
-| `df208255` (Face & Body Care) | Model and spend planner | US | 182 (23 Nov 2020 – 19 May 2024) | USD |
+| `aquaveil_india` | 14 Conjura brands, each as its brand-total series ("All Territories") | India | 182 (23 Nov 2020 – 19 May 2024) | INR |
 
-The brand's Conjura series is "All Territories" with primary territory US, so the zone is the US. Why this brand and one zone: [brand and zone choice](../docs/data/brand_and_zone_choice.md).
+Each brand's USD or GBP values are converted at one fixed rate (₹78.71 per $, ₹100.94 per £: averages of the monthly FRED rates over the period) and the brands are summed day by day. Online ad spend is about ₹79 crore a year, as in the use case (about ₹80 crore). Why this dataset: [brand and zone choice](../docs/data/brand_and_zone_choice.md).
 
 | ER entity | File | Source |
 |---|---|---|
-| DIM_ZONE, DIM_WEEK, DIM_CHANNEL | `dim_zone.csv`, `dim_week.csv`, `dim_channel.csv` | Conjura (channels: 9 online from Conjura, 3 offline from the use case) |
-| FACT_WEEKLY_SALES | `fact_weekly_sales.csv` | Conjura |
+| DIM_ZONE, DIM_WEEK, DIM_CHANNEL | `dim_zone.csv`, `dim_week.csv`, `dim_channel.csv` | Zone India (INR); weeks from Conjura dates; channels: 9 online from Conjura, 3 offline from the use case |
+| FACT_WEEKLY_SALES | `fact_weekly_sales.csv` | Conjura, 14 brands summed, in INR |
 | FACT_MEDIA | `fact_media.csv` | Conjura for online channels; synthetic for TV, OUTDOOR, SAMPLING |
 | FACT_PRICE_PROMOTION | `fact_price_promotion.csv` | Conjura; synthetic `list_price` and `promo_type` |
 | FACT_DISTRIBUTION, FACT_COMPETITOR | `fact_distribution.csv`, `fact_competitor.csv` | Synthetic |
-| DIM_FESTIVAL | `dim_festival.csv` | US federal holidays and retail events, calculated from their rules |
-| FACT_MACRO_MONTHLY | `fact_macro_monthly.csv` | US monthly series from FRED (`data/raw/external/fred_*.csv`) and COVID stringency from Our World in Data; series codes in `src/data/build_external.py` |
+| DIM_FESTIVAL | `dim_festival.csv` | Government of India gazetted holidays (DoPT lists) + Black Friday |
+| FACT_MACRO_MONTHLY | `fact_macro_monthly.csv` | India: OECD CPI and 3-month rate (FRED), PLFS unemployment, RBI consumer confidence, PPAC petrol (from Dec 2021), Oxford COVID index; retail sales and earlier petrol generated (`macro_synthetic.csv`); sources in `src/data/build_external.py` |
 | WEEKLY_MODELLING_DATASET | `weekly_modelling_dataset.csv` | Join of the tables above; spend and impressions per `model_group` |
 | (supporting, not an ER entity) | `lift_evidence.csv` | Meta lift measured on brand f7e5ba, for the ROI check |
 
 Synthetic data never changes real sales; how it is generated: [docs/data/synthetic_data_assumptions.md](../docs/data/synthetic_data_assumptions.md).
 
-## Public macro data
+## Public data
 
-`python scripts/download_external.py` saves the six US FRED series and the COVID stringency file into `data/raw/external/`. Series codes are listed in `src/data/build_external.py`.
+`python scripts/download_external.py` saves the FRED exchange rates, India CPI and 3-month rate, and India's COVID stringency index into `data/raw/external/`. `python scripts/india_reference_data.py` writes the tables compiled from official Indian releases (gazetted holidays, PLFS unemployment, RBI consumer confidence, PPAC petrol prices), with the source on every row.
 
 ## Modelling dataset columns
 
@@ -69,7 +71,7 @@ One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. 
 |---|---|---|
 | google_search | GOOGLE_PAID_SEARCH | – |
 | google_shopping_pmax | GOOGLE_SHOPPING, GOOGLE_PMAX | Google moved Smart Shopping campaigns into Performance Max in 2022: shopping spend stops as PMAX starts |
-| google_display_video | GOOGLE_DISPLAY, GOOGLE_VIDEO | Spend in only 15 and 53 of 182 weeks |
+| google_display_video | GOOGLE_DISPLAY, GOOGLE_VIDEO | Under 1% of spend each |
 | meta_facebook | META_FACEBOOK, META_OTHER | META_OTHER is about 0% of spend |
 | meta_instagram | META_INSTAGRAM | – |
 | tv, outdoor, sampling | Offline (synthetic) | – |
@@ -80,6 +82,6 @@ One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. 
 
 ## Known limits
 
-- One zone (US) in the main brand: no multi-zone brand meets MAPE ≤ 10% reliably ([brand and zone choice](../docs/data/brand_and_zone_choice.md)). The design supports more zones: they only add rows.
-- Price and product mix: `avg_selling_price` moved almost entirely with the product mix (correlation 0.97 with the average item value). It is split into `discount_rate` (price and promotion driver, a percentage that does not depend on which products sell) and `avg_unit_value` (gross_sales ÷ units, a product-mix control); the modelling dataset uses these two. Shelf-price changes inside `avg_unit_value` cannot be separated from mix without product-level data.
-- Online channels grew together over time (e.g. PMAX vs trend 0.90); the model needs priors and the lift evidence to separate them.
+- One zone (India) built from 14 brands of different products and countries; ROI per channel is an average across them. Indian festivals and macro factors did not shape these sales. The design supports more zones: they only add rows.
+- Price and product mix: `avg_selling_price` moved almost entirely with the product mix (correlation 0.99 with the average item value). It is split into `discount_rate` (price and promotion driver, a percentage that does not depend on which products sell) and `avg_unit_value` (gross_sales ÷ units, a product-mix control); the modelling dataset uses these two. Shelf-price changes inside `avg_unit_value` cannot be separated from mix without product-level data.
+- Online channels grew together over time (e.g. Shopping + PMAX vs trend 0.55); the model needs priors and the lift evidence to separate them.

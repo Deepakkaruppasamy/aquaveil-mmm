@@ -23,8 +23,9 @@
 | Daily → weekly | Sum of the 7 days | Sales, spend and impressions add up |
 | Partial weeks | Dropped | A 3-day week would look like a sales drop |
 | Blank media cells | 0 (channel not running) | Conjura leaves inactive channels blank |
-| Zone | A country; each zone keeps its own currency (`dim_zone.currency_code`) | No exchange-rate noise in sales |
-| Built dataset | Brand df208255, one zone (US), 182 weeks, 23 Nov 2020 – 19 May 2024 | The only brand that meets MAPE ≤ 10% reliably; see [brand and zone choice](../data/brand_and_zone_choice.md). More zones only add rows |
+| Zone | One zone, India; every money value in rupees (`dim_zone.currency_code` = INR) | The use case is an Indian brand |
+| Currency | Each Conjura brand's USD or GBP values converted at one fixed rate (₹78.71 per $, ₹100.94 per £: averages of the monthly FRED rates) | A fixed rate changes only the unit, not the weekly pattern |
+| Built dataset | `aquaveil_india`: 14 Conjura brands summed into zone India, 182 weeks, 23 Nov 2020 – 19 May 2024; online ad spend ≈ ₹79 crore a year | Matches the use case's ₹80 crore a year and meets the MAPE target in screening; see [brand and zone choice](../data/brand_and_zone_choice.md). More zones only add rows |
 
 ## 2. Entities
 
@@ -33,7 +34,7 @@
 | DIM_ZONE | One row per zone | 1 × 4 | Zone, country, currency |
 | DIM_WEEK | One row per week | 182 × 6 | Monday, month, week of year, month of year, quarter |
 | DIM_CHANNEL | One row per channel | 12 × 5 | 9 online + 3 offline channels, media_type, channel_group, model_group |
-| DIM_FESTIVAL | One row per festival per zone | 57 × 6 | Public holidays and retail events, linked to their week |
+| DIM_FESTIVAL | One row per festival per zone | 63 × 6 | Indian gazetted holidays and Black Friday, linked to their week |
 | FACT_WEEKLY_SALES | Zone × week | 182 × 7 | Orders, units, gross and net sales |
 | FACT_MEDIA | Zone × week × channel | 2,002 × 6 | Spend and impressions, online and offline |
 | FACT_PRICE_PROMOTION | Zone × week | 182 × 9 | List price, discount, selling price, unit value, discount rate, promotion type |
@@ -50,13 +51,14 @@ Each ER attribute has a source code. Counts are for the 81 ER attributes.
 
 | Code | Meaning | Attributes | Source |
 |---|---|---|---|
-| D | Direct from Conjura | 7 | [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841), CC BY 4.0 |
-| E | Easy derivation: keys and formulas | 51 | Calculated in `src/data/` |
-| J | Joined public data | 9 | FRED (BLS, Census, OECD, EIA, University of Michigan), Oxford COVID tracker, official holiday rules |
-| S | Synthetic, generated like real-time data | 12 | `src/data/generate_synthetic.py`; [assumptions](../data/synthetic_data_assumptions.md) |
+| D | Direct from Conjura (14 brands summed; money converted to INR) | 5 | [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841), CC BY 4.0 |
+| E | Easy derivation: keys, formulas and defined values (zone India, INR) | 53 | Calculated in `src/data/` |
+| J | Joined public data (India) | 7 | Gazetted holidays (DoPT) + Black Friday, OECD via FRED (CPI, 3-month rate), MoSPI PLFS, RBI consumer confidence, Oxford COVID tracker |
+| S | Synthetic, generated like real-time data | 13 | `src/data/generate_synthetic.py`; [assumptions](../data/synthetic_data_assumptions.md) |
 | D/S | Real for online channels, synthetic for offline | 2 | FACT_MEDIA spend and impressions |
+| J/S | Public data, synthetic for missing months | 1 | Petrol price: PPAC from December 2021, generated before |
 
-Synthetic data fills what Conjura does not have: offline media, distribution, competitors, list price and promotion type. Real sales are never changed. Details per source: [data-sourcing note](../data_sourcing_note.md).
+Synthetic data fills what Conjura and Indian public sources do not have: offline media, distribution, competitors, list price, promotion type, the retail sales index and petrol before December 2021. Real sales are never changed. Details per source: [data-sourcing note](../data_sourcing_note.md).
 
 ## 4. Relationships
 
@@ -74,7 +76,7 @@ FACT_MACRO_MONTHLY joins DIM_WEEK on `month_start` (a shared value, shown dashed
 
 | What | Lag | Why |
 |---|---|---|
-| CPI, unemployment, consumer confidence, retail sales | Previous month | Published after the month ends, so a week only knows last month's value |
+| CPI, unemployment, consumer confidence, retail sales | Previous month | Published after the month ends, so a week only knows last month's value. Unemployment is quarterly and confidence two-monthly: each month takes the latest published value |
 | Interest rate, fuel price, COVID stringency | Same month | Known straight away |
 | Festivals | Week the festival falls in (`festival_flag`) | Mapped by date to its Monday week |
 | Advertising | Estimated in the model (carry-over) | How long each channel's effect lasts is a result, not an input |
@@ -104,4 +106,4 @@ These reveal a brand's revenue, margins, budgets and retail reach. Competitor, f
 | cpi, unemployment, confidence, retail_sales; interest_rate, fuel_price, covid_stringency | FACT_MACRO_MONTHLY with the lags in section 5 |
 | trend, season_sin_1, season_cos_1, season_sin_2, season_cos_2 | Week number; sine and cosine of the week of year (two yearly cycles) |
 
-Quality: 35 of 35 checks passed ([report](../data/data_quality_report_df208255.md)).
+Quality: 35 of 35 checks passed ([report](../data/data_quality_report_aquaveil_india.md)).

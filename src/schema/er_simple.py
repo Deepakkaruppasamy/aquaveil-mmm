@@ -17,6 +17,7 @@ CODES = {
     "E": ("Easy derivation", "#1b2b40", "#8fb4e0"),
     "J": ("Joined public data", "#3d2f12", "#e3b04f"),
     "D/S": ("Direct online / synthetic offline", "#2a3320", "#b9d98a"),
+    "J/S": ("Public data / synthetic for missing months", "#3a3020", "#e0c48a"),
     "S": ("Synthetic (generated)", "#3a2342", "#d09ae0"),
 }
 DIM, FACT, MODEL, GREY = "#86b6d6", "#6fbfaa", "#e0a17a", "#8a8f94"
@@ -24,8 +25,8 @@ DIM, FACT, MODEL, GREY = "#86b6d6", "#6fbfaa", "#e0a17a", "#8a8f94"
 # (name, header colour, grain, [(key, attribute, type, src, sensitive)])
 T = {
     "DIM_ZONE": (DIM, "One row per sales zone", [
-        ("PK", "zone_id", "INT", "E", 0), ("", "zone_name", "TEXT", "D", 0),
-        ("", "country_code", "TEXT", "E", 0), ("", "currency_code", "TEXT", "D", 0)]),
+        ("PK", "zone_id", "INT", "E", 0), ("", "zone_name", "TEXT", "E", 0),
+        ("", "country_code", "TEXT", "E", 0), ("", "currency_code", "TEXT", "E", 0)]),
     "DIM_WEEK": (DIM, "One row per week (Monday start)", [
         ("PK", "week_id", "INT", "E", 0), ("", "week_start_date", "DATE", "E", 0),
         ("", "month_start", "DATE", "E", 0), ("", "week_of_year", "INT", "E", 0),
@@ -69,8 +70,8 @@ T = {
         ("PK", "macro_id", "INT", "E", 0),
         ("FK", "zone_id", "INT", "E", 0), ("", "month_start", "DATE", "E", 0),
         ("", "cpi_index", "DECIMAL", "J", 0), ("", "unemployment_rate", "DECIMAL", "J", 0),
-        ("", "consumer_confidence", "DECIMAL", "J", 0), ("", "retail_sales_index", "DECIMAL", "J", 0),
-        ("", "interest_rate_3m", "DECIMAL", "J", 0), ("", "fuel_price", "DECIMAL", "J", 0),
+        ("", "consumer_confidence", "DECIMAL", "J", 0), ("", "retail_sales_index", "DECIMAL", "S", 0),
+        ("", "interest_rate_3m", "DECIMAL", "J", 0), ("", "fuel_price", "DECIMAL", "J/S", 0),
         ("", "covid_stringency", "DECIMAL", "J", 0)]),
     "WEEKLY_MODELLING_DATASET": (MODEL, "Zone × week (view built from the tables above, not stored twice)", [
         ("PK", "model_row_id", "INT", "E", 0),
@@ -124,8 +125,8 @@ def legend():
                     for c, (lab, bg, fg) in CODES.items())
     return ('<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="3">'
             '<TR><TD ALIGN="LEFT"><FONT COLOR="#9fc3e0" POINT-SIZE="32"><B>AQUAVEIL | MMM ER DIAGRAM</B></FONT></TD></TR>'
-            '<TR><TD ALIGN="LEFT"><FONT COLOR="#d7dadd" POINT-SIZE="17">Media Mix Modelling &amp; Spend Planner | 11 entities | Weekly modelling dataset and its sources (Objective 1)</FONT></TD></TR>'
-            '<TR><TD ALIGN="LEFT"><FONT COLOR="#9aa0a6" POINT-SIZE="13">Src: D = direct from Conjura | E = easy derivation (keys, formulas) | J = joined public data | S = synthetic (generated; real sales unchanged) | D/S = direct for online, synthetic for offline channels. '
+            '<TR><TD ALIGN="LEFT"><FONT COLOR="#d7dadd" POINT-SIZE="17">Media Mix Modelling &amp; Spend Planner | 11 entities | Weekly modelling dataset and its sources (Objective 1) | Zone: India, money in INR</FONT></TD></TR>'
+            '<TR><TD ALIGN="LEFT"><FONT COLOR="#9aa0a6" POINT-SIZE="13">Src: D = direct from Conjura | E = easy derivation (keys, formulas) | J = joined public data | S = synthetic (generated; real sales unchanged) | D/S = direct for online, synthetic for offline channels | J/S = public data, synthetic for missing months. '
             '<FONT COLOR="#e05252">■</FONT> = commercially sensitive.</FONT></TD></TR>'
             '<TR><TD ALIGN="LEFT"><FONT COLOR="#9aa0a6" POINT-SIZE="13">Granularity: zone × week (macro: zone × month). Relationships: 1 zone : N weeks of facts; 1 zone : N festivals; 1 week : N festivals; 1 channel : N media rows. '
             'Lags: 4 macro factors enter one month late; ad carry-over is estimated in the model.</FONT></TD></TR>'

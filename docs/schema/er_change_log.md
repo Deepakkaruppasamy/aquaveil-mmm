@@ -46,11 +46,11 @@ No change to the entities. The week's date is kept only in DIM_WEEK (the modelli
 
 ## 15 December 2026: India dataset (mentor review)
 
-The use case describes an Indian brand spending about ₹80 crore a year; one US brand spends about ₹22 crore. On the mentor's advice, 14 Conjura brands are combined and converted to rupees, with Indian festivals and macro factors. Details: [brand and zone choice](../data/brand_and_zone_choice.md).
+The use case describes an Indian brand spending about ₹80 crore a year; one US brand spends about ₹22 crore. On the mentor's advice, 15 Conjura brands are combined and converted to rupees, with Indian festivals and macro factors. Details: [brand and zone choice](../data/brand_and_zone_choice.md).
 
 | Change | Before | After | Why |
 |---|---|---|---|
-| DIM_ZONE zone_name, currency_code | D (US, USD from Conjura) | E (defined: India, INR) | 14 brands combined into one Indian zone |
+| DIM_ZONE zone_name, currency_code | D (US, USD from Conjura) | E (defined: India, INR) | 15 brands combined into one Indian zone |
 | Money columns | USD | INR at fixed rates (₹78.71 per $, ₹100.94 per £) | One currency; a fixed rate keeps the weekly pattern |
 | DIM_FESTIVAL | US federal holidays and retail events | Indian gazetted holidays + Black Friday | Indian use case; Black Friday is the brands' biggest sale week |
 | FACT_MACRO_MONTHLY sources | US series (FRED) | Indian: OECD CPI and 3-month rate, PLFS unemployment, RBI consumer confidence, PPAC petrol, Oxford COVID | Indian use case |

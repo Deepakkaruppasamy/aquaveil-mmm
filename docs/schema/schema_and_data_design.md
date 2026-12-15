@@ -25,7 +25,7 @@
 | Blank media cells | 0 (channel not running) | Conjura leaves inactive channels blank |
 | Zone | One zone, India; every money value in rupees (`dim_zone.currency_code` = INR) | The use case is an Indian brand |
 | Currency | Each Conjura brand's USD or GBP values converted at one fixed rate (₹78.71 per $, ₹100.94 per £: averages of the monthly FRED rates) | A fixed rate changes only the unit, not the weekly pattern |
-| Built dataset | `aquaveil_india`: 14 Conjura brands summed into zone India, 182 weeks, 23 Nov 2020 – 19 May 2024; online ad spend ≈ ₹79 crore a year | Matches the use case's ₹80 crore a year and meets the MAPE target in screening; see [brand and zone choice](../data/brand_and_zone_choice.md). More zones only add rows |
+| Built dataset | `aquaveil_india`: 15 Conjura brands summed into zone India, 182 weeks, 23 Nov 2020 – 19 May 2024; online ad spend ₹80 crore a year | Matches the use case's ₹80 crore a year and meets the MAPE target in screening; see [brand and zone choice](../data/brand_and_zone_choice.md). More zones only add rows |
 
 ## 2. Entities
 
@@ -51,7 +51,7 @@ Each ER attribute has a source code. Counts are for the 81 ER attributes.
 
 | Code | Meaning | Attributes | Source |
 |---|---|---|---|
-| D | Direct from Conjura (14 brands summed; money converted to INR) | 5 | [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841), CC BY 4.0 |
+| D | Direct from Conjura (15 brands summed; money converted to INR) | 5 | [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841), CC BY 4.0 |
 | E | Easy derivation: keys, formulas and defined values (zone India, INR) | 53 | Calculated in `src/data/` |
 | J | Joined public data (India) | 7 | Gazetted holidays (DoPT) + Black Friday, OECD via FRED (CPI, 3-month rate), MoSPI PLFS, RBI consumer confidence, Oxford COVID tracker |
 | S | Synthetic, generated like real-time data | 13 | `src/data/generate_synthetic.py`; [assumptions](../data/synthetic_data_assumptions.md) |

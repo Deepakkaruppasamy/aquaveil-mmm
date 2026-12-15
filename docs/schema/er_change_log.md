@@ -40,8 +40,23 @@ Diagram of these changes: [earlier/er_changes.png](earlier/er_changes.png).
 | Modelling dataset media | spend\_\<channel\> | spend\_\<model_group\> | Uses the channel groups |
 | Legend | D, E, J, M | D, E, J, S, D/S | Matches the sources |
 
-## 13–15 December 2026: dataset built to the final ER
+## 13–14 December 2026: dataset built to the final ER
 
-No change to the entities. The week's date is kept only in DIM_WEEK (the modelling dataset joins on week_id). The dataset was built for brand df208255 (one zone: US) after testing every multi-zone brand; see [brand and zone choice](../data/brand_and_zone_choice.md). The [data dictionary](data_dictionary.csv) and [SQL](schema.sql) are generated from the final ER.
+No change to the entities. The week's date is kept only in DIM_WEEK (the modelling dataset joins on week_id). The first build used brand df208255 (one zone: US, USD).
+
+## 15 December 2026: India dataset (mentor review)
+
+The use case describes an Indian brand spending about ₹80 crore a year; one US brand spends about ₹22 crore. On the mentor's advice, 14 Conjura brands are combined and converted to rupees, with Indian festivals and macro factors. Details: [brand and zone choice](../data/brand_and_zone_choice.md).
+
+| Change | Before | After | Why |
+|---|---|---|---|
+| DIM_ZONE zone_name, currency_code | D (US, USD from Conjura) | E (defined: India, INR) | 14 brands combined into one Indian zone |
+| Money columns | USD | INR at fixed rates (₹78.71 per $, ₹100.94 per £) | One currency; a fixed rate keeps the weekly pattern |
+| DIM_FESTIVAL | US federal holidays and retail events | Indian gazetted holidays + Black Friday | Indian use case; Black Friday is the brands' biggest sale week |
+| FACT_MACRO_MONTHLY sources | US series (FRED) | Indian: OECD CPI and 3-month rate, PLFS unemployment, RBI consumer confidence, PPAC petrol, Oxford COVID | Indian use case |
+| retail_sales_index | J | S | No official monthly retail sales index in India |
+| fuel_price | J | J/S (new code) | Official petrol prices from December 2021; earlier months generated |
+
+The [data dictionary](data_dictionary.csv) and [SQL](schema.sql) are generated from the final ER.
 
 **Final:** 11 entities, 81 attributes, 16 foreign keys; `make validate-er` finds 0 problems.

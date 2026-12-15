@@ -1,6 +1,6 @@
 # Aquaveil MMM & Spend Planner
 
-A Bayesian media mix model (MMM) and budget planner for Aquaveil, a fictional Indian home-care brand.
+A Bayesian media mix model (MMM) and budget planner for Aquaveil, a fictional Indian home-care brand (detergents, dishwash, surface cleaners).
 
 The model measures how much each ad channel adds to weekly sales after allowing for price, promotions, seasonality, holidays and competitors. It captures how long each channel's effect lasts (carry-over) and where extra spend stops paying back (saturation). It then recommends the budget split that brings the most extra sales, with uncertainty ranges.
 
@@ -8,7 +8,7 @@ The model measures how much each ad channel adds to weekly sales after allowing 
 
 - **Real (Conjura):** weekly sales, discounts and online media spend and impressions of **15 brands** from the public [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841) (CC BY 4.0), combined into one zone, **India**, and converted to **rupees** at fixed rates: online ad spend **₹80 crore a year**, as in the use case.
 - **Real (Indian public data):** Government of India gazetted holidays plus Black Friday, and monthly macro factors: CPI and 3-month interest rate (OECD), urban unemployment (PLFS), consumer confidence (RBI), petrol price (PPAC, from December 2021) and COVID stringency (Oxford tracker).
-- **Synthetic, like real-time data:** offline media (TV, outdoor, sampling), distribution, stock-outs, competitor activity, list price, promotion type, the retail sales index and petrol before December 2021. Each series has a realistic level, week-to-week memory (AR(1)), random noise, on/off bursts and rare shocks, and is checked not to copy real sales. See the [synthetic data assumptions](docs/data/synthetic_data_assumptions.md).
+- **Synthetic, like real-time data:** offline media (TV, outdoor, sampling), distribution, stock-outs, competitor activity, list price, promotion type, the sales split by outlet type (kirana, supermarket, quick-commerce), the retail sales index and petrol before December 2021. Each series has a realistic level, week-to-week memory (AR(1)), random noise, on/off bursts and rare shocks, and is checked not to copy real sales. See the [synthetic data assumptions](docs/data/synthetic_data_assumptions.md).
 
 See the [project brief](docs/project_brief.md), the [data-sourcing note](docs/data_sourcing_note.md), the [data README](data/README.md) and the [brand and zone choice](docs/data/brand_and_zone_choice.md).
 
@@ -18,7 +18,7 @@ See the [project brief](docs/project_brief.md), the [data-sourcing note](docs/da
 |---|---|---|---|
 | 1 | Schema and data design | Done | [Final ER diagram](docs/schema/er_diagram_simple.png) ([draw.io](docs/schema/er_diagram_simple.drawio), [hosted](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=modern&highlight=0000ff&edit=_blank&layers=1&nav=1&title=Aquaveil_ER_Diagram_Simple.drawio&dark=auto#Uhttps%3A%2F%2Fdrive.google.com%2Fuc%3Fid%3D1CyTXwDiaYcBFxoPfPYKE0Szfb5mrGTss%26export%3Ddownload)), [design doc](docs/schema/schema_and_data_design.md), [data dictionary](docs/schema/data_dictionary.csv), [SQL](docs/schema/schema.sql), [change log](docs/schema/er_change_log.md) |
 | 2 | Data sourcing | Done | [Data-sourcing note](docs/data_sourcing_note.md), [data README](data/README.md), [synthetic data assumptions](docs/data/synthetic_data_assumptions.md), [brand and zone choice](docs/data/brand_and_zone_choice.md), [dataset (Google Drive)](https://drive.google.com/drive/folders/1lVytulR2nR_gy-wn6P90YcLF1p78o-0a?usp=sharing) |
-| 3 | Data validation and quality | Done | [Quality report: 35 of 35 checks passed](docs/data/data_quality_report_aquaveil_india.md) |
+| 3 | Data validation and quality | Done | [Quality report: 40 of 40 checks passed](docs/data/data_quality_report_aquaveil_india.md) |
 | 4 | EDA and feature engineering | To do | |
 | 5 | Bayesian MMM | To do | |
 | 6 | Planner, API, dashboard, Docker | To do | |
@@ -26,7 +26,7 @@ See the [project brief](docs/project_brief.md), the [data-sourcing note](docs/da
 
 ## ER diagram
 
-**Final ER diagram (Objective 1):** 11 entities, 81 attributes and 16 foreign keys at a zone × week grain. Every table has its own ID as primary key, and DIM_CHANNEL has media_type (Online / Offline), so offline channels share FACT_MEDIA with online ones. Every attribute shows its key, type and source: D direct from Conjura, E derived, J joined from public data, S synthetic, D/S real for online and synthetic for offline, J/S public data with synthetic for missing months. Money is in rupees (INR). ■ marks commercially sensitive fields. `make validate-er` checks every key and line (0 problems). [Editable draw.io file](docs/schema/er_diagram_simple.drawio).
+**Final ER diagram (Objective 1):** 13 entities, 90 attributes and 19 foreign keys at a zone × week grain. Every table has its own ID as primary key, and DIM_CHANNEL has media_type (Online / Offline), so offline channels share FACT_MEDIA with online ones. Every attribute shows its key, type and source: D direct from Conjura, E derived, J joined from public data, S synthetic, D/S real for online and synthetic for offline, J/S public data with synthetic for missing months. Money is in rupees (INR). ■ marks commercially sensitive fields. `make validate-er` checks every key and line (0 problems). [Editable draw.io file](docs/schema/er_diagram_simple.drawio).
 
 ![Final ER diagram](docs/schema/er_diagram_simple.png)
 
@@ -34,19 +34,21 @@ An earlier detailed physical schema (16 tables, brand × zone × week) is kept f
 
 ## Dataset
 
-Dataset **aquaveil_india**: 15 Conjura brands combined into one zone, **India**, money in **INR** (₹78.71 per $, ₹100.94 per £), **182 full weeks** from 23 Nov 2020 to 19 May 2024. Online ad spend ₹80 crore a year; net sales ≈ ₹1,252 crore a year. Screening MAPE on the last 12 weeks: 6.9% (11.9% on earlier test weeks); see the [brand and zone choice](docs/data/brand_and_zone_choice.md). Files: [Google Drive](https://drive.google.com/drive/folders/1lVytulR2nR_gy-wn6P90YcLF1p78o-0a?usp=sharing).
+Dataset **aquaveil_india**: 15 Conjura brands combined into one zone, **India**, money in **INR** (₹78.71 per $, ₹100.94 per £), **182 full weeks** from 23 Nov 2020 to 19 May 2024. Online ad spend ₹80 crore a year; net sales ≈ ₹1,252 crore a year. Screening MAPE on the last 12 weeks: 6.9% (11.9% on earlier test weeks); see the [brand and zone choice](docs/data/brand_and_zone_choice.md). The sales are presented as Aquaveil's home-care sales; the numbers come from Conjura brands in other categories. Use-case channels in the data: YouTube = GOOGLE_VIDEO, Instagram = META_INSTAGRAM, retail media = GOOGLE_SHOPPING + GOOGLE_PMAX; TV, outdoor and sampling are synthetic. Files: [Google Drive](https://drive.google.com/drive/folders/1lVytulR2nR_gy-wn6P90YcLF1p78o-0a?usp=sharing).
 
 | Table | Rows × columns | Source |
 |---|---|---|
 | dim_zone | 1 × 4 | India, INR |
 | dim_week | 182 × 6 | Conjura dates (Monday weeks) |
 | dim_channel | 12 × 5 | 9 Conjura channels + 3 offline |
+| dim_outlet | 3 × 3 | Use case: kirana, supermarket, quick-commerce |
 | dim_festival | 63 × 6 | Indian gazetted holidays + Black Friday |
 | fact_weekly_sales | 182 × 7 | Conjura (15 brands, INR) |
 | fact_media | 2,002 × 6 | Conjura online + synthetic offline |
 | fact_price_promotion | 182 × 9 | Conjura + synthetic list price and promotion type |
 | fact_distribution | 182 × 6 | Synthetic |
 | fact_competitor | 546 × 7 | Synthetic (3 fictional rivals) |
+| fact_outlet_sales | 546 × 6 | Synthetic split of the real net sales by outlet type |
 | fact_macro_monthly | 45 × 10 | OECD, MoSPI PLFS, RBI, PPAC, Oxford COVID tracker; synthetic retail sales and early petrol |
 | **weekly_modelling_dataset** | **182 × 38** | Join of all tables; no empty cells |
 | lift_evidence | 1 × 17 | Meta switch-on of brand f7e5ba: iROAS 1.86 (90% range −1.28 to 4.99) |

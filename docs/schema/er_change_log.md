@@ -59,4 +59,16 @@ The use case describes an Indian brand spending about ₹80 crore a year; one US
 
 The [data dictionary](data_dictionary.csv) and [SQL](schema.sql) are generated from the final ER.
 
-**Final:** 11 entities, 81 attributes, 16 foreign keys; `make validate-er` finds 0 problems.
+## 15 December 2026: outlet types
+
+The use case says Aquaveil sells through kirana stores, supermarkets and quick-commerce apps. Conjura has no sales by outlet, so the real weekly net sales are split by outlet type with generated shares.
+
+| Change | Before | After | Why |
+|---|---|---|---|
+| DIM_OUTLET | – | New: outlet_id, outlet_name, trade_type (3 rows) | The use case's outlet types |
+| FACT_OUTLET_SALES | – | New: zone × week × outlet type; sales_share (S), net_sales (E) | Sales by outlet type; the three rows add up to FACT_WEEKLY_SALES.net_sales |
+| Foreign keys | 16 | 19 (zone, week and outlet in FACT_OUTLET_SALES) | |
+
+The modelling dataset is unchanged: the model uses total weekly sales.
+
+**Final:** 13 entities, 90 attributes, 19 foreign keys; `make validate-er` finds 0 problems.

@@ -1,12 +1,12 @@
 # Brand and zone choice
 
-**Decision (15 December 2026):** the dataset `aquaveil_india` combines **14 Conjura brands into one zone, India**, with all money converted to **Indian rupees (INR)** at one fixed rate per currency. Online ad spend is about **₹79 crore a year** (the use case says about ₹80 crore), over **182 full weeks** (23 Nov 2020 – 19 May 2024). Festivals and macro factors are Indian.
+**Decision (15 December 2026):** the dataset `aquaveil_india` combines **15 Conjura brands into one zone, India**, with all money converted to **Indian rupees (INR)** at one fixed rate per currency. Online ad spend is **₹80 crore a year**, as in the use case, over **182 full weeks** (23 Nov 2020 – 19 May 2024). Festivals and macro factors are Indian.
 
 ## How the decision was reached
 
 1. **One US brand (df208255).** First choice: the only single brand that forecast well on both earlier weeks and the last 12 weeks. But it spends only about ₹22 crore a year online, against ₹80 crore in the use case, and no Conjura brand spends ₹80 crore a year on its own (the largest is about ₹36 crore).
 2. **Two zones by converting currency.** Every brand that sells in two or more countries was screened (below). None was reliable zone by zone.
-3. **Several brands combined.** On the mentor's suggestion, brands were added together in one currency. All 93 brands together spend about ₹430–515 crore a year and forecast badly (brands join and leave over time). The 13 brands with daily data for the whole period add up to about ₹73 crore a year and forecast well; adding **200b4005** (data until March 2024) brings the group to about ₹80 crore a year and still passes.
+3. **Several brands combined.** On the mentor's suggestion, brands were added together in one currency. All 93 brands together spend about ₹430–515 crore a year and forecast badly (brands join and leave over time). The 13 brands with daily data for the whole period add up to about ₹73 crore a year and forecast well; adding **200b4005** (data until March 2024) brings the group to ₹79 crore a year. No other brand has data for the whole period, so **3ddd8315** (data from March 2021, ₹1.1 crore a year) is added to reach **₹80 crore a year**; the forecast improves (last 12 weeks 9.1% → 6.9%).
 
 ## Why one zone and rupees
 
@@ -14,7 +14,7 @@
 - **One fixed rate per currency** (the average of the monthly FRED rates over the dataset's months: ₹78.71 per US dollar, ₹100.94 per pound) changes only the unit, not the weekly pattern. A weekly or monthly rate would add currency movement to the sales (the pound moved from about $1.40 to $1.07 and back).
 - The brands come from different countries, so the combined series is presented as one zone, India, with Indian festivals and macro factors as the use case requires. "Sales by zone" is met by the design: DIM_ZONE with currency, zone_id in every fact table; more zones only add rows.
 
-## The 14 brands
+## The 15 brands
 
 | Brand | Category | Currency | Data in the period |
 |---|---|---|---|
@@ -26,6 +26,7 @@
 | 72a86a20 | Autos & Vehicles | USD | Whole period |
 | ba773ebd | Business & Industrial | GBP | Whole period |
 | 200b4005 | Toys & Hobbies | GBP | Until March 2024 |
+| 3ddd8315 | Travel (bags & luggage) | GBP | From March 2021 |
 
 ## Forecast tests (screening, not the final Bayesian model)
 
@@ -35,7 +36,7 @@ MAPE (mean absolute percentage error) is the average of |actual − forecast| ÷
 
 | Festival features | Earlier weeks | Last 12 weeks |
 |---|---|---|
-| Indian festivals + Black Friday | 12.5% | **9.1%** |
+| Indian festivals + Black Friday | 11.9% | **6.9%** |
 | + December shopping weeks (a model feature from the week dates) | 10.1% | **7.0%** |
 
 **Brands and zones screened before the decision** (`scripts/test_brand_zones.py`, [brand_zone_mape.csv](brand_zone_mape.csv)): 93 brands; 38 have US data; 13 sell in two or more countries (2 have fewer than 100 weeks per zone); 32 zones of 11 brands tested.
@@ -52,5 +53,5 @@ MAPE (mean absolute percentage error) is the average of |actual − forecast| ÷
 
 ## Limits
 
-- The combined series mixes products (apparel, home, beauty, cars, toys, business goods) from the US, UK and Europe; ROI per channel is an average across them, used as a stand-in for Aquaveil.
+- The combined series mixes products (apparel, home, beauty, cars, toys, luggage, business goods) from the US, UK and Europe; ROI per channel is an average across them, used as a stand-in for Aquaveil.
 - Indian festivals and macro factors did not shape these sales (they are not Indian); they are included because the use case is Indian, and their effects in the model should be read with that in mind.

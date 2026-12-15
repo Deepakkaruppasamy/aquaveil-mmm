@@ -28,7 +28,7 @@ bash scripts/download_data.sh
 ```bash
 python scripts/download_external.py   # FRED exchange rates and Indian series, COVID index
 python scripts/india_reference_data.py # Indian holidays, PLFS, RBI, PPAC tables (official releases)
-make dataset                      # dataset aquaveil_india (14 brands, zone India, INR)
+make dataset                      # dataset aquaveil_india (15 brands, zone India, INR)
 make check-data                   # keys, totals and ranges -> docs/data/data_quality_report_aquaveil_india.md
 make lift                         # Meta lift evidence -> data/processed/lift_evidence.csv
 ```
@@ -37,14 +37,14 @@ Output folders: `data/interim/aquaveil_india/`, `data/synthetic/aquaveil_india/`
 
 | Dataset | Brands | Zone | Weeks | Currency |
 |---|---|---|---|---|
-| `aquaveil_india` | 14 Conjura brands, each as its brand-total series ("All Territories") | India | 182 (23 Nov 2020 – 19 May 2024) | INR |
+| `aquaveil_india` | 15 Conjura brands, each as its brand-total series ("All Territories") | India | 182 (23 Nov 2020 – 19 May 2024) | INR |
 
-Each brand's USD or GBP values are converted at one fixed rate (₹78.71 per $, ₹100.94 per £: averages of the monthly FRED rates over the period) and the brands are summed day by day. Online ad spend is about ₹79 crore a year, as in the use case (about ₹80 crore). Why this dataset: [brand and zone choice](../docs/data/brand_and_zone_choice.md).
+Each brand's USD or GBP values are converted at one fixed rate (₹78.71 per $, ₹100.94 per £: averages of the monthly FRED rates over the period) and the brands are summed day by day. Online ad spend is ₹80 crore a year, as in the use case. Why this dataset: [brand and zone choice](../docs/data/brand_and_zone_choice.md).
 
 | ER entity | File | Source |
 |---|---|---|
 | DIM_ZONE, DIM_WEEK, DIM_CHANNEL | `dim_zone.csv`, `dim_week.csv`, `dim_channel.csv` | Zone India (INR); weeks from Conjura dates; channels: 9 online from Conjura, 3 offline from the use case |
-| FACT_WEEKLY_SALES | `fact_weekly_sales.csv` | Conjura, 14 brands summed, in INR |
+| FACT_WEEKLY_SALES | `fact_weekly_sales.csv` | Conjura, 15 brands summed, in INR |
 | FACT_MEDIA | `fact_media.csv` | Conjura for online channels; synthetic for TV, OUTDOOR, SAMPLING |
 | FACT_PRICE_PROMOTION | `fact_price_promotion.csv` | Conjura; synthetic `list_price` and `promo_type` |
 | FACT_DISTRIBUTION, FACT_COMPETITOR | `fact_distribution.csv`, `fact_competitor.csv` | Synthetic |
@@ -82,6 +82,6 @@ One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. 
 
 ## Known limits
 
-- One zone (India) built from 14 brands of different products and countries; ROI per channel is an average across them. Indian festivals and macro factors did not shape these sales. The design supports more zones: they only add rows.
+- One zone (India) built from 15 brands of different products and countries; ROI per channel is an average across them. Indian festivals and macro factors did not shape these sales. The design supports more zones: they only add rows.
 - Price and product mix: `avg_selling_price` moved almost entirely with the product mix (correlation 0.99 with the average item value). It is split into `discount_rate` (price and promotion driver, a percentage that does not depend on which products sell) and `avg_unit_value` (gross_sales ÷ units, a product-mix control); the modelling dataset uses these two. Shelf-price changes inside `avg_unit_value` cannot be separated from mix without product-level data.
 - Online channels grew together over time (e.g. Shopping + PMAX vs trend 0.55); the model needs priors and the lift evidence to separate them.

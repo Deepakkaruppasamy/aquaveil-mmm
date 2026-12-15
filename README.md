@@ -6,7 +6,7 @@ The model measures how much each ad channel adds to weekly sales after allowing 
 
 **Data.** Real data is used wherever it exists, and the rest is generated synthetically, as agreed with the mentor:
 
-- **Real (Conjura):** weekly sales, discounts and online media spend and impressions of **14 brands** from the public [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841) (CC BY 4.0), combined into one zone, **India**, and converted to **rupees** at fixed rates: online ad spend about **₹79 crore a year**, as in the use case.
+- **Real (Conjura):** weekly sales, discounts and online media spend and impressions of **15 brands** from the public [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841) (CC BY 4.0), combined into one zone, **India**, and converted to **rupees** at fixed rates: online ad spend **₹80 crore a year**, as in the use case.
 - **Real (Indian public data):** Government of India gazetted holidays plus Black Friday, and monthly macro factors: CPI and 3-month interest rate (OECD), urban unemployment (PLFS), consumer confidence (RBI), petrol price (PPAC, from December 2021) and COVID stringency (Oxford tracker).
 - **Synthetic, like real-time data:** offline media (TV, outdoor, sampling), distribution, stock-outs, competitor activity, list price, promotion type, the retail sales index and petrol before December 2021. Each series has a realistic level, week-to-week memory (AR(1)), random noise, on/off bursts and rare shocks, and is checked not to copy real sales. See the [synthetic data assumptions](docs/data/synthetic_data_assumptions.md).
 
@@ -34,7 +34,7 @@ An earlier detailed physical schema (16 tables, brand × zone × week) is kept f
 
 ## Dataset
 
-Dataset **aquaveil_india**: 14 Conjura brands combined into one zone, **India**, money in **INR** (₹78.71 per $, ₹100.94 per £), **182 full weeks** from 23 Nov 2020 to 19 May 2024. Online ad spend ≈ ₹79 crore a year; net sales ≈ ₹1,218 crore a year. Screening MAPE on the last 12 weeks: 9.1% (7.0% with December shopping weeks as a model feature); see the [brand and zone choice](docs/data/brand_and_zone_choice.md). Files: [Google Drive](https://drive.google.com/drive/folders/1lVytulR2nR_gy-wn6P90YcLF1p78o-0a?usp=sharing).
+Dataset **aquaveil_india**: 15 Conjura brands combined into one zone, **India**, money in **INR** (₹78.71 per $, ₹100.94 per £), **182 full weeks** from 23 Nov 2020 to 19 May 2024. Online ad spend ₹80 crore a year; net sales ≈ ₹1,252 crore a year. Screening MAPE on the last 12 weeks: 6.9% (11.9% on earlier test weeks); see the [brand and zone choice](docs/data/brand_and_zone_choice.md). Files: [Google Drive](https://drive.google.com/drive/folders/1lVytulR2nR_gy-wn6P90YcLF1p78o-0a?usp=sharing).
 
 | Table | Rows × columns | Source |
 |---|---|---|
@@ -42,7 +42,7 @@ Dataset **aquaveil_india**: 14 Conjura brands combined into one zone, **India**,
 | dim_week | 182 × 6 | Conjura dates (Monday weeks) |
 | dim_channel | 12 × 5 | 9 Conjura channels + 3 offline |
 | dim_festival | 63 × 6 | Indian gazetted holidays + Black Friday |
-| fact_weekly_sales | 182 × 7 | Conjura (14 brands, INR) |
+| fact_weekly_sales | 182 × 7 | Conjura (15 brands, INR) |
 | fact_media | 2,002 × 6 | Conjura online + synthetic offline |
 | fact_price_promotion | 182 × 9 | Conjura + synthetic list price and promotion type |
 | fact_distribution | 182 × 6 | Synthetic |

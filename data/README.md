@@ -48,6 +48,8 @@ Each brand's USD or GBP values are converted at one fixed rate (₹78.71 per $, 
 | FACT_MEDIA | `fact_media.csv` | Conjura for online channels; synthetic for TV, OUTDOOR, SAMPLING |
 | FACT_PRICE_PROMOTION | `fact_price_promotion.csv` | Conjura; synthetic `list_price` and `promo_type` |
 | FACT_DISTRIBUTION, FACT_COMPETITOR | `fact_distribution.csv`, `fact_competitor.csv` | Synthetic |
+| DIM_OUTLET | `dim_outlet.csv` | Use case: KIRANA, SUPERMARKET, QUICK_COMMERCE |
+| FACT_OUTLET_SALES | `fact_outlet_sales.csv` | Synthetic split of the real weekly net sales by outlet type (adds up to `fact_weekly_sales`) |
 | DIM_FESTIVAL | `dim_festival.csv` | Government of India gazetted holidays (DoPT lists) + Black Friday |
 | FACT_MACRO_MONTHLY | `fact_macro_monthly.csv` | India: OECD CPI and 3-month rate (FRED), PLFS unemployment, RBI consumer confidence, PPAC petrol (from Dec 2021), Oxford COVID index; retail sales and earlier petrol generated (`macro_synthetic.csv`); sources in `src/data/build_external.py` |
 | WEEKLY_MODELLING_DATASET | `weekly_modelling_dataset.csv` | Join of the tables above; spend and impressions per `model_group` |
@@ -82,6 +84,8 @@ One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. 
 
 ## Known limits
 
+- The sales are presented as Aquaveil's home-care sales (detergents, dishwash, surface cleaners); the numbers come from 15 Conjura brands in other categories.
+- Sales by outlet type are a generated split of the real total; the model uses total sales.
 - One zone (India) built from 15 brands of different products and countries; ROI per channel is an average across them. Indian festivals and macro factors did not shape these sales. The design supports more zones: they only add rows.
 - Price and product mix: `avg_selling_price` moved almost entirely with the product mix (correlation 0.99 with the average item value). It is split into `discount_rate` (price and promotion driver, a percentage that does not depend on which products sell) and `avg_unit_value` (gross_sales ÷ units, a product-mix control); the modelling dataset uses these two. Shelf-price changes inside `avg_unit_value` cannot be separated from mix without product-level data.
 - Online channels grew together over time (e.g. Shopping + PMAX vs trend 0.55); the model needs priors and the lift evidence to separate them.

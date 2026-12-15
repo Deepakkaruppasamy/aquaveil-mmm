@@ -53,5 +53,5 @@ MAPE (mean absolute percentage error) is the average of |actual − forecast| ÷
 
 ## Limits
 
-- The combined series mixes products (apparel, home, beauty, cars, toys, luggage, business goods) from the US, UK and Europe; ROI per channel is an average across them, used as a stand-in for Aquaveil.
+- The combined series mixes products (apparel, home, beauty, cars, toys, luggage, business goods) from the US, UK and Europe; ROI per channel is an average across them, used as a stand-in for Aquaveil and presented as its home-care sales (detergents, dishwash, surface cleaners).
 - Indian festivals and macro factors did not shape these sales (they are not Indian); they are included because the use case is Indian, and their effects in the model should be read with that in mind.

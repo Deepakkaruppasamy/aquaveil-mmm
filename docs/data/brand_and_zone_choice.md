@@ -34,4 +34,4 @@ A zone is reliable only if it is good on **both** validation and holdout. Result
 
 Total sales across zones (converted to USD at fixed rates) were also checked. Some totals pass on the holdout (best: ba773ebd UK + France + Canada, 6.2%), but they miss by 15–18% on validation and the zones had to be picked by result.
 
-**Only df208255 is reliable.** "Sales by zone" in the use case is met by the design: DIM_ZONE with currency, zone_id in every fact table, zone × week grain. The same code has built real UK + US tables for f7e5ba45 (`make dataset DATA_BRAND=f7e5ba`), so adding zones means adding rows, not changing tables.
+**Only df208255 is reliable.** "Sales by zone" in the use case is met by the design: DIM_ZONE with currency, zone_id in every fact table, zone × week grain. Adding zones means adding rows, not changing tables.

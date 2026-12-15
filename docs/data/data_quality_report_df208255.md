@@ -9,13 +9,13 @@ Brand `df208255` · 1 zone(s): US · 182 full weeks (23 Nov 2020 – 19 May 2024
 | dim_zone | 1 | Conjura |
 | dim_week | 182 | Conjura (dates) |
 | dim_channel | 12 | Conjura (9 online) + use case (3 offline) |
-| dim_festival | 57 | Public holidays and retail events (US: calculated from the federal rules; UK: gov.uk bank holidays) |
+| dim_festival | 57 | US federal holidays and retail events, calculated from their rules |
 | fact_weekly_sales | 182 | Conjura |
 | fact_media | 2,002 | Conjura (online) + synthetic (offline) |
 | fact_price_promotion | 182 | Conjura + synthetic list_price, promo_type |
 | fact_distribution | 182 | Synthetic |
 | fact_competitor | 546 | Synthetic |
-| fact_macro_monthly | 45 | FRED (BLS, Census, OECD, EIA, Univ. of Michigan), gov.uk fuel prices; COVID stringency: Oxford tracker |
+| fact_macro_monthly | 45 | FRED (BLS, Census, OECD, EIA, Univ. of Michigan); COVID stringency: Oxford tracker |
 | weekly_modelling_dataset | 182 (38 columns) | Join of the tables above |
 
 ## Checks

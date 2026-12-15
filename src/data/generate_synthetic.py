@@ -5,6 +5,8 @@ Missing in Conjura -> generated here (data/synthetic):
   * FACT_DISTRIBUTION: numeric / weighted distribution %, stockout_days
   * FACT_COMPETITOR: three fictional rivals with ad spend, price, promotion
   * FACT_PRICE_PROMOTION: list_price and promo_type
+  * FACT_OUTLET_SALES: split of the real weekly net sales by outlet type
+    (kirana, supermarket, quick-commerce)
   * FACT_MACRO_MONTHLY (India): retail_sales_index (no official monthly index) and
     fuel_price before December 2021 (no free official monthly series)
 
@@ -195,6 +197,33 @@ def zone_synthetic(zone_id: int, weeks: pd.DataFrame, sales: pd.DataFrame, media
     return offline, dist, comp, price_syn
 
 
+def outlet_synthetic(zone_id: int, weeks: pd.DataFrame, sales: pd.DataFrame, outlets: pd.DataFrame) -> pd.DataFrame:
+    """Split each week's real net sales by outlet type. Shares follow Indian FMCG channel figures:
+    supermarkets (modern trade) about 12%, quick-commerce growing from about 1% to 6%, kirana the rest.
+    The totals are the real sales; only the split is generated (own random stream, so the other
+    synthetic tables do not change)."""
+    g = np.random.default_rng([SEED, zone_id, 7])
+    n = len(weeks)
+    t = np.arange(n) / max(n - 1, 1)
+    quick = 0.01 * np.exp(np.log(6) * t) * np.exp(np.cumsum(g.normal(0, 0.02, n)) * 0.3 + g.normal(0, 0.04, n))
+    superm = 0.12 + 0.01 * t
+    e = np.zeros(n)
+    for i in range(n):                                   # AR(1) wobble around the supermarket level
+        e[i] = (0.8 * e[i - 1] if i else 0) + g.normal(0, 0.004)
+    superm = superm + e
+    share = {"SUPERMARKET": superm.round(4), "QUICK_COMMERCE": quick.round(4)}
+    share["KIRANA"] = (1 - share["SUPERMARKET"] - share["QUICK_COMMERCE"]).round(4)
+    net = sales["net_sales"].to_numpy()
+    rows = []
+    split = {k: (net * v).round(2) for k, v in share.items() if k != "KIRANA"}
+    split["KIRANA"] = (net - sum(split.values())).round(2)    # parts add up to the real total
+    oid = dict(zip(outlets["outlet_name"], outlets["outlet_id"]))
+    for name in outlets["outlet_name"]:
+        rows.append(pd.DataFrame({"zone_id": zone_id, "week_id": weeks["week_id"].to_numpy(),
+                                  "outlet_id": oid[name], "sales_share": share[name], "net_sales": split[name]}))
+    return pd.concat(rows, ignore_index=True)
+
+
 def india_macro_synthetic(macro: pd.DataFrame, weeks: pd.DataFrame, sales: pd.DataFrame,
                           festival_weeks: set) -> pd.DataFrame:
     """Monthly retail_sales_index and the missing fuel_price months for an Indian zone.
@@ -253,6 +282,7 @@ def main() -> None:
     fest = pd.read_csv(INTERIM / "dim_festival.csv")
     zones = pd.read_csv(INTERIM / "dim_zone.csv")
     macro = pd.read_csv(INTERIM / "fact_macro_monthly.csv")
+    outlets = pd.read_csv(INTERIM / "dim_outlet.csv")
 
     parts = [[], [], [], []]
     for zone_id in sorted(sales["zone_id"].unique()):          # each zone gets its own synthetic series
@@ -283,6 +313,14 @@ def main() -> None:
             msyn.append(india_macro_synthetic(macro[macro["zone_id"] == zone_id].sort_values("month_start"), w, s,
                                               set(fest.loc[fest["zone_id"] == zone_id, "week_id"])))
         outputs.append(("macro_synthetic", pd.concat(msyn, ignore_index=True)))
+    osales = []
+    for zone_id in sorted(sales["zone_id"].unique()):
+        s = sales[sales["zone_id"] == zone_id].sort_values("week_id").reset_index(drop=True)
+        w = weeks[weeks["week_id"].isin(s["week_id"])].sort_values("week_id").reset_index(drop=True)
+        osales.append(outlet_synthetic(int(zone_id), w, s, outlets))
+    osales = pd.concat(osales, ignore_index=True).sort_values(["zone_id", "week_id", "outlet_id"]).reset_index(drop=True)
+    osales.insert(0, "outlet_sales_id", range(1, len(osales) + 1))
+    outputs.append(("fact_outlet_sales", osales))
     for name, df in outputs:
         p = write(df, SYNTHETIC, name)
         print(f"{p.relative_to(ROOT)}: {len(df)} rows")

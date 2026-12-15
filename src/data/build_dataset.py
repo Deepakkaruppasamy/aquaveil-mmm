@@ -4,9 +4,8 @@ data/interim (real) + data/synthetic (generated)
     -> data/processed/tables/<entity>.csv     one file per ER entity
     -> data/processed/weekly_modelling_dataset.csv
 
-Festival and macro tables are filled when the public downloads are available
-(data/interim/dim_festival.csv, fact_macro_monthly.csv); until then their
-columns in the modelling dataset are empty.
+Macro factors with no free official monthly series (India: retail_sales_index, and fuel_price
+before December 2021) are taken from data/synthetic/<dataset>/macro_synthetic.csv.
 """
 import numpy as np
 import pandas as pd
@@ -27,6 +26,15 @@ def read(folder, name, **kw):
 def main() -> None:
     zones, weeks, chans = read(INTERIM, "dim_zone"), read(INTERIM, "dim_week", parse_dates=["week_start_date", "month_start"]), read(INTERIM, "dim_channel")
     festival, macro = read(INTERIM, "dim_festival"), read(INTERIM, "fact_macro_monthly", parse_dates=["month_start"])
+    msyn_path = SYNTHETIC / "macro_synthetic.csv"
+    if msyn_path.exists():                                   # fill macro gaps with the generated values
+        msyn = read(SYNTHETIC, "macro_synthetic", parse_dates=["month_start"]).set_index(["zone_id", "month_start"])
+        macro = macro.set_index(["zone_id", "month_start"])
+        for col in ["retail_sales_index", "fuel_price"]:
+            macro[col] = macro[col].fillna(msyn[col])
+        macro = macro.reset_index()[["macro_id", "zone_id", "month_start", "cpi_index", "unemployment_rate",
+                                     "consumer_confidence", "retail_sales_index", "interest_rate_3m",
+                                     "fuel_price", "covid_stringency"]]
     sales = read(INTERIM, "fact_weekly_sales")
     media = pd.concat([read(INTERIM, "fact_media"), read(SYNTHETIC, "fact_media_offline")], ignore_index=True)
     pp = (read(INTERIM, "fact_price_promotion").drop(columns=["list_price", "promo_type"])

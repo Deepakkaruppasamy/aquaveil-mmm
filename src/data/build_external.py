@@ -1,20 +1,27 @@
-"""Build DIM_FESTIVAL and FACT_MACRO_MONTHLY from public data (Src J) for the US zone.
+"""Build DIM_FESTIVAL and FACT_MACRO_MONTHLY from public data (Src J), by the zone's country.
 
-Festivals: US federal holiday calendar (5 U.S.C. 6103) and the main US retail events,
-calculated from their fixed rules (e.g. Thanksgiving = 4th Thursday of November).
+India (zone India):
+  Festivals: Government of India gazetted holidays (DoPT lists for Delhi, 2020-2024:
+             Diwali, Holi, Dussehra, Eid, Christmas, national days ...) plus Black Friday
+             (day after the 4th Thursday of November), the biggest online sale week.
+  Macro factors (monthly), files in data/raw/external/:
+    cpi_index            INDCPIALLMINMEI (OECD via FRED, 2015 = 100)
+    unemployment_rate    PLFS quarterly bulletins (MoSPI), urban, age 15+, each month of the quarter
+    consumer_confidence  RBI Consumer Confidence Survey, current situation index (every two months;
+                         months between rounds take the latest round)
+    interest_rate_3m     INDIR3TIB01STM (OECD via FRED, 3-month interbank rate)
+    fuel_price           petrol at Delhi, Rs per litre (PPAC official prices, from December 2021;
+                         earlier months are generated in generate_synthetic.py)
+    retail_sales_index   no official monthly index in India: generated in generate_synthetic.py
+    covid_stringency     Oxford COVID-19 stringency index via Our World in Data, daily averaged to
+                         months; 0 from January 2023, when the tracker and the measures ended
 
-Macro factors (monthly), files in data/raw/external/ (scripts/download_external.py):
-  cpi_index            CPIAUCSL (BLS)
-  unemployment_rate    UNRATE (BLS)
-  consumer_confidence  UMCSENT (University of Michigan)
-  retail_sales_index   RSAFS (Census), 2021 average = 100
-  interest_rate_3m     IR3TIB01USM156N (OECD)
-  fuel_price           GASREGW, USD per gallon (EIA), monthly average
-  covid_stringency     OxCGRT stringency index via Our World in Data, daily averaged to months;
-                       0 from January 2023, when the tracker and the measures ended
+US (single US brand): federal holidays and retail events from their rules; macro factors from FRED
+(CPIAUCSL, UNRATE, UMCSENT, RSAFS 2021 = 100, IR3TIB01USM156N, GASREGW monthly average).
 """
 from datetime import date, timedelta
 
+import numpy as np
 import pandas as pd
 
 from common import INTERIM, ROOT, write
@@ -24,7 +31,7 @@ US_FRED = {"cpi_index": "CPIAUCSL", "unemployment_rate": "UNRATE", "consumer_con
            "retail_sales_index": "RSAFS", "interest_rate_3m": "IR3TIB01USM156N", "fuel_price": "GASREGW"}
 MACRO_COLS = ["cpi_index", "unemployment_rate", "consumer_confidence", "retail_sales_index",
               "interest_rate_3m", "fuel_price"]
-COVID_CODE = {"US": "USA"}
+COVID_CODE = {"US": "USA", "IN": "IND"}
 
 
 def nth_weekday(year: int, month: int, weekday: int, n: int) -> date:
@@ -59,6 +66,55 @@ def us_festivals(year: int) -> list:
     if year >= 2021:   # federal holiday since 17 June 2021
         days.append(("Juneteenth", date(year, 6, 19), "public_holiday"))
     return days
+
+
+def black_friday(year: int) -> date:
+    return nth_weekday(year, 11, 3, 4) + timedelta(days=1)
+
+
+def india_festivals(first: pd.Timestamp, last: pd.Timestamp) -> list:
+    hol = pd.read_csv(EXT / "india_gazetted_holidays.csv", parse_dates=["date"])
+    days = [(r.holiday, r.date.date(), "public_holiday") for r in hol.itertuples()]
+    days += [("Black Friday", black_friday(y), "retail_event") for y in range(first.year, last.year + 1)]
+    return days
+
+
+def monthly_steps(points: pd.DataFrame, date_col: str, value_col: str, months: pd.DatetimeIndex) -> pd.Series:
+    """Value in force in each month: the latest observation at or before the month (survey rounds, quarters)."""
+    p = points[[date_col, value_col]].sort_values(date_col)
+    return pd.merge_asof(pd.DataFrame({"month_start": months}), p, left_on="month_start",
+                         right_on=date_col)[value_col]
+
+
+def india_petrol(months: pd.DatetimeIndex) -> pd.Series:
+    """Monthly average of the official Delhi petrol price where PPAC prices are known (from Dec 2021).
+
+    Days between two official prices that changed in steps (22-31 Mar 2022, 4-5 Apr 2022) are
+    interpolated; months before December 2021 are left empty for generate_synthetic.py.
+    """
+    pts = pd.read_csv(EXT / "ppac_petrol_delhi_official.csv", parse_dates=["effective_date"])
+    days = pd.date_range(pts["effective_date"].min(), months.max() + pd.offsets.MonthEnd(0), freq="D")
+    s = pd.Series(pts.set_index("effective_date")["petrol_rs_per_litre"]).reindex(days).ffill()
+    s.loc["2022-03-22":"2022-03-31"] = np.nan                        # daily hikes towards 101.81 on 1 Apr
+    s.loc["2022-04-04":"2022-04-05"] = np.nan                        # between 103.41 (3 Apr) and 105.41 (6 Apr)
+    s = s.interpolate()
+    m = s.groupby(s.index.to_period("M").to_timestamp()).mean().round(2)
+    return m.reindex(months).reset_index(drop=True)
+
+
+def india_macro(months: pd.DatetimeIndex) -> pd.DataFrame:
+    cpi = fred("INDCPIALLMINMEI", "cpi_index")
+    rate = fred("INDIR3TIB01STM", "interest_rate_3m")
+    plfs = pd.read_csv(EXT / "plfs_urban_unemployment_quarterly.csv", parse_dates=["quarter_start"])
+    csi = pd.read_csv(EXT / "rbi_consumer_confidence_csi.csv", parse_dates=["survey_month"])
+    macro = pd.DataFrame({"month_start": months})
+    macro = macro.merge(cpi, on="month_start", how="left").merge(rate, on="month_start", how="left")
+    macro["unemployment_rate"] = monthly_steps(plfs, "quarter_start", "unemployment_rate", months)
+    macro["consumer_confidence"] = monthly_steps(csi, "survey_month", "current_situation_index", months)
+    macro["fuel_price"] = india_petrol(months)
+    macro["retail_sales_index"] = np.nan                               # generated (Src S)
+    macro["interest_rate_3m"] = macro["interest_rate_3m"].round(3)
+    return macro
 
 
 def fred(sid: str, col: str) -> pd.DataFrame:
@@ -100,6 +156,8 @@ def main() -> None:
         first, last = zw["week_start_date"].min(), zw["week_start_date"].max() + pd.Timedelta(days=6)
         if z["country_code"] == "US":
             days = [f for y in range(first.year, last.year + 1) for f in us_festivals(y)]
+        elif z["country_code"] == "IN":
+            days = india_festivals(first, last)
         else:
             days = []
         for name, d, kind in days:
@@ -117,7 +175,12 @@ def main() -> None:
         cc = z["country_code"]
         if cc not in COVID_CODE:
             continue
-        m = us_macro()
+        if cc == "IN":
+            months = pd.date_range(weeks["month_start"].min() - pd.DateOffset(months=2),
+                                   weeks["month_start"].max(), freq="MS")
+            m = india_macro(months)
+        else:
+            m = us_macro()
         m = m.merge(covid(COVID_CODE[cc]), on="month_start", how="left")
         m.loc[m["month_start"] >= "2023-01-01", "covid_stringency"] = 0.0
         parts.append(m.assign(zone_id=int(z["zone_id"])))

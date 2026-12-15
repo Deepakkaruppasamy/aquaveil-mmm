@@ -10,7 +10,7 @@ public downloads (festival, macro) are written with headers only.
 """
 import pandas as pd
 
-from common import (BRAND, COUNTRY_CODES, INTERIM, MODEL_GROUP, OFFLINE_CHANNELS, ONLINE_CHANNELS, ROOT,
+from common import (BRAND, COUNTRY_CODES, INTERIM, MODEL_GROUP, OFFLINE_CHANNELS, ONLINE_CHANNELS, OUTLETS, ROOT,
                     load_days, week_id, write)
 
 
@@ -44,6 +44,10 @@ def main(brand: str = BRAND) -> None:
     channels = pd.DataFrame([(i + 1, name, mt, grp) for i, (name, (mt, grp)) in enumerate(chans.items())],
                             columns=["channel_id", "channel_name", "media_type", "channel_group"])
     channels["model_group"] = channels["channel_name"].map(MODEL_GROUP)
+
+    # DIM_OUTLET: the use case's three outlet types
+    outlets = pd.DataFrame([(i + 1, name, trade) for i, (name, trade) in enumerate(OUTLETS.items())],
+                           columns=["outlet_id", "outlet_name", "trade_type"])
 
     zid = dict(zip(zones["zone_name"], zones["zone_id"]))
     wid = dict(zip(weeks["week_start_date"], weeks["week_id"]))
@@ -99,7 +103,7 @@ def main(brand: str = BRAND) -> None:
                                   "fuel_price", "covid_stringency"])
 
     for name, t in [("dim_zone", zones), ("dim_week", weeks), ("dim_channel", channels),
-                    ("dim_festival", fest), ("fact_weekly_sales", sales), ("fact_media", media),
+                    ("dim_outlet", outlets), ("dim_festival", fest), ("fact_weekly_sales", sales), ("fact_media", media),
                     ("fact_price_promotion", pp), ("fact_distribution", dist),
                     ("fact_competitor", comp), ("fact_macro_monthly", macro)]:
         p = write(t, INTERIM, name)

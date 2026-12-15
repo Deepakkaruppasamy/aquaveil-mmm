@@ -56,6 +56,14 @@ OFFLINE_CHANNELS = {
     "SAMPLING": ("Offline", "sampling"),
 }
 
+# Outlet types of the use case (Aquaveil sells through kirana stores, supermarkets and
+# quick-commerce apps) -> trade channel. Conjura has no sales by outlet: the split is synthetic.
+OUTLETS = {
+    "KIRANA": "General trade",
+    "SUPERMARKET": "Modern trade",
+    "QUICK_COMMERCE": "E-commerce",
+}
+
 # Channels grouped for the model: Google moved Smart Shopping into Performance Max in 2022
 # (shopping spend stops as PMAX starts), display and video are too sparse on their own,
 # and META_OTHER is about 0% of spend.

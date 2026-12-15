@@ -16,7 +16,7 @@ See the [project brief](docs/project_brief.md), the [data-sourcing note](docs/da
 
 | # | Objective | Status | Output |
 |---|---|---|---|
-| 1 | Schema and data design | Done | [Final ER diagram](docs/schema/er_diagram_simple.png) ([draw.io](docs/schema/er_diagram_simple.drawio), [hosted](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=modern&highlight=0000ff&edit=_blank&layers=1&nav=1&title=Aquaveil_ER_Diagram_Simple.drawio&dark=auto#Uhttps%3A%2F%2Fdrive.google.com%2Fuc%3Fid%3D1CyTXwDiaYcBFxoPfPYKE0Szfb5mrGTss%26export%3Ddownload)), [design doc](docs/schema/schema_and_data_design.md), [data dictionary](docs/schema/data_dictionary.csv), [changes after review](docs/schema/er_changes.png) |
+| 1 | Schema and data design | Done | [Final ER diagram](docs/schema/er_diagram_simple.png) ([draw.io](docs/schema/er_diagram_simple.drawio), [hosted](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=modern&highlight=0000ff&edit=_blank&layers=1&nav=1&title=Aquaveil_ER_Diagram_Simple.drawio&dark=auto#Uhttps%3A%2F%2Fdrive.google.com%2Fuc%3Fid%3D1CyTXwDiaYcBFxoPfPYKE0Szfb5mrGTss%26export%3Ddownload)), [design doc](docs/schema/schema_and_data_design.md), [data dictionary](docs/schema/data_dictionary.csv), [SQL](docs/schema/schema.sql), [change log](docs/schema/er_change_log.md) |
 | 2 | Data sourcing | Done | [Data-sourcing note](docs/data_sourcing_note.md), [data README](data/README.md), [synthetic data assumptions](docs/data/synthetic_data_assumptions.md), [brand and zone choice](docs/data/brand_and_zone_choice.md), [dataset (Google Drive)](https://drive.google.com/drive/folders/1lVytulR2nR_gy-wn6P90YcLF1p78o-0a?usp=sharing) |
 | 3 | Data validation and quality | Done | [Quality report: 35 of 35 checks passed](docs/data/data_quality_report_df208255.md) |
 | 4 | EDA and feature engineering | To do | |
@@ -58,9 +58,9 @@ The same code builds a real two-zone example (brand f7e5ba, UK in GBP and US in 
 ```
 aquaveil-mmm/
 ├── data/            raw/ interim/ synthetic/ processed/ (not in Git; see data/README.md)
-├── docs/            brief, sourcing note, schema/ (ER diagram, design doc, dictionary),
+├── docs/            brief, sourcing note, schema/ (ER diagram, design doc, dictionary, SQL, change log; earlier/),
 │                    data/ (quality reports, synthetic assumptions, brand and zone choice)
-├── src/schema/      ER diagram generator and key check
+├── src/schema/      ER diagram, key check, data dictionary and SQL generator
 ├── src/data/        dataset build: real tables, public data, synthetic data, modelling dataset, checks
 ├── scripts/         data downloads, brand and zone screening test
 ├── notebooks/       EDA (next)
@@ -84,6 +84,7 @@ make dataset                   # build all ER tables and the weekly modelling da
 make lift                      # measure the Meta lift evidence
 make check-data                # run the 35 data checks and write the quality report
 make er-simple validate-er     # render the final ER diagram and check its keys
+make dictionary                # data dictionary and SQL for the final ER
 python scripts/test_brand_zones.py    # brand and zone screening test
 ```
 

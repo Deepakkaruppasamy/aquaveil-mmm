@@ -17,7 +17,7 @@ See the [project brief](docs/project_brief.md), the [data-sourcing note](docs/da
 | # | Objective | Status | Output |
 |---|---|---|---|
 | 1 | Schema and data design | Done | [Final ER diagram](docs/schema/er_diagram_simple.png) ([draw.io](docs/schema/er_diagram_simple.drawio), [hosted](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=modern&highlight=0000ff&edit=_blank&layers=1&nav=1&title=er_diagram_simple.drawio&dark=auto#Uhttps%3A%2F%2Fdrive.google.com%2Fuc%3Fid%3D1X0FqIkc6sNgIzmB0KUpZuqgshBc7qtp_%26export%3Ddownload)), [design doc](docs/schema/schema_and_data_design.md), [data dictionary](docs/schema/data_dictionary.csv), [SQL](docs/schema/schema.sql), [change log](docs/schema/er_change_log.md) |
-| 2 | Data sourcing | Done | [Data-sourcing note](docs/data_sourcing_note.md), [data README](data/README.md), [synthetic data assumptions](docs/data/synthetic_data_assumptions.md), [brand and zone choice](docs/data/brand_and_zone_choice.md), [dataset (Google Drive)](https://drive.google.com/drive/folders/1lVytulR2nR_gy-wn6P90YcLF1p78o-0a?usp=sharing) |
+| 2 | Data sourcing | Done | [Data-sourcing note](docs/data_sourcing_note.md), [data README](data/README.md), [synthetic data assumptions](docs/data/synthetic_data_assumptions.md), [brand and zone choice](docs/data/brand_and_zone_choice.md), [dataset (Google Drive)](https://drive.google.com/drive/folders/1DhHHuEUV0KMgyXRd_qqTKFbt0bnLCNAY?usp=sharing) |
 | 3 | Data validation and quality | Done | [Quality report: 40 of 40 checks passed](docs/data/data_quality_report_aquaveil_india.md) |
 | 4 | EDA and feature engineering | To do | |
 | 5 | Bayesian MMM | To do | |
@@ -34,7 +34,7 @@ An earlier detailed physical schema (16 tables, brand × zone × week) is kept f
 
 ## Dataset
 
-Dataset **aquaveil_india**: 15 Conjura brands combined into one zone, **India**, money in **INR** (₹78.71 per $, ₹100.94 per £), **182 full weeks** from 23 Nov 2020 to 19 May 2024. Online ad spend ₹80 crore a year; net sales ≈ ₹1,252 crore a year. Screening MAPE on the last 12 weeks: 6.9% (11.9% on earlier test weeks); see the [brand and zone choice](docs/data/brand_and_zone_choice.md). The sales are presented as Aquaveil's home-care sales; the numbers come from Conjura brands in other categories. Use-case channels in the data: YouTube = GOOGLE_VIDEO, Instagram = META_INSTAGRAM, retail media = GOOGLE_SHOPPING + GOOGLE_PMAX; TV, outdoor and sampling are synthetic. Files: [Google Drive](https://drive.google.com/drive/folders/1lVytulR2nR_gy-wn6P90YcLF1p78o-0a?usp=sharing).
+Dataset **aquaveil_india**: 15 Conjura brands combined into one zone, **India**, money in **INR** (₹78.71 per $, ₹100.94 per £), **182 full weeks** from 23 Nov 2020 to 19 May 2024. Online ad spend ₹80 crore a year; net sales ≈ ₹1,252 crore a year. Screening MAPE on the last 12 weeks: 6.9% (11.9% on earlier test weeks); see the [brand and zone choice](docs/data/brand_and_zone_choice.md). The sales are presented as Aquaveil's home-care sales; the numbers come from Conjura brands in other categories. Use-case channels in the data: YouTube = GOOGLE_VIDEO, Instagram = META_INSTAGRAM, retail media = GOOGLE_SHOPPING + GOOGLE_PMAX; TV, outdoor and sampling are synthetic. Files: [Google Drive](https://drive.google.com/drive/folders/1DhHHuEUV0KMgyXRd_qqTKFbt0bnLCNAY?usp=sharing).
 
 | Table | Rows × columns | Source |
 |---|---|---|

@@ -3,7 +3,7 @@
 The tables follow the simple ER diagram (docs/schema/er_diagram_simple.png):
 one CSV per entity, keyed by zone_id, week_id and channel_id.
 
-Dataset `aquaveil_india` (default): 14 Conjura brands combined into one zone, India.
+Dataset `aquaveil_india` (default): 15 Conjura brands combined into one zone, India.
 Each brand's own brand-total series ("All Territories", in USD or GBP) is converted to
 rupees at one fixed rate per currency (the average of the monthly FRED exchange rates
 over the dataset's months) and the brands are summed day by day. One fixed rate changes
@@ -19,12 +19,12 @@ RAW = ROOT / "data" / "raw" / "conjura_mmm_data.csv"
 EXTERNAL = ROOT / "data" / "raw" / "external"
 
 # Combined datasets: Conjura brands summed into one zone, converted to one currency.
-# The 13 brands with daily data for the whole period plus 200b4005 (data until March 2024),
-# which brings average ad spend to about Rs 80 crore a year (docs/data/brand_and_zone_choice.md).
+# The 13 brands with daily data for the whole period plus 200b4005 (data until March 2024) and
+# 3ddd8315 (data from March 2021), which bring average online ad spend to Rs 80 crore a year (docs/data/brand_and_zone_choice.md).
 DATASETS = {
     "aquaveil_india": {
         "brands": ["09113a73", "098228bb", "2b15eedf", "7059e30b", "70f3b9fb", "72a86a20", "75d7dc60",
-                   "76d1d35d", "882ce7e2", "aec6d5de", "ba773ebd", "bfb6f6a3", "df208255", "200b4005"],
+                   "76d1d35d", "882ce7e2", "aec6d5de", "ba773ebd", "bfb6f6a3", "df208255", "200b4005", "3ddd8315"],
         "zone": "India", "country_code": "IN", "currency": "INR",
         "start": "2020-11-23", "end": "2024-05-19",
     },

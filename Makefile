@@ -2,7 +2,7 @@ PY ?= python3
 DATA ?= data/raw/conjura_mmm_data.csv
 # Brand loaded by `make validate` into the earlier detailed schema (docs/schema/earlier)
 BRAND ?= f7e5ba
-# Dataset for the data targets: aquaveil_india (14 Conjura brands, zone India, INR)
+# Dataset for the data targets: aquaveil_india (15 Conjura brands, zone India, INR)
 DATA_BRAND ?= aquaveil_india
 export DATA_BRAND
 

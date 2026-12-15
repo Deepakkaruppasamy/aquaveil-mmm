@@ -1,6 +1,6 @@
 """Build the real ER tables from the Conjura file (data/raw -> data/interim).
 
-Rows of the chosen dataset (common.load_days: 14 brands converted to rupees and combined
+Rows of the chosen dataset (common.load_days: 15 brands converted to rupees and combined
 into one zone, India, or a single brand) are summed into Monday weeks;
 incomplete first and last weeks are dropped. A blank spend, click or
 impression value means the channel was not running that day and is read as 0.

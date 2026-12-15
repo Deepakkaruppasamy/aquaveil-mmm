@@ -2,8 +2,8 @@ PY ?= python3
 DATA ?= data/raw/conjura_mmm_data.csv
 # Brand loaded by `make validate` into the earlier detailed schema (docs/schema/earlier)
 BRAND ?= f7e5ba
-# Brand for the dataset targets: df208255 (US)
-DATA_BRAND ?= df208255
+# Dataset for the data targets: aquaveil_india (14 Conjura brands, zone India, INR)
+DATA_BRAND ?= aquaveil_india
 export DATA_BRAND
 
 .PHONY: data schema er er-simple validate validate-er dictionary tables external synthetic dataset lift check-data
@@ -46,5 +46,5 @@ dataset: tables external synthetic  ## Build all ER tables and the weekly modell
 lift:       ## Measure the Meta lift evidence from brand f7e5ba (data/processed/lift_evidence.csv)
 	cd src/data && $(PY) build_lift_evidence.py
 
-check-data: ## Check keys, totals and ranges; write docs/data/data_quality_report.md
+check-data: ## Check keys, totals and ranges; write docs/data/data_quality_report_$(DATA_BRAND).md
 	cd src/data && $(PY) validate_data.py

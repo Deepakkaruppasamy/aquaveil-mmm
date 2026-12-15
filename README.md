@@ -6,9 +6,9 @@ The model measures how much each ad channel adds to weekly sales after allowing 
 
 **Data.** Real data is used wherever it exists, and the rest is generated synthetically, as agreed with the mentor:
 
-- **Real (Conjura):** weekly sales, discounts and online media spend and impressions for brand **df208255** (US, USD) from the public [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841) (CC BY 4.0).
-- **Real (public):** US festivals from their official date rules, and seven monthly macro factors from FRED and the Oxford COVID tracker (CPI, unemployment, consumer sentiment, retail sales, 3-month interest rate, petrol price, COVID stringency).
-- **Synthetic, like real-time data:** offline media (TV, outdoor, sampling), distribution, stock-outs, competitor activity, list price and promotion type. Each series has a realistic level, week-to-week memory (AR(1)), random noise, on/off bursts and rare shocks, and is checked not to copy real sales. See the [synthetic data assumptions](docs/data/synthetic_data_assumptions.md).
+- **Real (Conjura):** weekly sales, discounts and online media spend and impressions of **14 brands** from the public [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841) (CC BY 4.0), combined into one zone, **India**, and converted to **rupees** at fixed rates: online ad spend about **₹79 crore a year**, as in the use case.
+- **Real (Indian public data):** Government of India gazetted holidays plus Black Friday, and monthly macro factors: CPI and 3-month interest rate (OECD), urban unemployment (PLFS), consumer confidence (RBI), petrol price (PPAC, from December 2021) and COVID stringency (Oxford tracker).
+- **Synthetic, like real-time data:** offline media (TV, outdoor, sampling), distribution, stock-outs, competitor activity, list price, promotion type, the retail sales index and petrol before December 2021. Each series has a realistic level, week-to-week memory (AR(1)), random noise, on/off bursts and rare shocks, and is checked not to copy real sales. See the [synthetic data assumptions](docs/data/synthetic_data_assumptions.md).
 
 See the [project brief](docs/project_brief.md), the [data-sourcing note](docs/data_sourcing_note.md), the [data README](data/README.md) and the [brand and zone choice](docs/data/brand_and_zone_choice.md).
 
@@ -18,7 +18,7 @@ See the [project brief](docs/project_brief.md), the [data-sourcing note](docs/da
 |---|---|---|---|
 | 1 | Schema and data design | Done | [Final ER diagram](docs/schema/er_diagram_simple.png) ([draw.io](docs/schema/er_diagram_simple.drawio), [hosted](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=modern&highlight=0000ff&edit=_blank&layers=1&nav=1&title=Aquaveil_ER_Diagram_Simple.drawio&dark=auto#Uhttps%3A%2F%2Fdrive.google.com%2Fuc%3Fid%3D1CyTXwDiaYcBFxoPfPYKE0Szfb5mrGTss%26export%3Ddownload)), [design doc](docs/schema/schema_and_data_design.md), [data dictionary](docs/schema/data_dictionary.csv), [SQL](docs/schema/schema.sql), [change log](docs/schema/er_change_log.md) |
 | 2 | Data sourcing | Done | [Data-sourcing note](docs/data_sourcing_note.md), [data README](data/README.md), [synthetic data assumptions](docs/data/synthetic_data_assumptions.md), [brand and zone choice](docs/data/brand_and_zone_choice.md), [dataset (Google Drive)](https://drive.google.com/drive/folders/1lVytulR2nR_gy-wn6P90YcLF1p78o-0a?usp=sharing) |
-| 3 | Data validation and quality | Done | [Quality report: 35 of 35 checks passed](docs/data/data_quality_report_df208255.md) |
+| 3 | Data validation and quality | Done | [Quality report: 35 of 35 checks passed](docs/data/data_quality_report_aquaveil_india.md) |
 | 4 | EDA and feature engineering | To do | |
 | 5 | Bayesian MMM | To do | |
 | 6 | Planner, API, dashboard, Docker | To do | |
@@ -26,7 +26,7 @@ See the [project brief](docs/project_brief.md), the [data-sourcing note](docs/da
 
 ## ER diagram
 
-**Final ER diagram (Objective 1):** 11 entities, 81 attributes and 16 foreign keys at a zone × week grain. Every table has its own ID as primary key, and DIM_CHANNEL has media_type (Online / Offline), so offline channels share FACT_MEDIA with online ones. Every attribute shows its key, type and source: D direct from Conjura, E derived, J joined from public data, S synthetic, D/S real for online and synthetic for offline. ■ marks commercially sensitive fields. `make validate-er` checks every key and line (0 problems). [Editable draw.io file](docs/schema/er_diagram_simple.drawio).
+**Final ER diagram (Objective 1):** 11 entities, 81 attributes and 16 foreign keys at a zone × week grain. Every table has its own ID as primary key, and DIM_CHANNEL has media_type (Online / Offline), so offline channels share FACT_MEDIA with online ones. Every attribute shows its key, type and source: D direct from Conjura, E derived, J joined from public data, S synthetic, D/S real for online and synthetic for offline, J/S public data with synthetic for missing months. Money is in rupees (INR). ■ marks commercially sensitive fields. `make validate-er` checks every key and line (0 problems). [Editable draw.io file](docs/schema/er_diagram_simple.drawio).
 
 ![Final ER diagram](docs/schema/er_diagram_simple.png)
 
@@ -34,20 +34,20 @@ An earlier detailed physical schema (16 tables, brand × zone × week) is kept f
 
 ## Dataset
 
-Brand **df208255** (US, USD), **182 full weeks** from 23 Nov 2020 to 19 May 2024. It is the only Conjura brand that is accurate on both earlier test weeks and the last 12 weeks (screening MAPE 9.4% and 5.6%); see the [brand and zone choice](docs/data/brand_and_zone_choice.md). Files: [Google Drive](https://drive.google.com/drive/folders/1lVytulR2nR_gy-wn6P90YcLF1p78o-0a?usp=sharing).
+Dataset **aquaveil_india**: 14 Conjura brands combined into one zone, **India**, money in **INR** (₹78.71 per $, ₹100.94 per £), **182 full weeks** from 23 Nov 2020 to 19 May 2024. Online ad spend ≈ ₹79 crore a year; net sales ≈ ₹1,218 crore a year. Screening MAPE on the last 12 weeks: 9.1% (7.0% with December shopping weeks as a model feature); see the [brand and zone choice](docs/data/brand_and_zone_choice.md). Files: [Google Drive](https://drive.google.com/drive/folders/1lVytulR2nR_gy-wn6P90YcLF1p78o-0a?usp=sharing).
 
 | Table | Rows × columns | Source |
 |---|---|---|
-| dim_zone | 1 × 4 | Conjura |
+| dim_zone | 1 × 4 | India, INR |
 | dim_week | 182 × 6 | Conjura dates (Monday weeks) |
 | dim_channel | 12 × 5 | 9 Conjura channels + 3 offline |
-| dim_festival | 57 × 6 | US holiday rules |
-| fact_weekly_sales | 182 × 7 | Conjura |
+| dim_festival | 63 × 6 | Indian gazetted holidays + Black Friday |
+| fact_weekly_sales | 182 × 7 | Conjura (14 brands, INR) |
 | fact_media | 2,002 × 6 | Conjura online + synthetic offline |
 | fact_price_promotion | 182 × 9 | Conjura + synthetic list price and promotion type |
 | fact_distribution | 182 × 6 | Synthetic |
 | fact_competitor | 546 × 7 | Synthetic (3 fictional rivals) |
-| fact_macro_monthly | 45 × 10 | FRED, Oxford COVID tracker |
+| fact_macro_monthly | 45 × 10 | OECD, MoSPI PLFS, RBI, PPAC, Oxford COVID tracker; synthetic retail sales and early petrol |
 | **weekly_modelling_dataset** | **182 × 38** | Join of all tables; no empty cells |
 | lift_evidence | 1 × 17 | Meta switch-on of brand f7e5ba: iROAS 1.86 (90% range −1.28 to 4.99) |
 
@@ -77,12 +77,14 @@ aquaveil-mmm/
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 make data                      # download Conjura data into data/raw/
-python scripts/download_external.py   # download public holiday and macro files into data/raw/external/
-make dataset                   # build all ER tables and the weekly modelling dataset (brand df208255)
+python scripts/download_external.py   # download exchange rates, Indian macro series and COVID index
+python scripts/india_reference_data.py # write Indian holiday, PLFS, RBI and PPAC tables
+make dataset                   # build all ER tables and the weekly modelling dataset (aquaveil_india)
 make lift                      # measure the Meta lift evidence
 make check-data                # run the 35 data checks and write the quality report
 make er-simple validate-er     # render the final ER diagram and check its keys
 make dictionary                # data dictionary and SQL for the final ER
+python scripts/test_india_dataset.py  # forecast test of the built dataset
 python scripts/test_brand_zones.py    # brand and zone screening test
 ```
 

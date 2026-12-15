@@ -1,15 +1,15 @@
 # Synthetic data: what is generated and how
 
-The Conjura dataset has no offline media, distribution, competitor, list price or promotion type data. To fill these parts of the ER diagram, `src/data/generate_synthetic.py` generates **synthetic data that behaves like real data**: a stable level plus random disturbances. Every generated attribute has source code **S** in the ER diagram.
+The Conjura dataset has no offline media, distribution, competitor, list price or promotion type data, and India has no free official monthly retail sales index or petrol price series before December 2021. To fill these parts of the ER diagram, `src/data/generate_synthetic.py` generates **synthetic data that behaves like real data**: a stable level plus random disturbances. Every generated attribute has source code **S** in the ER diagram (**J/S** for petrol, which is official from December 2021).
 
 ## Rules
 
 1. **Real sales are never changed.** `net_sales`, `orders`, `units`, `gross_sales` and all online media stay exactly as Conjura recorded them.
-2. **Synthetic drivers cannot copy real sales.** Campaign timing is random; nothing follows the real sales trend, the retail season, festivals or real high-demand weeks. Any part of the distribution series that lines up with the trend or the yearly season by chance is removed, and any synthetic series whose |correlation| with net sales, trend, festival weeks or the season terms reaches 0.25 is drawn again. `validate_data.py` fails at 0.3 (largest now: 0.18). Each zone gets its own series.
+2. **Synthetic drivers cannot copy real sales.** Campaign timing is random; nothing follows the real sales trend, the retail season, festivals or real high-demand weeks. Any part of the distribution series that lines up with the trend or the yearly season by chance is removed, and any synthetic series whose |correlation| with net sales, trend, festival weeks or the season terms reaches 0.25 is drawn again. `validate_data.py` fails at 0.3 (largest now: 0.24, generated retail sales vs trend). Each zone gets its own series.
    *Why:* a first version followed the retail season and a growth trend; synthetic distribution then correlated 0.74 with real sales, and synthetic TV 0.29. The model would have credited made-up data with real sales.
 3. **Kept separate.** Generated files are in `data/synthetic/`; real tables in `data/interim/`. `data/processed/tables/` combines both. Offline rows in `fact_media` are recognised through `dim_channel.media_type = Offline`.
 4. **Repeatable.** Fixed random seed `20261212`: every run gives the same numbers.
-5. **Anchored to real scales.** Spend levels come from the brand's real average weekly online spend; prices from its real prices.
+5. **Anchored to real scales.** Spend levels come from the real average weekly online spend (₹1.51 crore); prices from the real prices; petrol from official PPAC figures. All money is in rupees.
 6. **Results reported both ways:** with real data only, and with synthetic data added. The model is expected to find little or no effect for synthetic drivers; any effect it reports for them is not a measured result.
 
 ## How each series is built
@@ -18,16 +18,18 @@ Each weekly series combines a **stable level**, **week-to-week memory** (AR(1) n
 
 | Data | Attributes | Pattern | Anchor / assumption |
 |---|---|---|---|
-| TV | spend, impressions | Bursts of 4–6 weeks on, 6–10 weeks off, at random times | When on: 25% of the brand's average weekly online spend; assumed USD 30 per 1,000 impressions (±5%) |
-| Outdoor | spend, impressions | Campaigns of 4–5 weeks, 8–12 weeks apart, at random times | 10% of average online spend; assumed USD 6 per 1,000 impressions |
-| Sampling | spend, impressions (= samples handed out) | Pushes of 2–3 weeks, 20–30 weeks apart | 5% of average online spend; assumed USD 1.80 per sample |
+| TV | spend, impressions | Bursts of 4–6 weeks on, 6–10 weeks off, at random times | When on: 25% of the average weekly online spend; assumed ₹200 per 1,000 impressions (±5%) |
+| Outdoor | spend, impressions | Campaigns of 4–5 weeks, 8–12 weeks apart, at random times | 10% of average online spend; assumed ₹50 per 1,000 impressions |
+| Sampling | spend, impressions (= samples handed out) | Pushes of 2–3 weeks, 20–30 weeks apart | 5% of average online spend; assumed ₹15 per sample |
 | Distribution | numeric_distribution_pct, weighted_distribution_pct | Stable around 75%, small wobble, rare listing gains or losses | Weighted = numeric + about 7 points, at most 98% |
 | Distribution | stockout_days | Mostly 0 (random, about 0.15 days a week) plus two supply shocks of 2–3 weeks | 0–7 days per week |
 | Competitor | competitor_name | Three fictional rivals: Competitor A, B, C | No real brands are named |
 | Competitor | competitor_ad_spend | A always on; B and C in random bursts (about 70% and 40% of weeks) | 120%, 70% and 40% of our average online spend |
 | Competitor | competitor_price | Near our median price before discount (105%, 95%, 85%); about two small price changes a year; 10–25% lower in promotion weeks | Our real price before discount |
 | Competitor | competitor_promotion | 15% of weeks, at random | – |
-| Price | list_price | Shelf price held for a quarter, rounded up to .99 | The quarter's highest real price before discount, so never below what customers paid |
+| Price | list_price | Shelf price held for a quarter, rounded up to a rupee price ending in 9 | The quarter's highest real price before discount, so never below what customers paid |
 | Price | promo_type | `none` on normal weeks; on real deep-discount weeks (discount rate above median + 1.5 × MAD): `seasonal_sale` in Nov–Dec, otherwise `percent_off`, `bundle` or `free_shipping` | A label for the real `discount_rate`, not a separate driver |
+| Macro (India) | retail_sales_index | Stable level (2021 average = 100) with month-to-month memory and noise, plus the second COVID wave (−6%, −10%, −4% in April–June 2021); no trend or season | No official monthly retail sales index in India |
+| Macro (India) | fuel_price, Sep 2020 – Nov 2021 | Rises from the official FY 2020-21 average (₹80.84 per litre) so that, with the official prices from December 2021, the FY 2021-22 average equals the official ₹98.05 (PPAC); small monthly noise | Official prices exist only as yearly averages for these months |
 
-Cost and share figures are working assumptions for a plausible example, not measured values.
+Cost and share figures are working assumptions for a plausible Indian example, not measured values. The petrol path is anchored to official figures; its rise is not redrawn, because it follows the real price trend.

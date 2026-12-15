@@ -4,7 +4,13 @@ A Bayesian media mix model (MMM) and budget planner for Aquaveil, a fictional In
 
 The model measures how much each ad channel adds to weekly sales after allowing for price, promotions, seasonality, holidays and competitors. It captures how long each channel's effect lasts (carry-over) and where extra spend stops paying back (saturation). It then recommends the budget split that brings the most extra sales, with uncertainty ranges.
 
-**Real data only.** Sales and digital media come from the public [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841) (CC BY 4.0). Holidays, competitor search interest and seven macro factors (CPI, unemployment, consumer confidence, retail sales, interest rate, fuel price and COVID restrictions) are added from public sources. See the [project brief](docs/project_brief.md) and the [data-sourcing note](docs/data_sourcing_note.md). TV, outdoor, sampling, quick-commerce and distribution have no public data that can be joined; the note records the datasets checked and why each was not added.
+**Data.** Real data is used wherever it exists, and the rest is generated synthetically, as agreed with the mentor:
+
+- **Real (Conjura):** weekly sales, discounts and online media spend and impressions for brand **df208255** (US, USD) from the public [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841) (CC BY 4.0).
+- **Real (public):** US festivals from their official date rules, and seven monthly macro factors from FRED and the Oxford COVID tracker (CPI, unemployment, consumer sentiment, retail sales, 3-month interest rate, petrol price, COVID stringency).
+- **Synthetic, like real-time data:** offline media (TV, outdoor, sampling), distribution, stock-outs, competitor activity, list price and promotion type. Each series has a realistic level, week-to-week memory (AR(1)), random noise, on/off bursts and rare shocks, and is checked not to copy real sales. See the [synthetic data assumptions](docs/data/synthetic_data_assumptions.md).
+
+See the [project brief](docs/project_brief.md), the [data-sourcing note](docs/data_sourcing_note.md), the [data README](data/README.md) and the [brand and zone choice](docs/data/brand_and_zone_choice.md).
 
 ## Progress
 

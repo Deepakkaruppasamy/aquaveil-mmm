@@ -20,7 +20,7 @@ A zone is reliable only if it is good on **both** validation and holdout. Result
 
 ## Results
 
-93 brands in Conjura; 35 have US data; 13 sell in two or more countries (2 have fewer than 100 weeks per zone). **32 zones of 11 brands** were tested.
+93 brands in Conjura; 38 have US data; 13 sell in two or more countries (2 have fewer than 100 weeks per zone). **32 zones of 11 brands** were tested.
 
 | Brand | Zones | Holdout MAPE | Main problem |
 |---|---|---|---|

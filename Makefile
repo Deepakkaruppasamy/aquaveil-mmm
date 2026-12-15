@@ -1,7 +1,8 @@
 PY ?= python3
 DATA ?= data/raw/conjura_mmm_data.csv
+# Brand loaded by `make validate` into the earlier detailed schema (docs/schema/earlier)
 BRAND ?= f7e5ba
-# Brand for the dataset targets: df208255 (main) or f7e5ba (two zones), e.g. make dataset DATA_BRAND=f7e5ba
+# Brand for the dataset targets: df208255 (US)
 DATA_BRAND ?= df208255
 export DATA_BRAND
 

@@ -11,8 +11,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw" / "conjura_mmm_data.csv"
 
-# Brand to build (Conjura ORGANISATION_ID prefix). Main model: df208255 (Face & Body Care, US).
-# Two-zone example: DATA_BRAND=f7e5ba (Home & Interior Decor, UK + US).
+# Brand to build (Conjura ORGANISATION_ID prefix): df208255 (Face & Body Care, US).
 BRAND = os.environ.get("DATA_BRAND", "df208255")
 INTERIM = ROOT / "data" / "interim" / BRAND        # real tables built from Conjura
 SYNTHETIC = ROOT / "data" / "synthetic" / BRAND    # generated stand-ins for missing data

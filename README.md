@@ -26,11 +26,11 @@ See the [project brief](docs/project_brief.md), the [data-sourcing note](docs/da
 
 ## ER diagram
 
-**Simple view (Objective 1):** 11 entities at a zone × week grain. Every attribute shows its key, type and source (D direct, E derived, J joined, M missing), so missing data such as distribution and competitor activity is visible. [Editable draw.io file](docs/schema/er_diagram_simple.drawio).
+**Final ER diagram (Objective 1):** 11 entities, 81 attributes and 16 foreign keys at a zone × week grain. Every table has its own ID as primary key, and DIM_CHANNEL has media_type (Online / Offline), so offline channels share FACT_MEDIA with online ones. Every attribute shows its key, type and source: D direct from Conjura, E derived, J joined from public data, S synthetic, D/S real for online and synthetic for offline. ■ marks commercially sensitive fields. `make validate-er` checks every key and line (0 problems). [Editable draw.io file](docs/schema/er_diagram_simple.drawio).
 
-![Simple ER diagram](docs/schema/er_diagram_simple.png)
+![Final ER diagram](docs/schema/er_diagram_simple.png)
 
-**Detailed physical schema:** 16 tables and 116 columns at a brand × zone × week grain, used by the code. See the [full ER diagram](docs/schema/er_diagram.png) and the [design doc](docs/schema/schema_and_data_design.md).
+An earlier detailed physical schema (16 tables, brand × zone × week) is kept for reference in the [full ER diagram](docs/schema/er_diagram.png); the dataset follows the final ER above.
 
 ## Repository layout
 

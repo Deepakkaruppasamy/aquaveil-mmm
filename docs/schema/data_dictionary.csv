@@ -14,6 +14,9 @@ DIM_CHANNEL,dim_channel.csv,One row per media channel (online and offline),12,5,
 DIM_CHANNEL,dim_channel.csv,One row per media channel (online and offline),12,5,media_type,media_type,TEXT,,,E,Derived,,no,Online or Offline
 DIM_CHANNEL,dim_channel.csv,One row per media channel (online and offline),12,5,channel_group,channel_group,TEXT,,,E,Derived,,no,"Channel type: search, shopping, cross_network, display, video, social, tv, outdoor, sampling"
 DIM_CHANNEL,dim_channel.csv,One row per media channel (online and offline),12,5,model_group,model_group,TEXT,,,E,Derived,,no,Group used by the model; merges channels that cannot be estimated alone
+DIM_OUTLET,dim_outlet.csv,"One row per outlet type (kirana, supermarket, quick-commerce)",3,3,outlet_id,outlet_id,INT,PK,,E,Derived,,no,Outlet type key (DIM_OUTLET)
+DIM_OUTLET,dim_outlet.csv,"One row per outlet type (kirana, supermarket, quick-commerce)",3,3,outlet_name,outlet_name,TEXT,,,E,Derived,,no,"Outlet type from the use case: KIRANA, SUPERMARKET or QUICK_COMMERCE"
+DIM_OUTLET,dim_outlet.csv,"One row per outlet type (kirana, supermarket, quick-commerce)",3,3,trade_type,trade_type,TEXT,,,E,Derived,,no,"Trade channel: General trade, Modern trade or E-commerce"
 DIM_FESTIVAL,dim_festival.csv,One row per festival per zone,63,6,festival_id,festival_id,INT,PK,,E,Derived,,no,Festival row key (own ID)
 DIM_FESTIVAL,dim_festival.csv,One row per festival per zone,63,6,zone_id,zone_id,INT,FK,DIM_ZONE,E,Derived,,no,Sales zone key (DIM_ZONE)
 DIM_FESTIVAL,dim_festival.csv,One row per festival per zone,63,6,week_id,week_id,INT,FK,DIM_WEEK,E,Derived,,no,"Week key, ISO year and week of the Monday, YYYYWW (DIM_WEEK)"
@@ -55,6 +58,12 @@ FACT_COMPETITOR,fact_competitor.csv,Zone × week × competitor (one row per zone
 FACT_COMPETITOR,fact_competitor.csv,Zone × week × competitor (one row per zone_id + week_id + competitor),546,7,competitor_ad_spend,competitor_ad_spend,DECIMAL,,,S,Synthetic,INR,no,Rival's weekly ad spend
 FACT_COMPETITOR,fact_competitor.csv,Zone × week × competitor (one row per zone_id + week_id + competitor),546,7,competitor_price,competitor_price,DECIMAL,,,S,Synthetic,INR,no,Rival's average selling price
 FACT_COMPETITOR,fact_competitor.csv,Zone × week × competitor (one row per zone_id + week_id + competitor),546,7,competitor_promotion,competitor_promotion,BOOL,,,S,Synthetic,0/1,no,1 if the rival ran a promotion that week
+FACT_OUTLET_SALES,fact_outlet_sales.csv,Zone × week × outlet type (one row per zone_id + week_id + outlet_id),546,6,outlet_sales_id,outlet_sales_id,INT,PK,,E,Derived,,no,Outlet sales row key (own ID)
+FACT_OUTLET_SALES,fact_outlet_sales.csv,Zone × week × outlet type (one row per zone_id + week_id + outlet_id),546,6,zone_id,zone_id,INT,FK,DIM_ZONE,E,Derived,,no,Sales zone key (DIM_ZONE)
+FACT_OUTLET_SALES,fact_outlet_sales.csv,Zone × week × outlet type (one row per zone_id + week_id + outlet_id),546,6,week_id,week_id,INT,FK,DIM_WEEK,E,Derived,,no,"Week key, ISO year and week of the Monday, YYYYWW (DIM_WEEK)"
+FACT_OUTLET_SALES,fact_outlet_sales.csv,Zone × week × outlet type (one row per zone_id + week_id + outlet_id),546,6,outlet_id,outlet_id,INT,FK,DIM_OUTLET,E,Derived,,no,Outlet type key (DIM_OUTLET)
+FACT_OUTLET_SALES,fact_outlet_sales.csv,Zone × week × outlet type (one row per zone_id + week_id + outlet_id),546,6,sales_share,sales_share,DECIMAL,,,S,Synthetic,share 0–1,yes,Generated share of the week's net sales sold through the outlet type; the three shares add up to 1
+FACT_OUTLET_SALES,fact_outlet_sales.csv,Zone × week × outlet type (one row per zone_id + week_id + outlet_id),546,6,net_sales,net_sales,DECIMAL,,,E,Derived,INR,yes,Weekly net_sales (FACT_WEEKLY_SALES) × sales_share; the three rows add up to the real total
 FACT_MACRO_MONTHLY,fact_macro_monthly.csv,Zone (country) × month (one row per zone_id + month_start),45,10,macro_id,macro_id,INT,PK,,E,Derived,,no,Macro row key (own ID)
 FACT_MACRO_MONTHLY,fact_macro_monthly.csv,Zone (country) × month (one row per zone_id + month_start),45,10,zone_id,zone_id,INT,FK,DIM_ZONE,E,Derived,,no,Sales zone key (DIM_ZONE)
 FACT_MACRO_MONTHLY,fact_macro_monthly.csv,Zone (country) × month (one row per zone_id + month_start),45,10,month_start,month_start,DATE,,,E,Derived,date,no,First day of the month; joins monthly macro data

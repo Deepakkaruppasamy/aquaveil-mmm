@@ -26,11 +26,13 @@ exec(SPEC.read_text().split("def esc")[0], ns)
 T = ns["T"]
 
 FILES = {"DIM_ZONE": "tables/dim_zone.csv", "DIM_WEEK": "tables/dim_week.csv", "DIM_CHANNEL": "tables/dim_channel.csv",
+         "DIM_OUTLET": "tables/dim_outlet.csv",
          "DIM_FESTIVAL": "tables/dim_festival.csv", "FACT_WEEKLY_SALES": "tables/fact_weekly_sales.csv",
          "FACT_MEDIA": "tables/fact_media.csv", "FACT_PRICE_PROMOTION": "tables/fact_price_promotion.csv",
          "FACT_DISTRIBUTION": "tables/fact_distribution.csv", "FACT_COMPETITOR": "tables/fact_competitor.csv",
+         "FACT_OUTLET_SALES": "tables/fact_outlet_sales.csv",
          "FACT_MACRO_MONTHLY": "tables/fact_macro_monthly.csv", "WEEKLY_MODELLING_DATASET": "weekly_modelling_dataset.csv"}
-REF = {"zone_id": "DIM_ZONE", "week_id": "DIM_WEEK", "channel_id": "DIM_CHANNEL"}
+REF = {"zone_id": "DIM_ZONE", "week_id": "DIM_WEEK", "channel_id": "DIM_CHANNEL", "outlet_id": "DIM_OUTLET"}
 SOURCE = {"D": "Conjura (15 brands, converted to INR)", "E": "Derived", "J": "Public data (India)", "S": "Synthetic",
           "D/S": "Conjura (online) / synthetic (offline)", "J/S": "Public data / synthetic for missing months"}
 MODEL_GROUPS = ["google_search", "google_shopping_pmax", "google_display_video", "meta_facebook", "meta_instagram",
@@ -48,6 +50,8 @@ DESC = {
     "distribution_id": ("", "Distribution row key (own ID)"),
     "competitor_activity_id": ("", "Competitor activity row key (own ID)"),
     "macro_id": ("", "Macro row key (own ID)"),
+    "outlet_id": ("", "Outlet type key (DIM_OUTLET)"),
+    "outlet_sales_id": ("", "Outlet sales row key (own ID)"),
     "month_start": ("date", "First day of the month; joins monthly macro data"),
     "DIM_ZONE.zone_name": ("", "Sales zone: India (15 Conjura brands combined)"),
     "DIM_ZONE.country_code": ("", "ISO country code of the zone; joins festivals and macro data"),
@@ -60,6 +64,8 @@ DESC = {
     "DIM_CHANNEL.media_type": ("", "Online or Offline"),
     "DIM_CHANNEL.channel_group": ("", "Channel type: search, shopping, cross_network, display, video, social, tv, outdoor, sampling"),
     "DIM_CHANNEL.model_group": ("", "Group used by the model; merges channels that cannot be estimated alone"),
+    "DIM_OUTLET.outlet_name": ("", "Outlet type from the use case: KIRANA, SUPERMARKET or QUICK_COMMERCE"),
+    "DIM_OUTLET.trade_type": ("", "Trade channel: General trade, Modern trade or E-commerce"),
     "DIM_FESTIVAL.festival_name": ("", "Gazetted holiday or retail event, e.g. Diwali, Holi, Black Friday"),
     "DIM_FESTIVAL.festival_date": ("date", "Date of the festival (DoPT gazetted list; Black Friday by rule)"),
     "DIM_FESTIVAL.festival_type": ("", "public_holiday or retail_event"),
@@ -82,6 +88,8 @@ DESC = {
     "FACT_COMPETITOR.competitor_ad_spend": ("INR", "Rival's weekly ad spend"),
     "competitor_price": ("INR", "Rival's average selling price"),
     "competitor_promotion": ("0/1", "1 if the rival ran a promotion that week"),
+    "FACT_OUTLET_SALES.sales_share": ("share 0–1", "Generated share of the week's net sales sold through the outlet type; the three shares add up to 1"),
+    "FACT_OUTLET_SALES.net_sales": ("INR", "Weekly net_sales (FACT_WEEKLY_SALES) × sales_share; the three rows add up to the real total"),
     "cpi_index": ("index, 2015 = 100", "India consumer price index, OECD via FRED (INDCPIALLMINMEI)"),
     "unemployment_rate": ("%", "Urban unemployment rate, age 15+, PLFS quarterly bulletin (MoSPI), same value for each month of the quarter"),
     "consumer_confidence": ("index", "RBI Consumer Confidence Survey, current situation index (latest two-monthly round)"),

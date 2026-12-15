@@ -28,6 +28,13 @@ CREATE TABLE dim_channel (
   model_group TEXT
 );
 
+-- DIM_OUTLET: One row per outlet type (kirana, supermarket, quick-commerce); 3 rows × 3 columns
+CREATE TABLE dim_outlet (
+  outlet_id INTEGER PRIMARY KEY,
+  outlet_name TEXT,
+  trade_type TEXT
+);
+
 -- DIM_FESTIVAL: One row per festival per zone; 63 rows × 6 columns
 CREATE TABLE dim_festival (
   festival_id INTEGER PRIMARY KEY,
@@ -104,6 +111,19 @@ CREATE TABLE fact_competitor (
   competitor_promotion INTEGER,
   FOREIGN KEY (zone_id) REFERENCES dim_zone(zone_id),
   FOREIGN KEY (week_id) REFERENCES dim_week(week_id)
+);
+
+-- FACT_OUTLET_SALES: Zone × week × outlet type (one row per zone_id + week_id + outlet_id); 546 rows × 6 columns
+CREATE TABLE fact_outlet_sales (
+  outlet_sales_id INTEGER PRIMARY KEY,
+  zone_id INTEGER NOT NULL,
+  week_id INTEGER NOT NULL,
+  outlet_id INTEGER NOT NULL,
+  sales_share NUMERIC,
+  net_sales NUMERIC,
+  FOREIGN KEY (zone_id) REFERENCES dim_zone(zone_id),
+  FOREIGN KEY (week_id) REFERENCES dim_week(week_id),
+  FOREIGN KEY (outlet_id) REFERENCES dim_outlet(outlet_id)
 );
 
 -- FACT_MACRO_MONTHLY: Zone (country) × month (one row per zone_id + month_start); 45 rows × 10 columns

@@ -42,10 +42,13 @@ def main() -> None:
     pp = pp[["price_promotion_id", "zone_id", "week_id", "list_price", "gross_discount",
              "avg_selling_price", "avg_unit_value", "discount_rate", "promo_type"]]
     dist, comp = read(SYNTHETIC, "fact_distribution"), read(SYNTHETIC, "fact_competitor")
+    outlets, osales = read(INTERIM, "dim_outlet"), read(SYNTHETIC, "fact_outlet_sales")
 
-    for name, t in [("dim_zone", zones), ("dim_week", weeks), ("dim_channel", chans), ("dim_festival", festival),
+    for name, t in [("dim_zone", zones), ("dim_week", weeks), ("dim_channel", chans), ("dim_outlet", outlets),
+                    ("dim_festival", festival),
                     ("fact_weekly_sales", sales), ("fact_media", media), ("fact_price_promotion", pp),
-                    ("fact_distribution", dist), ("fact_competitor", comp), ("fact_macro_monthly", macro)]:
+                    ("fact_distribution", dist), ("fact_competitor", comp), ("fact_outlet_sales", osales),
+                    ("fact_macro_monthly", macro)]:
         write(t, TABLES, name)
 
     # ---- WEEKLY_MODELLING_DATASET: one row per zone and week ----
@@ -88,7 +91,7 @@ def main() -> None:
     # week_start_date is in DIM_WEEK (join on week_id); the modelling dataset does not store it twice
     m = m.drop(columns=["week_start_date", "month_start", "week_of_year"])
     p = write(m, PROCESSED, "weekly_modelling_dataset")
-    print(f"tables: {TABLES.relative_to(PROCESSED.parents[1])} (10 files)")
+    print(f"tables: {TABLES.relative_to(PROCESSED.parents[1])} (12 files)")
     print(f"{p.relative_to(PROCESSED.parents[1])}: {len(m)} rows x {m.shape[1]} columns")
 
 

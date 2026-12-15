@@ -5,7 +5,7 @@ BRAND ?= f7e5ba
 DATA_BRAND ?= df208255
 export DATA_BRAND
 
-.PHONY: data schema er er-simple validate validate-er tables external synthetic dataset lift check-data
+.PHONY: data schema er er-simple validate validate-er dictionary tables external synthetic dataset lift check-data
 
 data:      ## Download the Conjura dataset into data/raw/
 	bash scripts/download_data.sh
@@ -23,6 +23,9 @@ er-simple: ## Render the simple ER diagram (PNG, SVG, draw.io)
 
 validate-er: ## Check keys and lines of the simple ER diagram
 	$(PY) src/schema/validate_simple_er.py
+
+dictionary: ## Data dictionary and SQL for the final ER (needs make dataset)
+	$(PY) src/schema/data_dictionary.py
 
 validate:  ## Load one brand into the schema and check keys and totals
 	$(PY) src/schema/validate_schema.py $(DATA) $(BRAND)

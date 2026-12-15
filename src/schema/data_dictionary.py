@@ -31,7 +31,7 @@ FILES = {"DIM_ZONE": "tables/dim_zone.csv", "DIM_WEEK": "tables/dim_week.csv", "
          "FACT_DISTRIBUTION": "tables/fact_distribution.csv", "FACT_COMPETITOR": "tables/fact_competitor.csv",
          "FACT_MACRO_MONTHLY": "tables/fact_macro_monthly.csv", "WEEKLY_MODELLING_DATASET": "weekly_modelling_dataset.csv"}
 REF = {"zone_id": "DIM_ZONE", "week_id": "DIM_WEEK", "channel_id": "DIM_CHANNEL"}
-SOURCE = {"D": "Conjura (14 brands, converted to INR)", "E": "Derived", "J": "Public data (India)", "S": "Synthetic",
+SOURCE = {"D": "Conjura (15 brands, converted to INR)", "E": "Derived", "J": "Public data (India)", "S": "Synthetic",
           "D/S": "Conjura (online) / synthetic (offline)", "J/S": "Public data / synthetic for missing months"}
 MODEL_GROUPS = ["google_search", "google_shopping_pmax", "google_display_video", "meta_facebook", "meta_instagram",
                 "tv", "outdoor", "sampling"]
@@ -49,7 +49,7 @@ DESC = {
     "competitor_activity_id": ("", "Competitor activity row key (own ID)"),
     "macro_id": ("", "Macro row key (own ID)"),
     "month_start": ("date", "First day of the month; joins monthly macro data"),
-    "DIM_ZONE.zone_name": ("", "Sales zone: India (14 Conjura brands combined)"),
+    "DIM_ZONE.zone_name": ("", "Sales zone: India (15 Conjura brands combined)"),
     "DIM_ZONE.country_code": ("", "ISO country code of the zone; joins festivals and macro data"),
     "DIM_ZONE.currency_code": ("", "Currency of every money value in the zone (INR, converted at fixed rates)"),
     "DIM_WEEK.week_start_date": ("date", "Monday of the week; days are summed Monday to Sunday"),
@@ -63,8 +63,8 @@ DESC = {
     "DIM_FESTIVAL.festival_name": ("", "Gazetted holiday or retail event, e.g. Diwali, Holi, Black Friday"),
     "DIM_FESTIVAL.festival_date": ("date", "Date of the festival (DoPT gazetted list; Black Friday by rule)"),
     "DIM_FESTIVAL.festival_type": ("", "public_holiday or retail_event"),
-    "orders": ("count", "Weekly orders: sum of ALL_PURCHASES over the 14 brands"),
-    "units": ("count", "Weekly units sold: sum of ALL_PURCHASES_UNITS over the 14 brands"),
+    "orders": ("count", "Weekly orders: sum of ALL_PURCHASES over the 15 brands"),
+    "units": ("count", "Weekly units sold: sum of ALL_PURCHASES_UNITS over the 15 brands"),
     "gross_sales": ("INR", "Weekly sales before discount: ALL_PURCHASES_ORIGINAL_PRICE converted to INR and summed"),
     "net_sales": ("INR", "Weekly sales after discount = gross_sales − gross_discount; the model target"),
     "FACT_MEDIA.spend": ("INR", "Weekly spend: <CHANNEL>_SPEND converted to INR and summed (online); generated (offline)"),

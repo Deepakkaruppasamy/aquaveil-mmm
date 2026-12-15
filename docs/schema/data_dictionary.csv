@@ -1,6 +1,6 @@
 entity,file,grain,rows,columns,column,er_attribute,type,key,references,source_code,source,unit,sensitive,description
 DIM_ZONE,dim_zone.csv,One row per sales zone,1,4,zone_id,zone_id,INT,PK,,E,Derived,,no,Sales zone key (DIM_ZONE)
-DIM_ZONE,dim_zone.csv,One row per sales zone,1,4,zone_name,zone_name,TEXT,,,E,Derived,,no,Sales zone: India (14 Conjura brands combined)
+DIM_ZONE,dim_zone.csv,One row per sales zone,1,4,zone_name,zone_name,TEXT,,,E,Derived,,no,Sales zone: India (15 Conjura brands combined)
 DIM_ZONE,dim_zone.csv,One row per sales zone,1,4,country_code,country_code,TEXT,,,E,Derived,,no,ISO country code of the zone; joins festivals and macro data
 DIM_ZONE,dim_zone.csv,One row per sales zone,1,4,currency_code,currency_code,TEXT,,,E,Derived,,no,"Currency of every money value in the zone (INR, converted at fixed rates)"
 DIM_WEEK,dim_week.csv,One row per week (Monday start),182,6,week_id,week_id,INT,PK,,E,Derived,,no,"Week key, ISO year and week of the Monday, YYYYWW (DIM_WEEK)"
@@ -10,7 +10,7 @@ DIM_WEEK,dim_week.csv,One row per week (Monday start),182,6,week_of_year,week_of
 DIM_WEEK,dim_week.csv,One row per week (Monday start),182,6,month_of_year,month_of_year,INT,,,E,Derived,,no,"Month of the Monday, 1–12"
 DIM_WEEK,dim_week.csv,One row per week (Monday start),182,6,quarter,quarter,INT,,,E,Derived,,no,"Quarter of the Monday, 1–4"
 DIM_CHANNEL,dim_channel.csv,One row per media channel (online and offline),12,5,channel_id,channel_id,INT,PK,,E,Derived,,no,Media channel key (DIM_CHANNEL)
-DIM_CHANNEL,dim_channel.csv,One row per media channel (online and offline),12,5,channel_name,channel_name,TEXT,,,D,"Conjura (14 brands, converted to INR)",,no,"Channel: 9 Conjura online channels plus TV, OUTDOOR, SAMPLING"
+DIM_CHANNEL,dim_channel.csv,One row per media channel (online and offline),12,5,channel_name,channel_name,TEXT,,,D,"Conjura (15 brands, converted to INR)",,no,"Channel: 9 Conjura online channels plus TV, OUTDOOR, SAMPLING"
 DIM_CHANNEL,dim_channel.csv,One row per media channel (online and offline),12,5,media_type,media_type,TEXT,,,E,Derived,,no,Online or Offline
 DIM_CHANNEL,dim_channel.csv,One row per media channel (online and offline),12,5,channel_group,channel_group,TEXT,,,E,Derived,,no,"Channel type: search, shopping, cross_network, display, video, social, tv, outdoor, sampling"
 DIM_CHANNEL,dim_channel.csv,One row per media channel (online and offline),12,5,model_group,model_group,TEXT,,,E,Derived,,no,Group used by the model; merges channels that cannot be estimated alone
@@ -23,9 +23,9 @@ DIM_FESTIVAL,dim_festival.csv,One row per festival per zone,63,6,festival_type,f
 FACT_WEEKLY_SALES,fact_weekly_sales.csv,Zone × week (one row per zone_id + week_id),182,7,sales_id,sales_id,INT,PK,,E,Derived,,no,Sales row key (own ID)
 FACT_WEEKLY_SALES,fact_weekly_sales.csv,Zone × week (one row per zone_id + week_id),182,7,zone_id,zone_id,INT,FK,DIM_ZONE,E,Derived,,no,Sales zone key (DIM_ZONE)
 FACT_WEEKLY_SALES,fact_weekly_sales.csv,Zone × week (one row per zone_id + week_id),182,7,week_id,week_id,INT,FK,DIM_WEEK,E,Derived,,no,"Week key, ISO year and week of the Monday, YYYYWW (DIM_WEEK)"
-FACT_WEEKLY_SALES,fact_weekly_sales.csv,Zone × week (one row per zone_id + week_id),182,7,orders,orders,INT,,,D,"Conjura (14 brands, converted to INR)",count,yes,Weekly orders: sum of ALL_PURCHASES over the 14 brands
-FACT_WEEKLY_SALES,fact_weekly_sales.csv,Zone × week (one row per zone_id + week_id),182,7,units,units,INT,,,D,"Conjura (14 brands, converted to INR)",count,yes,Weekly units sold: sum of ALL_PURCHASES_UNITS over the 14 brands
-FACT_WEEKLY_SALES,fact_weekly_sales.csv,Zone × week (one row per zone_id + week_id),182,7,gross_sales,gross_sales,DECIMAL,,,D,"Conjura (14 brands, converted to INR)",INR,yes,Weekly sales before discount: ALL_PURCHASES_ORIGINAL_PRICE converted to INR and summed
+FACT_WEEKLY_SALES,fact_weekly_sales.csv,Zone × week (one row per zone_id + week_id),182,7,orders,orders,INT,,,D,"Conjura (15 brands, converted to INR)",count,yes,Weekly orders: sum of ALL_PURCHASES over the 15 brands
+FACT_WEEKLY_SALES,fact_weekly_sales.csv,Zone × week (one row per zone_id + week_id),182,7,units,units,INT,,,D,"Conjura (15 brands, converted to INR)",count,yes,Weekly units sold: sum of ALL_PURCHASES_UNITS over the 15 brands
+FACT_WEEKLY_SALES,fact_weekly_sales.csv,Zone × week (one row per zone_id + week_id),182,7,gross_sales,gross_sales,DECIMAL,,,D,"Conjura (15 brands, converted to INR)",INR,yes,Weekly sales before discount: ALL_PURCHASES_ORIGINAL_PRICE converted to INR and summed
 FACT_WEEKLY_SALES,fact_weekly_sales.csv,Zone × week (one row per zone_id + week_id),182,7,net_sales,net_sales,DECIMAL,,,E,Derived,INR,yes,Weekly sales after discount = gross_sales − gross_discount; the model target
 FACT_MEDIA,fact_media.csv,Zone × week × channel (one row per zone_id + week_id + channel_id),2002,6,media_id,media_id,INT,PK,,E,Derived,,no,Media row key (own ID)
 FACT_MEDIA,fact_media.csv,Zone × week × channel (one row per zone_id + week_id + channel_id),2002,6,zone_id,zone_id,INT,FK,DIM_ZONE,E,Derived,,no,Sales zone key (DIM_ZONE)
@@ -37,7 +37,7 @@ FACT_PRICE_PROMOTION,fact_price_promotion.csv,Zone × week (one row per zone_id 
 FACT_PRICE_PROMOTION,fact_price_promotion.csv,Zone × week (one row per zone_id + week_id),182,9,zone_id,zone_id,INT,FK,DIM_ZONE,E,Derived,,no,Sales zone key (DIM_ZONE)
 FACT_PRICE_PROMOTION,fact_price_promotion.csv,Zone × week (one row per zone_id + week_id),182,9,week_id,week_id,INT,FK,DIM_WEEK,E,Derived,,no,"Week key, ISO year and week of the Monday, YYYYWW (DIM_WEEK)"
 FACT_PRICE_PROMOTION,fact_price_promotion.csv,Zone × week (one row per zone_id + week_id),182,9,list_price,list_price,DECIMAL,,,S,Synthetic,INR,yes,"Shelf price held for a quarter: the quarter's highest real price before discount, rounded up to a price ending in 9"
-FACT_PRICE_PROMOTION,fact_price_promotion.csv,Zone × week (one row per zone_id + week_id),182,9,gross_discount,gross_discount,DECIMAL,,,D,"Conjura (14 brands, converted to INR)",INR,yes,Weekly discount given: ALL_PURCHASES_GROSS_DISCOUNT converted to INR and summed
+FACT_PRICE_PROMOTION,fact_price_promotion.csv,Zone × week (one row per zone_id + week_id),182,9,gross_discount,gross_discount,DECIMAL,,,D,"Conjura (15 brands, converted to INR)",INR,yes,Weekly discount given: ALL_PURCHASES_GROSS_DISCOUNT converted to INR and summed
 FACT_PRICE_PROMOTION,fact_price_promotion.csv,Zone × week (one row per zone_id + week_id),182,9,avg_selling_price,avg_selling_price,DECIMAL,,,E,Derived,INR,yes,Average price paid per unit = net_sales ÷ units
 FACT_PRICE_PROMOTION,fact_price_promotion.csv,Zone × week (one row per zone_id + week_id),182,9,avg_unit_value,avg_unit_value,DECIMAL,,,E,Derived,INR,yes,Average value per unit before discount = gross_sales ÷ units; product-mix control
 FACT_PRICE_PROMOTION,fact_price_promotion.csv,Zone × week (one row per zone_id + week_id),182,9,discount_rate,discount_rate,DECIMAL,,,E,Derived,share 0–1,yes,Share of sales given as discount = gross_discount ÷ gross_sales; price and promotion driver

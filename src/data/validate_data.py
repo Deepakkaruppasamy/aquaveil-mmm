@@ -138,7 +138,7 @@ def main() -> None:
     src = {"dim_zone": "Defined (India, INR)" if india else "Conjura", "dim_week": "Conjura (dates)",
            "dim_channel": "Conjura (9 online) + use case (3 offline)",
            "dim_outlet": "Use case (kirana, supermarket, quick-commerce)",
-           "dim_festival": ("Government of India gazetted holidays (DoPT) + Black Friday" if india
+           "dim_festival": ("Government of India gazetted holidays (DoPT)" if india
                             else "US federal holidays and retail events, calculated from their rules"),
            "fact_weekly_sales": conj, "fact_media": f"{conj} (online) + synthetic (offline)",
            "fact_price_promotion": f"{conj} + synthetic list_price, promo_type",

@@ -10,7 +10,7 @@ Dataset `aquaveil_india` (15 Conjura brands, converted to INR at fixed rates) ·
 | dim_week | 182 | Conjura (dates) |
 | dim_channel | 12 | Conjura (9 online) + use case (3 offline) |
 | dim_outlet | 3 | Use case (kirana, supermarket, quick-commerce) |
-| dim_festival | 63 | Government of India gazetted holidays (DoPT) + Black Friday |
+| dim_festival | 59 | Government of India gazetted holidays (DoPT) |
 | fact_weekly_sales | 182 | Conjura, 15 brands converted to INR |
 | fact_media | 2,002 | Conjura, 15 brands converted to INR (online) + synthetic (offline) |
 | fact_price_promotion | 182 | Conjura, 15 brands converted to INR + synthetic list_price, promo_type |
@@ -28,7 +28,7 @@ Dataset `aquaveil_india` (15 Conjura brands, converted to INR at fixed rates) ·
 | PK dim_week.week_id unique and not empty | Pass | 182 rows |
 | PK dim_channel.channel_id unique and not empty | Pass | 12 rows |
 | PK dim_outlet.outlet_id unique and not empty | Pass | 3 rows |
-| PK dim_festival.festival_id unique and not empty | Pass | 63 rows |
+| PK dim_festival.festival_id unique and not empty | Pass | 59 rows |
 | PK fact_weekly_sales.sales_id unique and not empty | Pass | 182 rows |
 | PK fact_media.media_id unique and not empty | Pass | 2002 rows |
 | PK fact_price_promotion.price_promotion_id unique and not empty | Pass | 182 rows |
@@ -63,7 +63,7 @@ Dataset `aquaveil_india` (15 Conjura brands, converted to INR at fixed rates) ·
 | Modelling spend columns equal FACT_MEDIA total | Pass |  |
 | Synthetic drivers unrelated to sales, trend, festivals and season (all |r| < 0.3) | Pass | largest |r| = 0.24 (retail_sales vs trend) |
 | Every week has its macro values (previous or same month) | Pass | all filled |
-| Every festival falls in a week of DIM_WEEK | Pass | 63 festivals in 55 weeks |
+| Every festival falls in a week of DIM_WEEK | Pass | 59 festivals in 51 weeks |
 
 **Passed 40 of 40 checks.**
 

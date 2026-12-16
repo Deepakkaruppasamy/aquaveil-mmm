@@ -2,8 +2,7 @@
 
 India (zone India):
   Festivals: Government of India gazetted holidays (DoPT lists for Delhi, 2020-2024:
-             Diwali, Holi, Dussehra, Eid, Christmas, national days ...) plus Black Friday
-             (day after the 4th Thursday of November), the biggest online sale week.
+             Diwali, Holi, Dussehra, Eid, Christmas, national days ...).
   Macro factors (monthly), files in data/raw/external/:
     cpi_index            INDCPIALLMINMEI (OECD via FRED, 2015 = 100)
     unemployment_rate    PLFS quarterly bulletins (MoSPI), urban, age 15+, each month of the quarter
@@ -68,14 +67,9 @@ def us_festivals(year: int) -> list:
     return days
 
 
-def black_friday(year: int) -> date:
-    return nth_weekday(year, 11, 3, 4) + timedelta(days=1)
-
-
 def india_festivals(first: pd.Timestamp, last: pd.Timestamp) -> list:
     hol = pd.read_csv(EXT / "india_gazetted_holidays.csv", parse_dates=["date"])
     days = [(r.holiday, r.date.date(), "public_holiday") for r in hol.itertuples()]
-    days += [("Black Friday", black_friday(y), "retail_event") for y in range(first.year, last.year + 1)]
     return days
 
 

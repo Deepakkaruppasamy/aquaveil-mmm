@@ -18,7 +18,7 @@ See the [project brief](docs/project_brief.md), the [data-sourcing note](docs/da
 |---|---|---|---|
 | 1 | Schema and data design | Done | [Final ER diagram](docs/schema/er_diagram_simple.png) ([draw.io](docs/schema/er_diagram_simple.drawio), [hosted](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=modern&highlight=0000ff&edit=_blank&layers=1&nav=1&title=er_diagram_simple.drawio&dark=auto#Uhttps%3A%2F%2Fdrive.google.com%2Fuc%3Fid%3D1X0FqIkc6sNgIzmB0KUpZuqgshBc7qtp_%26export%3Ddownload)), [design doc](docs/schema/schema_and_data_design.md), [data dictionary](docs/schema/data_dictionary.csv), [SQL](docs/schema/schema.sql), [change log](docs/schema/er_change_log.md) |
 | 2 | Data sourcing | Done | [Data-sourcing note](docs/data_sourcing_note.md), [data README](data/README.md), [synthetic data assumptions](docs/data/synthetic_data_assumptions.md), [brand and zone choice](docs/data/brand_and_zone_choice.md), [dataset (Google Drive)](https://drive.google.com/drive/folders/1DhHHuEUV0KMgyXRd_qqTKFbt0bnLCNAY?usp=sharing) |
-| 3 | Data validation and quality | Done | [Quality report: 40 of 40 checks passed](docs/data/data_quality_report_aquaveil_india.md) |
+| 3 | Data validation and quality | Done | [Quality report: 134 checks in 11 quality dimensions, 0 failed](docs/data/data_quality_report_aquaveil_india.md) |
 | 4 | EDA and feature engineering | To do | |
 | 5 | Bayesian MMM | To do | |
 | 6 | Planner, API, dashboard, Docker | To do | |
@@ -83,7 +83,7 @@ python scripts/download_external.py   # download exchange rates, Indian macro se
 python scripts/india_reference_data.py # write Indian holiday, PLFS, RBI and PPAC tables
 make dataset                   # build all ER tables and the weekly modelling dataset (aquaveil_india)
 make lift                      # measure the Meta lift evidence
-make check-data                # run the 35 data checks and write the quality report
+make check-data                # run the 134 data checks (11 quality dimensions) and write the quality report
 make er-simple validate-er     # render the final ER diagram and check its keys
 make dictionary                # data dictionary and SQL for the final ER
 python scripts/test_india_dataset.py  # forecast test of the built dataset

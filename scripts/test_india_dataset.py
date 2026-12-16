@@ -5,10 +5,10 @@ discount rate and each online channel group's spend with carry-over and saturati
 chosen on two earlier 12-week windows, then the last 12 weeks forecast once.
 
 Festival features compared:
-  india_festivals   Indian gazetted festivals + Black Friday from DIM_FESTIVAL (Black Friday,
-                    Christmas, Diwali weeks and all other festival weeks)
-  plus_december     the same, plus the December shopping weeks (3-21 December) and the week before
-                    Black Friday, worked out from the week dates (a model feature, no new data)
+  india_festivals   Indian gazetted holidays from DIM_FESTIVAL (Christmas, Diwali weeks and all
+                    other festival weeks)
+  plus_december     the same, plus the December shopping weeks (weeks starting 3-21 December),
+                    worked out from the week dates (a model feature, no new data)
 
 Usage (after make dataset): python scripts/test_india_dataset.py  -> docs/data/india_dataset_mape.csv
 """
@@ -47,9 +47,8 @@ def main() -> None:
     def flag(names):
         return m["week_id"].isin(fest.loc[fest["festival_name"].isin(names), "week_id"]).to_numpy(float)
 
-    festivals = [flag(["Black Friday"]), flag(["Christmas Day"]), flag(["Diwali"]), m["festival_flag"].to_numpy(float)]
-    december = [((month == 12) & (day >= 3) & (day <= 21)).astype(float),
-                ((month == 11) & (day >= 19) & (day <= 25)).astype(float)]
+    festivals = [flag(["Christmas Day"]), flag(["Diwali"]), m["festival_flag"].to_numpy(float)]
+    december = [((month == 12) & (day >= 3) & (day <= 21)).astype(float)]
     channels = [c for c in ONLINE if (m[f"spend_{c}"] > 0).mean() > 0.2]
 
     def design(decay, half, extra):

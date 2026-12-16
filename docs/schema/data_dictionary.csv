@@ -17,12 +17,12 @@ DIM_CHANNEL,dim_channel.csv,One row per media channel (online and offline),12,5,
 DIM_OUTLET,dim_outlet.csv,"One row per outlet type (kirana, supermarket, quick-commerce)",3,3,outlet_id,outlet_id,INT,PK,,E,Derived,,no,Outlet type key (DIM_OUTLET)
 DIM_OUTLET,dim_outlet.csv,"One row per outlet type (kirana, supermarket, quick-commerce)",3,3,outlet_name,outlet_name,TEXT,,,E,Derived,,no,"Outlet type from the use case: KIRANA, SUPERMARKET or QUICK_COMMERCE"
 DIM_OUTLET,dim_outlet.csv,"One row per outlet type (kirana, supermarket, quick-commerce)",3,3,trade_type,trade_type,TEXT,,,E,Derived,,no,"Trade channel: General trade, Modern trade or E-commerce"
-DIM_FESTIVAL,dim_festival.csv,One row per festival per zone,63,6,festival_id,festival_id,INT,PK,,E,Derived,,no,Festival row key (own ID)
-DIM_FESTIVAL,dim_festival.csv,One row per festival per zone,63,6,zone_id,zone_id,INT,FK,DIM_ZONE,E,Derived,,no,Sales zone key (DIM_ZONE)
-DIM_FESTIVAL,dim_festival.csv,One row per festival per zone,63,6,week_id,week_id,INT,FK,DIM_WEEK,E,Derived,,no,"Week key, ISO year and week of the Monday, YYYYWW (DIM_WEEK)"
-DIM_FESTIVAL,dim_festival.csv,One row per festival per zone,63,6,festival_name,festival_name,TEXT,,,J,Public data (India),,no,"Gazetted holiday or retail event, e.g. Diwali, Holi, Black Friday"
-DIM_FESTIVAL,dim_festival.csv,One row per festival per zone,63,6,festival_date,festival_date,DATE,,,J,Public data (India),date,no,Date of the festival (DoPT gazetted list; Black Friday by rule)
-DIM_FESTIVAL,dim_festival.csv,One row per festival per zone,63,6,festival_type,festival_type,TEXT,,,E,Derived,,no,public_holiday or retail_event
+DIM_FESTIVAL,dim_festival.csv,One row per festival per zone,59,6,festival_id,festival_id,INT,PK,,E,Derived,,no,Festival row key (own ID)
+DIM_FESTIVAL,dim_festival.csv,One row per festival per zone,59,6,zone_id,zone_id,INT,FK,DIM_ZONE,E,Derived,,no,Sales zone key (DIM_ZONE)
+DIM_FESTIVAL,dim_festival.csv,One row per festival per zone,59,6,week_id,week_id,INT,FK,DIM_WEEK,E,Derived,,no,"Week key, ISO year and week of the Monday, YYYYWW (DIM_WEEK)"
+DIM_FESTIVAL,dim_festival.csv,One row per festival per zone,59,6,festival_name,festival_name,TEXT,,,J,Public data (India),,no,"Gazetted holiday, e.g. Diwali, Holi, Eid, Christmas Day"
+DIM_FESTIVAL,dim_festival.csv,One row per festival per zone,59,6,festival_date,festival_date,DATE,,,J,Public data (India),date,no,Date of the festival (DoPT gazetted list)
+DIM_FESTIVAL,dim_festival.csv,One row per festival per zone,59,6,festival_type,festival_type,TEXT,,,E,Derived,,no,public_holiday (all Indian festivals are gazetted holidays)
 FACT_WEEKLY_SALES,fact_weekly_sales.csv,Zone × week (one row per zone_id + week_id),182,7,sales_id,sales_id,INT,PK,,E,Derived,,no,Sales row key (own ID)
 FACT_WEEKLY_SALES,fact_weekly_sales.csv,Zone × week (one row per zone_id + week_id),182,7,zone_id,zone_id,INT,FK,DIM_ZONE,E,Derived,,no,Sales zone key (DIM_ZONE)
 FACT_WEEKLY_SALES,fact_weekly_sales.csv,Zone × week (one row per zone_id + week_id),182,7,week_id,week_id,INT,FK,DIM_WEEK,E,Derived,,no,"Week key, ISO year and week of the Monday, YYYYWW (DIM_WEEK)"

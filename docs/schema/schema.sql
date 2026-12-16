@@ -35,7 +35,7 @@ CREATE TABLE dim_outlet (
   trade_type TEXT
 );
 
--- DIM_FESTIVAL: One row per festival per zone; 63 rows × 6 columns
+-- DIM_FESTIVAL: One row per festival per zone; 59 rows × 6 columns
 CREATE TABLE dim_festival (
   festival_id INTEGER PRIMARY KEY,
   zone_id INTEGER NOT NULL,

@@ -13,7 +13,6 @@ No public dataset has weekly sales *and* media spend for an Indian FMCG brand, b
 | [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841) (Anthony Anderson, Figshare, v3, 3 Jun 2024) | Orders, units, sales before discount, discounts; spend and impressions for 9 online channels, for 15 brands | CC BY 4.0 | Daily; 23 Nov 2020 – 19 May 2024 used | Base table |
 | [FRED](https://fred.stlouisfed.org) exchange rates DEXINUS, DEXUSUK | Rupees per US dollar and dollars per pound; the averages give the fixed rates ₹78.71 per $ and ₹100.94 per £ | Public | Monthly, Nov 2020 – May 2024 | Currency |
 | Government of India gazetted holidays (DoPT lists for Delhi, 2020–2024; 2024 also in the Gazette of India) | 59 holidays: Diwali, Holi, Dussehra, Id-ul-Fitr, Christmas, Republic Day and others | Public | 2020–2024 | Week |
-| Black Friday (day after the 4th Thursday of November) | Biggest online sale week of the brands | Date rule | 2020–2023 | Week |
 | [FRED](https://fred.stlouisfed.org): INDCPIALLMINMEI, INDIR3TIB01STM (OECD) | India consumer price index (2015 = 100); 3-month interbank rate | Public | Monthly | Month → week |
 | PLFS quarterly bulletins (MoSPI) | Urban unemployment rate, age 15+ | Public | Quarterly, Jul 2020 – Jun 2024 | Quarter → month → week |
 | RBI Consumer Confidence Survey | Current situation index | Public | Every two months, Sep 2020 – May 2024 | Survey round → month → week |
@@ -36,7 +35,7 @@ No public dataset has weekly sales *and* media spend for an Indian FMCG brand, b
 | Largest single brand | About ₹36 crore a year of ad spend; none reaches the use case's ₹80 crore |
 | **Dataset used** | **15 brands combined (13 with daily data for the whole period + 200b4005 + 3ddd8315), one zone India, INR: 182 full weeks, online ad spend ₹80 crore a year, net sales ≈ ₹1,252 crore a year** |
 
-**Why this dataset.** The use case describes an Indian brand spending about ₹80 crore a year on ads. A single US brand (df208255) forecast well but spends only about ₹22 crore a year. Brands that sell in two or more countries could not be forecast reliably zone by zone. Following the mentor, brands were combined in one currency: the 15 brands reach ₹80 crore a year and meet the MAPE target in screening (6.9% on the last 12 weeks). Details: [brand and zone choice](data/brand_and_zone_choice.md).
+**Why this dataset.** The use case describes an Indian brand spending about ₹80 crore a year on ads. A single US brand (df208255) forecast well but spends only about ₹22 crore a year. Brands that sell in two or more countries could not be forecast reliably zone by zone. Following the mentor, brands were combined in one currency: the 15 brands reach ₹80 crore a year and meet the MAPE target in screening (6.5% on the last 12 weeks, 9.8% on earlier weeks). Details: [brand and zone choice](data/brand_and_zone_choice.md).
 
 ## 3. Mapping to the ER diagram
 
@@ -49,7 +48,7 @@ No public dataset has weekly sales *and* media spend for an Indian FMCG brand, b
 | Distribution and stock-outs | Generated: stable level, noise, rare listing changes, supply shocks | Synthetic |
 | Competitor activity | Generated: three fictional rivals | Synthetic |
 | Sales by outlet type (kirana, supermarket, quick-commerce) | Generated shares of the real weekly sales, anchored to Indian FMCG channel figures (NielsenIQ; company quick-commerce shares) | Synthetic split of real sales |
-| Festival calendar | Indian gazetted holidays + Black Friday | Real |
+| Festival calendar | Government of India gazetted holidays | Real |
 | Macro factors | CPI, interest rate (OECD), unemployment (PLFS), consumer confidence (RBI), COVID (Oxford); petrol (PPAC from Dec 2021) | Real; retail sales and earlier petrol synthetic |
 | Lift test (ROI check) | Natural experiment in Conjura: Meta switch-on of brand f7e5ba, UK as control: iROAS 1.86 (90% range −1.28 to 4.99) | Real |
 

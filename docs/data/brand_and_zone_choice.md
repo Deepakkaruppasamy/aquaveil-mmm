@@ -36,8 +36,10 @@ MAPE (mean absolute percentage error) is the average of |actual − forecast| ÷
 
 | Festival features | Earlier weeks | Last 12 weeks |
 |---|---|---|
-| Indian festivals + Black Friday | 11.9% | **6.9%** |
-| + December shopping weeks (a model feature from the week dates) | 10.1% | **7.0%** |
+| Indian gazetted holidays only | 13.5% | 5.8% |
+| **+ December shopping weeks** (a model feature from the week dates; used) | **9.8%** | **6.5%** |
+
+Black Friday was removed on 16 December: it is not an Indian festival. With it the result was 11.9% and 6.9%; the December shopping weeks pass on both test periods.
 
 **Brands and zones screened before the decision** (`scripts/test_brand_zones.py`, [brand_zone_mape.csv](brand_zone_mape.csv)): 93 brands; 38 have US data; 13 sell in two or more countries (2 have fewer than 100 weeks per zone); 32 zones of 11 brands tested.
 

@@ -50,7 +50,7 @@ Each brand's USD or GBP values are converted at one fixed rate (₹78.71 per $, 
 | FACT_DISTRIBUTION, FACT_COMPETITOR | `fact_distribution.csv`, `fact_competitor.csv` | Synthetic |
 | DIM_OUTLET | `dim_outlet.csv` | Use case: KIRANA, SUPERMARKET, QUICK_COMMERCE |
 | FACT_OUTLET_SALES | `fact_outlet_sales.csv` | Synthetic split of the real weekly net sales by outlet type (adds up to `fact_weekly_sales`) |
-| DIM_FESTIVAL | `dim_festival.csv` | Government of India gazetted holidays (DoPT lists) + Black Friday |
+| DIM_FESTIVAL | `dim_festival.csv` | Government of India gazetted holidays (DoPT lists) |
 | FACT_MACRO_MONTHLY | `fact_macro_monthly.csv` | India: OECD CPI and 3-month rate (FRED), PLFS unemployment, RBI consumer confidence, PPAC petrol (from Dec 2021), Oxford COVID index; retail sales and earlier petrol generated (`macro_synthetic.csv`); sources in `src/data/build_external.py` |
 | WEEKLY_MODELLING_DATASET | `weekly_modelling_dataset.csv` | Join of the tables above; spend and impressions per `model_group` |
 | (supporting, not an ER entity) | `lift_evidence.csv` | Meta lift measured on brand f7e5ba, for the ROI check |

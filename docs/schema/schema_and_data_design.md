@@ -35,7 +35,7 @@
 | DIM_WEEK | One row per week | 182 × 6 | Monday, month, week of year, month of year, quarter |
 | DIM_CHANNEL | One row per channel | 12 × 5 | 9 online + 3 offline channels, media_type, channel_group, model_group |
 | DIM_OUTLET | One row per outlet type | 3 × 3 | Kirana, supermarket, quick-commerce and their trade channel |
-| DIM_FESTIVAL | One row per festival per zone | 63 × 6 | Indian gazetted holidays and Black Friday, linked to their week |
+| DIM_FESTIVAL | One row per festival per zone | 59 × 6 | Government of India gazetted holidays, linked to their week |
 | FACT_WEEKLY_SALES | Zone × week | 182 × 7 | Orders, units, gross and net sales |
 | FACT_MEDIA | Zone × week × channel | 2,002 × 6 | Spend and impressions, online and offline |
 | FACT_PRICE_PROMOTION | Zone × week | 182 × 9 | List price, discount, selling price, unit value, discount rate, promotion type |
@@ -66,7 +66,7 @@ Each ER attribute has a source code. Counts are for the 90 ER attributes.
 |---|---|---|---|
 | D | Direct from Conjura (15 brands summed; money converted to INR) | 5 | [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841), CC BY 4.0 |
 | E | Easy derivation: keys, formulas and defined values (zone India, INR) | 61 | Calculated in `src/data/` |
-| J | Joined public data (India) | 7 | Gazetted holidays (DoPT) + Black Friday, OECD via FRED (CPI, 3-month rate), MoSPI PLFS, RBI consumer confidence, Oxford COVID tracker |
+| J | Joined public data (India) | 7 | Gazetted holidays (DoPT), OECD via FRED (CPI, 3-month rate), MoSPI PLFS, RBI consumer confidence, Oxford COVID tracker |
 | S | Synthetic, generated like real-time data | 14 | `src/data/generate_synthetic.py`; [assumptions](../data/synthetic_data_assumptions.md) |
 | D/S | Real for online channels, synthetic for offline | 2 | FACT_MEDIA spend and impressions |
 | J/S | Public data, synthetic for missing months | 1 | Petrol price: PPAC from December 2021, generated before |

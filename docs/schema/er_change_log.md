@@ -52,7 +52,7 @@ The use case describes an Indian brand spending about ₹80 crore a year; one US
 |---|---|---|---|
 | DIM_ZONE zone_name, currency_code | D (US, USD from Conjura) | E (defined: India, INR) | 15 brands combined into one Indian zone |
 | Money columns | USD | INR at fixed rates (₹78.71 per $, ₹100.94 per £) | One currency; a fixed rate keeps the weekly pattern |
-| DIM_FESTIVAL | US federal holidays and retail events | Indian gazetted holidays + Black Friday | Indian use case; Black Friday is the brands' biggest sale week |
+| DIM_FESTIVAL | US federal holidays and retail events | Indian gazetted holidays + Black Friday (removed on 16 Dec, see below) | Indian use case |
 | FACT_MACRO_MONTHLY sources | US series (FRED) | Indian: OECD CPI and 3-month rate, PLFS unemployment, RBI consumer confidence, PPAC petrol, Oxford COVID | Indian use case |
 | retail_sales_index | J | S | No official monthly retail sales index in India |
 | fuel_price | J | J/S (new code) | Official petrol prices from December 2021; earlier months generated |
@@ -70,5 +70,9 @@ The use case says Aquaveil sells through kirana stores, supermarkets and quick-c
 | Foreign keys | 16 | 19 (zone, week and outlet in FACT_OUTLET_SALES) | |
 
 The modelling dataset is unchanged: the model uses total weekly sales.
+
+## 16 December 2026: Black Friday removed
+
+DIM_FESTIVAL keeps only the Government of India gazetted holidays (63 → 59 rows; 51 festival weeks). Black Friday is not an Indian festival. The year-end shopping peak is handled in the model by a December shopping-weeks feature worked out from the week dates (no new data). Screening MAPE: 9.8% on earlier weeks, 6.5% on the last 12 weeks.
 
 **Final:** 13 entities, 90 attributes, 19 foreign keys; `make validate-er` finds 0 problems.

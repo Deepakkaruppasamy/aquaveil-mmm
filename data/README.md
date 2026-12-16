@@ -29,7 +29,7 @@ bash scripts/download_data.sh
 python scripts/download_external.py   # FRED exchange rates and Indian series, COVID index
 python scripts/india_reference_data.py # Indian holidays, PLFS, RBI, PPAC tables (official releases)
 make dataset                      # dataset aquaveil_india (15 brands, zone India, INR)
-make check-data                   # keys, totals and ranges -> docs/data/data_quality_report_aquaveil_india.md
+make check-data                   # 134 data-quality checks -> docs/data/data_quality_report_aquaveil_india.md
 make lift                         # Meta lift evidence -> data/processed/lift_evidence.csv
 ```
 
@@ -81,6 +81,26 @@ One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. 
 ## Lift evidence
 
 `make lift` measures a real Meta effect for the ROI check. Brand f7e5ba's US Meta spend went from about USD 100 a week (16 Jan – 12 Feb 2023) to about USD 3,100 a week (13 Feb – 26 Mar 2023) while the UK stayed steady. With the UK as control: **iROAS 1.86** (each extra dollar of Meta spend brought USD 1.86 of net sales), **90% range −1.28 to 4.99** from 37 placebo windows. The earlier "pause" (three weeks at 0) is not usable on its own: spend before it was only USD 40–270 a week.
+
+## Data validation
+
+`make check-data` (`src/data/validate_data.py`) runs **134 checks in 11 data-quality dimensions** and writes the [quality report](../docs/data/data_quality_report_aquaveil_india.md). A **Fail** check stops the build (exit code 1); a **Warning** is only flagged and explained in the report.
+
+| Dimension | What it checks | Checks |
+|---|---|---|
+| Completeness | No empty cells; 182 continuous weeks; every channel, competitor and outlet has every week | 21 |
+| Uniqueness | Primary keys, one row per grain, unique names and dates | 25 |
+| Validity | Monday dates, ISO week ids, allowed category values, ranges (%, ₹, rates) | 20 |
+| Schema conformity | Tables, columns, order, types and sizes match the ER and data dictionary | 5 |
+| Referential integrity | Each of the 19 foreign keys | 19 |
+| Accuracy | Totals equal the raw Conjura data in rupees; exchange rates equal the FRED averages; all 15 brands found | 8 |
+| Consistency | Price and discount formulas, net ≤ gross, units ≥ orders, spend ⇔ impressions, outlet split, modelling file = tables | 18 |
+| Timeliness and coverage | Planned period, at least 2 years plus a 12-week holdout, macro months, festivals, Diwali every year | 7 |
+| Synthetic data | Unrelated to sales, trend, festivals and season; offline bursts; outlet shares in range | 3 |
+| Privacy | No personal columns or values; weekly totals only | 3 |
+| Outliers and anomalies | Sales and spend peaks, big weekly jumps, idle channels, brands joining or leaving (warnings) | 5 |
+
+Result: **129 passed, 5 warnings, 0 failed.** The warnings are expected (late-November and December sale peaks, campaign bursts, TikTok without spend, two brands joining or leaving) and are explained in the report. The report also has a data profile of the modelling dataset and MD5 checksums of every file (a clean rebuild gives the same checksums).
 
 ## Known limits
 

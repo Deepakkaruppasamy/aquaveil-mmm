@@ -12,9 +12,10 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mmm_config import (ADSTOCK_BETA, CALIBRATE, CHANNELS, CONTROL_SIGMA, CONTROLS, DATASET, DOCS,  # noqa: E402
-                        FEATURES, L_MAX, LABEL, LIFT, META, MODEL_DIR, OFFLINE, ROI_PRIOR, SAMPLER, SYNTHETIC_SHRINK,
-                        TIME_VARYING_INTERCEPT)
+from mmm_config import (ADSTOCK_BETA, CALIBRATE, CHANNELS, CONTROL_SIGMA, CONTROLS, CP_RANGE, CP_SIGMA,  # noqa: E402
+                        DATASET, DOCS, FEATURES, L_MAX, LABEL, LEVEL_CORRECTION_WEEKS, LIFT, META, MODEL_DIR, OFFLINE,
+                        ROI_PRIOR, SAMPLER,
+                        SYNTHETIC_SHRINK, TIME_VARYING_INTERCEPT, TREND_CHANGEPOINTS)
 
 warnings.filterwarnings("ignore")
 from pymc_marketing.mmm import MMM, GeometricAdstock, LogisticSaturation  # noqa: E402
@@ -27,12 +28,32 @@ except ImportError:   # older pymc-marketing
 MODEL_FILE = MODEL_DIR / f"mmm_{DATASET}.nc"
 
 
-def load():
+def load(k: int = TREND_CHANGEPOINTS):
+    """Features, model inputs X (spend in ₹, controls, trend changepoints for the 170 training weeks) and sales y."""
     f = pd.read_csv(FEATURES, parse_dates=["week_start_date"])
     X = f[["week_start_date"] + [f"spend_{c}" for c in CHANNELS] + CONTROLS].rename(
         columns={f"spend_{c}": c for c in CHANNELS})
+    X = add_changepoints(X, int((f["split"] == "train").sum()), k)
     y = f["net_sales"].rename("y")
     return f, X, y
+
+
+def changepoint_columns(k: int = TREND_CHANGEPOINTS) -> list[str]:
+    return [f"trend_cp_{i}" for i in range(1, k + 1)]
+
+
+def add_changepoints(X: pd.DataFrame, n_train: int, k: int = TREND_CHANGEPOINTS, cp_range: float = CP_RANGE) -> pd.DataFrame:
+    """Hinge features for a trend whose slope can change at k knots. Time runs 0..1 over the n_train training weeks
+    (and past 1 in later weeks); knots are spread evenly up to cp_range, so they depend only on the training weeks."""
+    X = X.copy()
+    t = np.arange(len(X)) / (n_train - 1)
+    for i, knot in enumerate(np.linspace(0, cp_range, k + 1)[1:], start=1):
+        X[f"trend_cp_{i}"] = np.maximum(0.0, t - knot).round(6)
+    return X
+
+
+def control_columns(k: int = TREND_CHANGEPOINTS) -> list[str]:
+    return CONTROLS + changepoint_columns(k)
 
 
 def channel_sigma(X_train: pd.DataFrame, y_train: pd.Series, roi_prior: float = ROI_PRIOR) -> np.ndarray:
@@ -58,16 +79,19 @@ def lift_calibration(X_train: pd.DataFrame) -> pd.DataFrame:
 
 
 def build(X_train: pd.DataFrame, y_train: pd.Series | None = None, calibrate: bool = CALIBRATE,
-          tvi: bool = TIME_VARYING_INTERCEPT, roi_prior: float = ROI_PRIOR) -> tuple[MMM, pd.DataFrame]:
+          tvi: bool = TIME_VARYING_INTERCEPT, roi_prior: float = ROI_PRIOR, k: int = TREND_CHANGEPOINTS,
+          cp_sigma: float = CP_SIGMA) -> tuple[MMM, pd.DataFrame]:
+    """X_train must already have the changepoint columns for k (add_changepoints)."""
     a = np.array([ADSTOCK_BETA[c][0] for c in CHANNELS])
     b = np.array([ADSTOCK_BETA[c][1] for c in CHANNELS])
     sigma = channel_sigma(X_train, y_train, roi_prior)
     model_config = {
         "saturation_beta": Prior("HalfNormal", sigma=sigma, dims="channel"),
-        "gamma_control": Prior("Normal", mu=0, sigma=np.array([CONTROL_SIGMA[c] for c in CONTROLS]), dims="control"),
+        "gamma_control": Prior("Normal", mu=0, sigma=np.array([CONTROL_SIGMA[c] for c in CONTROLS] + [cp_sigma] * k),
+                               dims="control"),
     }
     adstock = GeometricAdstock(l_max=L_MAX, priors={"alpha": Prior("Beta", alpha=a, beta=b, dims="channel")})
-    mmm = MMM(date_column="week_start_date", channel_columns=CHANNELS, control_columns=CONTROLS,
+    mmm = MMM(date_column="week_start_date", channel_columns=CHANNELS, control_columns=control_columns(k),
               adstock=adstock, saturation=LogisticSaturation(), model_config=model_config,
               time_varying_intercept=tvi)
     if calibrate:
@@ -76,6 +100,16 @@ def build(X_train: pd.DataFrame, y_train: pd.Series | None = None, calibrate: bo
     priors = pd.DataFrame({"channel": [LABEL[c] for c in CHANNELS], "adstock_alpha_beta_a": a, "adstock_alpha_beta_b": b,
                            "adstock_prior_mean": (a / (a + b)).round(2), "effect_halfnormal_sigma": sigma.round(3)})
     return mmm, priors
+
+
+def level_shift(mmm: MMM, y_train: pd.Series, weeks: int = LEVEL_CORRECTION_WEEKS) -> float:
+    """Level correction in ₹ for a forecast: the average of (actual − fitted) over the last `weeks` training weeks
+    (0 when off). Added to every forecast week; channel contributions are not changed."""
+    if not weeks:
+        return 0.0
+    scale = float(mmm.idata["constant_data"].to_dataset()["target_scale"])
+    fitted = mmm.idata["posterior"].to_dataset()["mu"].mean(("chain", "draw")).to_numpy() * scale
+    return float((y_train.to_numpy()[-weeks:] - fitted[-weeks:]).mean())
 
 
 def main() -> None:

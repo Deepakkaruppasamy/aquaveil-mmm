@@ -56,3 +56,17 @@ CONTROL_SIGMA = {**{c: 1.0 for c in CALENDAR + EVENTS + PROMOS + PRICE}, **{c: 0
 # Model options (chosen in Phase 5, see docs/model/model_selection.md)
 CALIBRATE = True                 # calibrate Facebook and Instagram with the Meta lift test
 TIME_VARYING_INTERCEPT = False   # let the baseline change smoothly over time
+
+# Flexible trend (model refinement): the straight-line trend missed slow changes in the sales level (quarterly errors
+# of -13% to +16%). Changepoints let the trend's slope change at a few dates inside the training weeks
+# (hinge features max(0, t - knot)); each slope change has a Normal(0, CP_SIGMA) prior, so the trend bends only
+# where the data needs it. Knots are spread evenly over the first CP_RANGE of the training weeks (never in the
+# last weeks, so the forecast does not follow a short-lived jump). Chosen on validation windows: make select-model.
+TREND_CHANGEPOINTS = 0
+CP_SIGMA = 0.3
+CP_RANGE = 0.8
+
+# Level correction (forecast only): shift a forecast by the model's average miss over the last LEVEL_CORRECTION_WEEKS
+# training weeks, so a recent change in the sales level is carried forward (like a naive forecast does). It changes
+# only the forecast, not the channel contributions or ROI. 0 = off. Chosen on validation windows: make select-model.
+LEVEL_CORRECTION_WEEKS = 8

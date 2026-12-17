@@ -1,0 +1,96 @@
+"""Phase 5: fit the Bayesian media mix model (PyMC-Marketing) on the 170 training weeks.
+
+Usage (after make features): make train
+Output: models/mmm_aquaveil_india.nc (posterior; not in Git), docs/model/priors.csv
+"""
+import sys
+import time
+import warnings
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from mmm_config import (ADSTOCK_BETA, CALIBRATE, CHANNELS, CONTROL_SIGMA, CONTROLS, DATASET, DOCS,  # noqa: E402
+                        FEATURES, L_MAX, LABEL, LIFT, META, MODEL_DIR, OFFLINE, ROI_PRIOR, SAMPLER, SYNTHETIC_SHRINK,
+                        TIME_VARYING_INTERCEPT)
+
+warnings.filterwarnings("ignore")
+from pymc_marketing.mmm import MMM, GeometricAdstock, LogisticSaturation  # noqa: E402
+
+try:
+    from pymc_extras.prior import Prior
+except ImportError:   # older pymc-marketing
+    from pymc_marketing.prior import Prior
+
+MODEL_FILE = MODEL_DIR / f"mmm_{DATASET}.nc"
+
+
+def load():
+    f = pd.read_csv(FEATURES, parse_dates=["week_start_date"])
+    X = f[["week_start_date"] + [f"spend_{c}" for c in CHANNELS] + CONTROLS].rename(
+        columns={f"spend_{c}": c for c in CHANNELS})
+    y = f["net_sales"].rename("y")
+    return f, X, y
+
+
+def channel_sigma(X_train: pd.DataFrame, y_train: pd.Series, roi_prior: float = ROI_PRIOR) -> np.ndarray:
+    """ROI-based prior for each channel's effect size (saturation_beta, on the target scaled by its maximum).
+    A channel returning `roi_prior` rupees per rupee at its average weekly spend, with the logistic saturation at
+    about half its maximum, has beta = roi × mean spend ÷ (0.5 × max sales). HalfNormal(sigma) puts most weight
+    below ~2 sigma, so very high ROI needs strong evidence. Synthetic channels are shrunk further."""
+    beta = roi_prior * X_train[CHANNELS].mean() / (0.5 * float(np.abs(y_train).max()))
+    beta[OFFLINE] *= SYNTHETIC_SHRINK
+    return beta.to_numpy()
+
+
+def lift_calibration(X_train: pd.DataFrame) -> pd.DataFrame:
+    """The Meta lift test (brand f7e5ba: Meta switched on) as a calibration for Facebook and Instagram:
+    from zero spend to the channel's average weekly spend, extra sales = iROAS × spend, sigma from the 90% range."""
+    lift = pd.read_csv(LIFT).iloc[0]
+    sd = (lift["iroas_high_90"] - lift["iroas_low_90"]) / (2 * 1.645)
+    rows = []
+    for c in META:
+        dx = float(X_train[c].mean())
+        rows.append({"channel": c, "x": 0.0, "delta_x": dx, "delta_y": lift["iroas"] * dx, "sigma": sd * dx})
+    return pd.DataFrame(rows)
+
+
+def build(X_train: pd.DataFrame, y_train: pd.Series | None = None, calibrate: bool = CALIBRATE,
+          tvi: bool = TIME_VARYING_INTERCEPT, roi_prior: float = ROI_PRIOR) -> tuple[MMM, pd.DataFrame]:
+    a = np.array([ADSTOCK_BETA[c][0] for c in CHANNELS])
+    b = np.array([ADSTOCK_BETA[c][1] for c in CHANNELS])
+    sigma = channel_sigma(X_train, y_train, roi_prior)
+    model_config = {
+        "saturation_beta": Prior("HalfNormal", sigma=sigma, dims="channel"),
+        "gamma_control": Prior("Normal", mu=0, sigma=np.array([CONTROL_SIGMA[c] for c in CONTROLS]), dims="control"),
+    }
+    adstock = GeometricAdstock(l_max=L_MAX, priors={"alpha": Prior("Beta", alpha=a, beta=b, dims="channel")})
+    mmm = MMM(date_column="week_start_date", channel_columns=CHANNELS, control_columns=CONTROLS,
+              adstock=adstock, saturation=LogisticSaturation(), model_config=model_config,
+              time_varying_intercept=tvi)
+    if calibrate:
+        mmm.build_model(X_train, y_train)
+        mmm.add_lift_test_measurements(lift_calibration(X_train))
+    priors = pd.DataFrame({"channel": [LABEL[c] for c in CHANNELS], "adstock_alpha_beta_a": a, "adstock_alpha_beta_b": b,
+                           "adstock_prior_mean": (a / (a + b)).round(2), "effect_halfnormal_sigma": sigma.round(3)})
+    return mmm, priors
+
+
+def main() -> None:
+    f, X, y = load()
+    tr = f["split"] == "train"
+    mmm, priors = build(X[tr], y[tr])
+    DOCS.mkdir(parents=True, exist_ok=True)
+    priors.to_csv(DOCS / "priors.csv", index=False)
+    t = time.time()
+    mmm.fit(X[tr], y[tr], progressbar=False, **SAMPLER)
+    mmm.sample_posterior_predictive(X[tr], extend_idata=True, combined=True, progressbar=False)
+    MODEL_DIR.mkdir(exist_ok=True)
+    mmm.save(str(MODEL_FILE))
+    print(f"fitted on {int(tr.sum())} weeks in {time.time() - t:.0f} s -> {MODEL_FILE.relative_to(MODEL_DIR.parent)}")
+
+
+if __name__ == "__main__":
+    main()

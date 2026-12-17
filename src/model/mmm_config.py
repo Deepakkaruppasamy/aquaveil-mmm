@@ -1,0 +1,58 @@
+"""Phase 5 model settings: inputs and priors for the Bayesian MMM (PyMC-Marketing).
+
+Inputs are the 27 features with role "model" or "use-case control" in
+docs/features/feature_dictionary.csv. Priors come from the EDA (docs/eda/eda_findings.md).
+"""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DATASET = "aquaveil_india"
+FEATURES = ROOT / "data" / "processed" / DATASET / "features" / "features.csv"
+LIFT = ROOT / "data" / "processed" / "lift_evidence.csv"
+MODEL_DIR = ROOT / "models"
+DOCS = ROOT / "docs" / "model"
+
+SEED = 20261217
+SAMPLER = {"chains": 4, "draws": 1000, "tune": 1500, "target_accept": 0.95, "cores": 2, "random_seed": SEED}
+L_MAX = 8   # carry-over is cut after 8 weeks (EDA: effects fade within 2-3 weeks)
+
+# Media channels (raw weekly spend in rupees; the MMM scales them itself)
+ONLINE = ["google_shopping_pmax", "meta_facebook", "meta_instagram", "google_search", "google_display_video"]
+OFFLINE = ["tv", "outdoor", "sampling"]          # synthetic
+CHANNELS = ONLINE + OFFLINE
+META = ["meta_facebook", "meta_instagram"]     # the lift test measured Meta (Facebook + Instagram)
+LABEL = {"google_shopping_pmax": "Shopping + PMax", "meta_facebook": "Facebook", "meta_instagram": "Instagram",
+         "google_search": "Search", "google_display_video": "Display + Video (YouTube)",
+         "tv": "TV*", "outdoor": "Outdoor*", "sampling": "Sampling*"}
+
+# Controls (already prepared in Phase 4)
+CALENDAR = ["trend", "season_sin_1", "season_cos_1", "season_sin_2", "season_cos_2", "season_sin_3", "season_cos_3"]
+EVENTS = ["black_friday_week", "cyber_week", "nov_buildup", "diwali_week"]
+PROMOS = ["promo_percent_off", "promo_bundle", "promo_seasonal_sale", "promo_free_shipping"]
+PRICE = ["z_discount_rate"]
+USE_CASE_CONTROLS = ["z_distribution_pct", "z_stockout_days", "z_competitor_ad_spend"]   # synthetic
+CONTROLS = CALENDAR + EVENTS + PROMOS + PRICE + USE_CASE_CONTROLS
+
+# Adstock decay prior (Beta a, b) per channel; mean = a / (a + b). EDA insight 7 (lagged correlation):
+# Shopping + PMax and Search act in the same week, Facebook ~1 more week, Instagram ~2 more weeks.
+ADSTOCK_BETA = {
+    "google_shopping_pmax": (1.5, 8.0),   # mean 0.16
+    "google_search": (1.5, 8.0),          # mean 0.16
+    "meta_facebook": (4.0, 6.0),          # mean 0.40
+    "meta_instagram": (5.0, 5.0),         # mean 0.50
+    "google_display_video": (2.0, 4.0),   # mean 0.33, wide (small channel)
+    "tv": (2.0, 4.0), "outdoor": (2.0, 4.0), "sampling": (2.0, 4.0),   # wide (synthetic)
+}
+
+# Channel effect prior, set in ROI terms: each channel is expected to return about ROI_PRIOR rupees of net sales
+# per rupee spent unless the data says otherwise (HalfNormal, so very high ROI needs strong evidence).
+# Synthetic channels are shrunk further so they cannot take credit without evidence.
+ROI_PRIOR = 3.0
+SYNTHETIC_SHRINK = 0.5
+
+# Control coefficient prior sigma (target scaled to 0-1 by the MMM)
+CONTROL_SIGMA = {**{c: 1.0 for c in CALENDAR + EVENTS + PROMOS + PRICE}, **{c: 0.05 for c in USE_CASE_CONTROLS}}
+
+# Model options (chosen in Phase 5, see docs/model/model_selection.md)
+CALIBRATE = True                 # calibrate Facebook and Instagram with the Meta lift test
+TIME_VARYING_INTERCEPT = False   # let the baseline change smoothly over time

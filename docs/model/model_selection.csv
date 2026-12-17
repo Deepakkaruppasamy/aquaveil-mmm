@@ -1,0 +1,6 @@
+setting,validation_mape,window_1_mape,window_2_mape,media_share_%,meta_roi
+"ROI prior 1.5, lift calibration",11.0,10.7,11.31,10.78,1.33
+"ROI prior 3.0, lift calibration",10.8,10.77,10.83,25.76,2.16
+"ROI prior 5.0, lift calibration",11.05,11.81,10.29,38.47,2.66
+"ROI prior 8.0, lift calibration",11.13,12.53,9.73,46.77,2.91
+"ROI prior 3.0, no lift calibration",10.87,11.05,10.69,29.0,3.67

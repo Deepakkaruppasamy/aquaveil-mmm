@@ -78,7 +78,7 @@ aquaveil-mmm/
 ## Quick start
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+python -m venv .venv && source .venv/bin/activate   # Windows: see "Running the notebooks" below
 pip install -r requirements.txt
 make data                      # download Conjura data into data/raw/
 python scripts/download_external.py   # download exchange rates, Indian macro series and COVID index

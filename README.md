@@ -64,7 +64,8 @@ aquaveil-mmm/
 ├── src/data/        dataset build: real tables, public data, synthetic data, modelling dataset, checks
 ├── src/features/    feature engineering: build, transforms (adstock, saturation), selection test, checks
 ├── scripts/         data downloads, brand and zone screening test
-├── notebooks/       01_eda.ipynb, 02_feature_engineering.ipynb (run in Colab or locally)
+├── notebooks/       01_eda.ipynb, 02_feature_engineering.ipynb (run in VS Code or Google Colab)
+├── .vscode/         VS Code settings and recommended extensions
 ├── models/          fitted models (not in Git)
 ├── api/             FastAPI service (coming)
 ├── dashboard/       Streamlit planner (coming)
@@ -94,6 +95,29 @@ make test                      # unit tests
 python scripts/test_india_dataset.py  # forecast test of the built dataset
 python scripts/test_brand_zones.py    # brand and zone screening test
 ```
+
+## Running the notebooks
+
+Both notebooks detect where they run: in **VS Code** they read the repository's `data/processed/aquaveil_india`, in **Google Colab** they read the dataset folder from Google Drive.
+
+### In VS Code
+
+1. Open the repository folder in VS Code and install the recommended extensions when asked (Python, Pylance, Jupyter; listed in `.vscode/extensions.json`).
+2. Create the environment in the VS Code terminal:
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate        # Windows (PowerShell): .venv\Scripts\Activate.ps1   Git Bash: source .venv/Scripts/activate
+   pip install -r requirements.txt
+   ```
+3. Build the data: `make dataset`, then `make features` and `make evaluate-features` (see Quick start).
+4. Open `notebooks/01_eda.ipynb` or `notebooks/02_feature_engineering.ipynb`, choose **Select Kernel → .venv**, then **Run All**. Charts are saved to `docs/eda/figures/` and `docs/features/figures/`.
+5. Tests run from the VS Code **Testing** panel (pytest, `tests/`) or with `make test`.
+
+### In Google Colab
+
+1. Upload the dataset folder (`Aquaveil_MMM_Dataset_India_15_Dec_2026`, including `features/`) to **My Drive**.
+2. Open [01_eda.ipynb in Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb) or [02_feature_engineering.ipynb in Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/02_feature_engineering.ipynb).
+3. **Runtime → Run all** and allow access to Google Drive. If the folder is somewhere else in Drive, change `DRIVE_FOLDER` in the first code cell.
 
 ## Data attribution
 

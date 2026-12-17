@@ -20,7 +20,7 @@ See the [project brief](docs/project_brief.md), the [data-sourcing note](docs/da
 | 2 | Data sourcing | Done | [Data-sourcing note](docs/data_sourcing_note.md), [data README](data/README.md), [synthetic data assumptions](docs/data/synthetic_data_assumptions.md), [brand and zone choice](docs/data/brand_and_zone_choice.md), [dataset (Google Drive)](https://drive.google.com/drive/folders/1JM67wYaawPvdN8RCBeOW728bROsBfqU3?usp=sharing) |
 | 3 | Data validation and quality | Done | [Quality report: 134 checks in 11 quality dimensions, 0 failed](docs/data/data_quality_report_aquaveil_india.md) |
 | 4 | EDA and feature engineering | Done | [EDA notebook](notebooks/01_eda.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb)) · [EDA findings](docs/eda/eda_findings.md) · [Feature notebook](notebooks/02_feature_engineering.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/02_feature_engineering.ipynb)) · [Feature engineering](docs/features/feature_engineering.md): 27 model inputs, 21 checks passed, screening MAPE 9.1% validation / 8.0% holdout |
-| 5 | Bayesian MMM | To do | |
+| 5 | Bayesian MMM | Done | [Model notebook](notebooks/03_mmm.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/03_mmm.ipynb)) · [Model card](docs/model/model_card.md) · [Evaluation](docs/model/model_evaluation.md): 10 of 10 criteria passed, holdout MAPE 9.6%, Meta ROI 1.99 vs lift test 1.86 · [Model selection](docs/model/model_selection.md) |
 | 6 | Planner, API, dashboard, Docker | To do | |
 | 7 | Business readout | To do | |
 
@@ -59,12 +59,13 @@ Dataset **aquaveil_india**: 15 Conjura brands combined into one zone, **India**,
 aquaveil-mmm/
 ├── data/            raw/ interim/ synthetic/ processed/ (not in Git; see data/README.md)
 ├── docs/            brief, sourcing note, schema/ (ER diagram, design doc, dictionary, SQL, change log; earlier/),
-│                    data/ (quality reports, synthetic assumptions, brand and zone choice), eda/, features/
+│                    data/ (quality reports, synthetic assumptions, brand and zone choice), eda/, features/, model/
 ├── src/schema/      ER diagram, key check, data dictionary and SQL generator
 ├── src/data/        dataset build: real tables, public data, synthetic data, modelling dataset, checks
 ├── src/features/    feature engineering: build, transforms (adstock, saturation), selection test, checks
+├── src/model/       Bayesian MMM (PyMC-Marketing): config, training, evaluation, model selection
 ├── scripts/         data downloads, brand and zone screening test
-├── notebooks/       01_eda.ipynb, 02_feature_engineering.ipynb (run in VS Code or Google Colab)
+├── notebooks/       01_eda.ipynb, 02_feature_engineering.ipynb, 03_mmm.ipynb (run in VS Code or Google Colab)
 ├── .vscode/         VS Code settings and recommended extensions
 ├── models/          fitted models (not in Git)
 ├── api/             FastAPI service (coming)
@@ -91,6 +92,9 @@ make dictionary                # data dictionary and SQL for the final ER
 make features                  # Phase 4: model-ready features (data/processed/aquaveil_india/features/)
 make evaluate-features         # forecast test of each feature group
 make check-features            # 21 feature checks (leakage, scaling, encoding, VIF)
+make train                     # Phase 5: fit the Bayesian MMM (models/, not in Git)
+make evaluate-model            # 10 model checks: convergence, holdout MAPE, contributions, lift test
+make select-model              # compare model settings on the validation windows (about 5 minutes)
 make test                      # unit tests
 python scripts/test_india_dataset.py  # forecast test of the built dataset
 python scripts/test_brand_zones.py    # brand and zone screening test
@@ -98,7 +102,7 @@ python scripts/test_brand_zones.py    # brand and zone screening test
 
 ## Running the notebooks
 
-Both notebooks detect where they run: in **VS Code** they read the repository's `data/processed/aquaveil_india`, in **Google Colab** they read the dataset folder from Google Drive.
+The notebooks detect where they run: in **VS Code** they read the repository's `data/processed/aquaveil_india`, in **Google Colab** they read the dataset folder from Google Drive.
 
 ### In VS Code
 
@@ -109,14 +113,14 @@ Both notebooks detect where they run: in **VS Code** they read the repository's 
    source .venv/bin/activate        # Windows (PowerShell): .venv\Scripts\Activate.ps1   Git Bash: source .venv/Scripts/activate
    pip install -r requirements.txt
    ```
-3. Build the data: `make dataset`, then `make features` and `make evaluate-features` (see Quick start).
-4. Open `notebooks/01_eda.ipynb` or `notebooks/02_feature_engineering.ipynb`, choose **Select Kernel → .venv**, then **Run All**. Charts are saved to `docs/eda/figures/` and `docs/features/figures/`.
+3. Build the data: `make dataset`, then `make features` and `make evaluate-features` (see Quick start). For the model notebook also run `make train`.
+4. Open `notebooks/01_eda.ipynb`, `02_feature_engineering.ipynb` or `03_mmm.ipynb`, choose **Select Kernel → .venv**, then **Run All**. Charts are saved to `docs/eda/figures/`, `docs/features/figures/` and `docs/model/figures/`.
 5. Tests run from the VS Code **Testing** panel (pytest, `tests/`) or with `make test`.
 
 ### In Google Colab
 
 1. Upload the dataset folder (`Aquaveil_MMM_Dataset_India_15_Dec_2026`, including `features/`) to **My Drive**.
-2. Open [01_eda.ipynb in Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb) or [02_feature_engineering.ipynb in Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/02_feature_engineering.ipynb).
+2. Open [01_eda.ipynb in Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb) or [02_feature_engineering.ipynb in Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/02_feature_engineering.ipynb) or [03_mmm.ipynb in Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/03_mmm.ipynb). The model notebook installs PyMC-Marketing and fits the model in Colab (a few minutes).
 3. **Runtime → Run all** and allow access to Google Drive. If the folder is somewhere else in Drive, change `DRIVE_FOLDER` in the first code cell.
 
 ## Data attribution

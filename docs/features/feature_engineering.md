@@ -2,6 +2,8 @@
 
 Turns the weekly modelling dataset (`aquaveil_india`, 182 weeks × 38 columns) into **model-ready features for the Bayesian MMM** (Phase 5). Every decision comes from the [EDA findings](../eda/eda_findings.md) and is tested with the screening forecast.
 
+Notebook: [`notebooks/02_feature_engineering.ipynb`](../../notebooks/02_feature_engineering.ipynb) shows the features, the selection test, carry-over and saturation, and VIF. It runs in VS Code (after `make features` and `make evaluate-features`) or in [Google Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/02_feature_engineering.ipynb) from the dataset folder in Google Drive ([setup](../../README.md#running-the-notebooks)).
+
 ```
 make features            # build features  -> data/processed/aquaveil_india/features/
 make evaluate-features   # test each feature group -> feature_selection_mape.csv
@@ -16,6 +18,8 @@ make test                # 9 unit tests (pytest)
 | `src/features/evaluate_features.py` | Screening forecast of each feature group |
 | `src/features/check_features.py` | Feature checks |
 | `tests/test_features.py` | Unit tests |
+| `notebooks/02_feature_engineering.ipynb` | Feature notebook (VS Code or Google Colab) |
+| [`figures/`](figures/) | Charts from the notebook |
 | [`feature_dictionary.csv`](feature_dictionary.csv) | All 49 columns: group, role, scaling, description |
 | [`feature_selection_mape.csv`](feature_selection_mape.csv) | MAPE of each step |
 | [`feature_checks.md`](feature_checks.md) | Check results and VIF |

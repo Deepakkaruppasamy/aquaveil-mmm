@@ -1,6 +1,6 @@
 # EDA findings (Phase 4)
 
-Notebook: [`notebooks/01_eda.ipynb`](../../notebooks/01_eda.ipynb) — [open in Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb). Data: `aquaveil_india` (15 Conjura brands, zone India, INR, 182 weeks, 23 Nov 2020 – 19 May 2024). Channels marked * and the outlet split are synthetic.
+Notebook: [`notebooks/01_eda.ipynb`](../../notebooks/01_eda.ipynb), runs in VS Code or [Google Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb) ([setup](../../README.md#running-the-notebooks)). Data: `aquaveil_india` (15 Conjura brands, zone India, INR, 182 weeks, 23 Nov 2020 – 19 May 2024). Channels marked * and the outlet split are synthetic.
 
 ## Insights for the use case
 

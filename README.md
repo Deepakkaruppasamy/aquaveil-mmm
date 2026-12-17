@@ -19,7 +19,7 @@ See the [project brief](docs/project_brief.md), the [data-sourcing note](docs/da
 | 1 | Schema and data design | Done | [Final ER diagram](docs/schema/er_diagram_simple.png) ([draw.io](docs/schema/er_diagram_simple.drawio), [hosted](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=modern&highlight=0000ff&edit=_blank&layers=1&nav=1&title=er_diagram_simple.drawio&dark=auto#Uhttps%3A%2F%2Fdrive.google.com%2Fuc%3Fid%3D1X0FqIkc6sNgIzmB0KUpZuqgshBc7qtp_%26export%3Ddownload)), [design doc](docs/schema/schema_and_data_design.md), [data dictionary](docs/schema/data_dictionary.csv), [SQL](docs/schema/schema.sql), [change log](docs/schema/er_change_log.md) |
 | 2 | Data sourcing | Done | [Data-sourcing note](docs/data_sourcing_note.md), [data README](data/README.md), [synthetic data assumptions](docs/data/synthetic_data_assumptions.md), [brand and zone choice](docs/data/brand_and_zone_choice.md), [dataset (Google Drive)](https://drive.google.com/drive/folders/1DhHHuEUV0KMgyXRd_qqTKFbt0bnLCNAY?usp=sharing) |
 | 3 | Data validation and quality | Done | [Quality report: 134 checks in 11 quality dimensions, 0 failed](docs/data/data_quality_report_aquaveil_india.md) |
-| 4 | EDA and feature engineering | EDA done; feature engineering in progress | [EDA notebook](notebooks/01_eda.ipynb) ([open in Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb)) · [EDA findings](docs/eda/eda_findings.md) |
+| 4 | EDA and feature engineering | Done | [EDA notebook](notebooks/01_eda.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb)) · [EDA findings](docs/eda/eda_findings.md) · [Feature notebook](notebooks/02_feature_engineering.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/02_feature_engineering.ipynb)) · [Feature engineering](docs/features/feature_engineering.md): 27 model inputs, 21 checks passed, screening MAPE 9.1% validation / 8.0% holdout |
 | 5 | Bayesian MMM | To do | |
 | 6 | Planner, API, dashboard, Docker | To do | |
 | 7 | Business readout | To do | |
@@ -59,15 +59,16 @@ Dataset **aquaveil_india**: 15 Conjura brands combined into one zone, **India**,
 aquaveil-mmm/
 ├── data/            raw/ interim/ synthetic/ processed/ (not in Git; see data/README.md)
 ├── docs/            brief, sourcing note, schema/ (ER diagram, design doc, dictionary, SQL, change log; earlier/),
-│                    data/ (quality reports, synthetic assumptions, brand and zone choice)
+│                    data/ (quality reports, synthetic assumptions, brand and zone choice), eda/, features/
 ├── src/schema/      ER diagram, key check, data dictionary and SQL generator
 ├── src/data/        dataset build: real tables, public data, synthetic data, modelling dataset, checks
+├── src/features/    feature engineering: build, transforms (adstock, saturation), selection test, checks
 ├── scripts/         data downloads, brand and zone screening test
-├── notebooks/       01_eda.ipynb: EDA (runs in Colab or locally)
+├── notebooks/       01_eda.ipynb, 02_feature_engineering.ipynb (run in Colab or locally)
 ├── models/          fitted models (not in Git)
 ├── api/             FastAPI service (coming)
 ├── dashboard/       Streamlit planner (coming)
-├── tests/
+├── tests/           unit tests (pytest)
 ├── deck/            weekly progress slides
 ├── Makefile
 └── requirements.txt
@@ -86,6 +87,10 @@ make lift                      # measure the Meta lift evidence
 make check-data                # run the 134 data checks (11 quality dimensions) and write the quality report
 make er-simple validate-er     # render the final ER diagram and check its keys
 make dictionary                # data dictionary and SQL for the final ER
+make features                  # Phase 4: model-ready features (data/processed/aquaveil_india/features/)
+make evaluate-features         # forecast test of each feature group
+make check-features            # 21 feature checks (leakage, scaling, encoding, VIF)
+make test                      # unit tests
 python scripts/test_india_dataset.py  # forecast test of the built dataset
 python scripts/test_brand_zones.py    # brand and zone screening test
 ```

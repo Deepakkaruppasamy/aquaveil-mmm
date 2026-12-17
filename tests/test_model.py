@@ -58,3 +58,27 @@ def test_lift_calibration_rows():
         assert r["x"] == 0 and np.isclose(r["delta_x"], X[r["channel"]].mean())
         assert np.isclose(r["delta_y"], lift["iroas"] * r["delta_x"])
         assert np.isclose(r["sigma"], sd * r["delta_x"])
+
+
+def test_accuracy_metrics():
+    from metrics import accuracy_table
+    actual = np.array([100.0, 200.0, 100.0, 200.0])
+    pred = np.array([110.0, 180.0, 100.0, 200.0])
+    m = accuracy_table(actual, pred, lo=pred - 5, hi=pred + 5)   # weeks 1-2 outside, 3-4 inside
+    assert np.isclose(m["MAPE_%"], (10 + 10 + 0 + 0) / 4)
+    assert np.isclose(m["WAPE_%"], 30 / 600 * 100) and np.isclose(m["accuracy_%"], 100 - 5)
+    assert np.isclose(m["bias_%"], (10 - 10) / 4)
+    assert np.isclose(m["coverage_90_%"], 50)
+
+
+def test_naive_forecasts_use_only_history():
+    from metrics import naive_forecasts
+    hist = np.arange(1, 61, dtype=float)          # 60 weeks
+    nf = naive_forecasts(hist, 12)
+    assert (nf["naive: repeat last week"] == 60).all()
+    assert np.isclose(nf["naive: average of last 12 weeks"][0], hist[-12:].mean())
+    assert np.array_equal(nf["naive: same weeks last year"], hist[8:20])   # weeks 61..72 one year earlier
+
+
+def test_level_correction_setting():
+    assert C.LEVEL_CORRECTION_WEEKS in (0, 4, 8, 12) and C.TREND_CHANGEPOINTS >= 0

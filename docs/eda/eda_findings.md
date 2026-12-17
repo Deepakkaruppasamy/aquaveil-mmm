@@ -1,0 +1,42 @@
+# EDA findings (Phase 4)
+
+Notebook: [`notebooks/01_eda.ipynb`](../../notebooks/01_eda.ipynb) — [open in Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb). Data: `aquaveil_india` (15 Conjura brands, zone India, INR, 182 weeks, 23 Nov 2020 – 19 May 2024). Channels marked * and the outlet split are synthetic.
+
+## Insights for the use case
+
+| # | Question | Finding | Decision |
+|---|---|---|---|
+| 1 | How big is the business? | Average weekly sales ₹19 cr (2021) → ₹31 cr (2024), about +18% a year. Ad spend stays about **7% of sales** every year. | Keep a **trend** term. |
+| 2 | How is the budget split; does it copy last year? | Shopping + PMax about **half** every year (47% → 52%), Facebook about a fifth; only Instagram moved (4% → 15%). Last 52 weeks: **₹112 cr** (₹101 cr online). | **Current plan** for the planner = last-52-weeks split. |
+| 3 | Why do agency claims add up? | Crediting each channel with the sales of its high-spend weeks, the channels together claim **84% of all sales**; Display + Video claims 16% with 1% of spend. | Estimate all channels **together** with season, trend and price controls. |
+| 4 | Which channels can be measured? | Shopping + PMax, Facebook, Instagram, Search spend every week and vary 30–70%. Display + Video ≈ 1% of spend. TV, outdoor, sampling are synthetic. | Keep **8 channel groups**; priors and wide uncertainty for small and synthetic ones. |
+| 5 | More spend → more sales? | Sales are flat across the lower four spend quintiles and jump only in the top one, the sale weeks. | **Sale-week flags**; saturation from priors. |
+| 6 | When is money spent vs sales? | November: **17% of sales, 15% of spend**; Aug–Oct get more spend than sales (pre-season build-up). | Planner can test timing as well as split. |
+| 7 | How long do ads work? | Shopping + PMax and Search: same week (0.67, 0.48). Facebook: +1 week (0.58 → 0.31). Instagram: +2 weeks (0.32 → 0.24 → 0.18). | **Adstock per channel**, different decay priors. |
+| 8 | Do channels move together? | Strongest pair Shopping + PMax – Facebook (0.73); every **VIF ≤ 3**. | No merging; watch Shopping vs Facebook; anchor Facebook with the lift test. |
+| 9 | How strong is the season? | Black Friday week ≈ **2.8×** the weeks around it, Cyber Week ≈ **1.8×**, November build-up ≈ 1.2×, early July ≈ 1.17×; other weeks −6% to +10%. Nov–Dec: 26% of sales in 17% of weeks. | **Black Friday and Cyber Week flags** (from dates, not week numbers: 2020 has 53 weeks). |
+| 10 | Which festivals matter? | **Diwali +11%**. Guru Nanak's Birthday (+40%) always falls in the November sale run-up. Christmas week −17% (after the peak). Most others within ±6%. | **Diwali flag**; drop the general festival flag. |
+| 11 | Price and promotions? | Discount rate rises with sales (r = 0.27). Seasonal-sale weeks +72%, but all 8 are in November. | Keep **discount rate**; test promotion one-hot (likely collinear with the sale flags). |
+| 12 | Distribution, stock-outs, competitors? | All synthetic; correlations ≈ 0. | Optional controls with weak priors. |
+| 13 | Macro factors? | CPI, confidence, interest rate, unemployment, COVID move with time (r 0.84–0.99 with trend; VIF up to 74). | **Drop** the trend-like ones; test **COVID** only. |
+| 14 | Outlet mix? | Kirana 87% → 82%, supermarket 12% → 13%, quick-commerce **1% → 5%** (synthetic split). | Readout story for retail media; **not a model input**. |
+| 15 | Is the MAPE test period like training? | Last 12 weeks (26 Feb – 19 May 2024): no sale peak, no promotions; brand 200b4005 stops in week 2. | **Brand-step features** (22 Mar 2021, 4 Mar 2024). |
+
+Figures: [`docs/eda/figures/`](figures/).
+
+## Dataset readiness check for feature engineering
+
+Checked on the built dataset (134 data checks pass, rebuild reproducible):
+
+| # | Check | Result | Action in feature engineering |
+|---|---|---|---|
+| 1 | Empty cells, types, weeks | None empty; 182 continuous weeks; numeric types | — |
+| 2 | Macro factors vs trend | VIF up to 149 with all candidates (74 among macro + trend) | Drop CPI, confidence, interest rate, unemployment |
+| 3 | Holdout outside training range | Consumer confidence above the training maximum in 7 of 12 weeks; Display + Video 1 week | Confidence dropped; Display + Video small |
+| 4 | COVID stringency | 0 from 2 Jan 2023 (whole holdout) | Test only; its effect is learnt from 2021–22 |
+| 5 | Inputs computed from the week's own sales | avg_unit_value = gross sales ÷ units (r = 0.75 with trend); outlet split = share of the target | **Not used as inputs** (leakage). Discount rate is a ratio of discount to gross sales and kept as the price driver |
+| 6 | festival_flag | Mixes Diwali (+11%), sale run-up (+40%) and post-peak Christmas (−17%) | Replace with Diwali and sale-week flags |
+| 7 | Promotion type | Not in the modelling file; seasonal sale only in November; none in the holdout | One-hot from FACT_PRICE_PROMOTION; check VIF |
+| 8 | Sampling | Zero in 91% of weeks and in the whole holdout | Kept with a weak prior; cannot be validated |
+| 9 | Week numbers | 2020 has a week 53 | Event flags from dates |
+| 10 | Scaling | Raw units differ (₹ crore, %, index) | Fit scalers on the 170 training weeks only |

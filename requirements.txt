@@ -1,1 +1,5 @@
 pandas>=2.0
+numpy>=1.26
+matplotlib>=3.8
+pytest>=8.0
+ipykernel>=6.29   # Jupyter kernel for the notebooks in VS Code

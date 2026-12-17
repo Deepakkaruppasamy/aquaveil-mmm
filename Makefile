@@ -6,7 +6,8 @@ BRAND ?= f7e5ba
 DATA_BRAND ?= aquaveil_india
 export DATA_BRAND
 
-.PHONY: data schema er er-simple validate validate-er dictionary tables external synthetic dataset lift check-data
+.PHONY: data schema er er-simple validate validate-er dictionary tables external synthetic dataset lift check-data \
+        features evaluate-features check-features test
 
 data:      ## Download the Conjura dataset into data/raw/
 	bash scripts/download_data.sh
@@ -48,3 +49,15 @@ lift:       ## Measure the Meta lift evidence from brand f7e5ba (data/processed/
 
 check-data: ## Run 134 data-quality checks (11 dimensions); fails on any error; write docs/data/data_quality_report_$(DATA_BRAND).md
 	cd src/data && $(PY) validate_data.py
+
+features:   ## Phase 4: build model-ready features (data/processed/<dataset>/features, docs/features/feature_dictionary.csv)
+	$(PY) src/features/build_features.py
+
+evaluate-features: ## Forecast test of each feature group -> docs/features/feature_selection_mape.csv
+	$(PY) src/features/evaluate_features.py
+
+check-features: ## Check the features (leakage, scaling, encoding, VIF) -> docs/features/feature_checks.md
+	$(PY) src/features/check_features.py
+
+test:       ## Unit tests (pytest)
+	$(PY) -m pytest -q tests

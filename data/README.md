@@ -11,7 +11,7 @@ bash scripts/download_data.sh
 | `raw/` | Files exactly as downloaded (read-only) |
 | `interim/` | Real ER tables built from Conjura |
 | `synthetic/` | Generated stand-ins for data Conjura does not have (source code S) |
-| `processed/` | Final ER tables (`tables/`) and `weekly_modelling_dataset.csv` |
+| `processed/` | Final ER tables (`tables/`), `weekly_modelling_dataset.csv` and the Phase 4 features (`features/`: features.csv, train.csv, holdout.csv, scalers.json; `make features`) |
 
 ## Main dataset
 

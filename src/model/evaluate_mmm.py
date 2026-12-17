@@ -4,6 +4,8 @@
   2. Forecast: MAPE ≤ 10% on the last 12 weeks (holdout, never used in fitting)
   3. Contributions add up to the fitted sales (baseline + channels)
   4. ROI consistent with the lift test: Meta (Facebook + Instagram) ROI inside the lift test's 90% range
+Also reports accuracy (MAPE, WAPE, accuracy, bias, MAE, RMSE, R², interval coverage) on the training and holdout
+weeks, and compares the holdout forecast with naive forecasts (metrics.py).
 
 Usage (after make train): make evaluate-model (exit code 1 if a criterion fails)
 """
@@ -15,8 +17,9 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from mmm_config import CHANNELS, CONTROLS, DOCS, LABEL, LIFT, OFFLINE  # noqa: E402
-from train_mmm import MODEL_FILE, load  # noqa: E402
+from metrics import accuracy_table, naive_forecasts  # noqa: E402
+from mmm_config import CHANNELS, DOCS, LABEL, LEVEL_CORRECTION_WEEKS, LIFT, OFFLINE  # noqa: E402
+from train_mmm import MODEL_FILE, level_shift, load  # noqa: E402
 
 warnings.filterwarnings("ignore")
 import arviz as az  # noqa: E402
@@ -70,17 +73,30 @@ def main() -> None:
                                           combined=True, progressbar=False, random_seed=1)
     hd = ppc["y"].transpose("sample", ...).to_numpy() if "sample" in ppc["y"].dims else draws(ppc["y"], "date")
     hd = hd * (scale if hd.mean() < 10 else 1.0)
+    raw = hd.mean(axis=0)                                    # model forecast before the level correction
+    shift = level_shift(mmm, y[tr])
+    hd = hd + shift
     h_mean, lo, hi = hd.mean(axis=0), np.percentile(hd, 5, axis=0), np.percentile(hd, 95, axis=0)
     hold_mape = mape(h_mean, actual[ho])
     cover = float(((actual[ho] >= lo) & (actual[ho] <= hi)).mean() * 100)
     bf = f.loc[tr, "black_friday_week"].to_numpy() == 1
-    check("Forecast", "MAPE ≤ 10% on the last 12 weeks (holdout)", hold_mape <= 10, f"{hold_mape:.1f}%")
+    check("Forecast", "MAPE ≤ 10% on the last 12 weeks (holdout)", hold_mape <= 10,
+          f"{hold_mape:.1f}%" + (f" with level correction ({LEVEL_CORRECTION_WEEKS} weeks, ₹{shift / CR:+.1f} crore a week); "
+                                 f"{mape(raw, actual[ho]):.1f}% without" if LEVEL_CORRECTION_WEEKS else ""))
     check("Forecast", "Holdout weeks inside the 90% interval (≥ 75%)", cover >= 75, f"{cover:.0f}% of 12 weeks")
     check("Forecast", "Training fit R² ≥ 0.8", r2 >= 0.8, f"R² {r2:.2f}, training MAPE {mape(fit_mean, actual[tr]):.1f}%, "
           f"Black Friday weeks {mape(fit_mean[bf], actual[tr][bf]):.1f}%")
     pred = pd.DataFrame({"week_start_date": f.loc[ho, "week_start_date"].dt.strftime("%Y-%m-%d"),
                          "actual_cr": actual[ho] / CR, "predicted_cr": h_mean / CR, "low_90_cr": lo / CR, "high_90_cr": hi / CR})
     pred["error_%"] = (pred["predicted_cr"] / pred["actual_cr"] - 1) * 100
+    fit_lo, fit_hi = np.percentile(fit, 5, axis=0) * fit_scale, np.percentile(fit, 95, axis=0) * fit_scale
+    acc = pd.DataFrame({"training weeks (in-sample)": accuracy_table(actual[tr], fit_mean, fit_lo, fit_hi),
+                        "holdout: last 12 weeks": accuracy_table(actual[ho], h_mean, lo, hi)}).T
+    naive = pd.DataFrame({name: accuracy_table(actual[ho], p) for name, p in naive_forecasts(actual[tr], int(ho.sum())).items()}).T
+    mmm_rows = {"MMM forecast" + (" + level correction" if LEVEL_CORRECTION_WEEKS else ""): accuracy_table(actual[ho], h_mean)}
+    if LEVEL_CORRECTION_WEEKS:
+        mmm_rows["MMM forecast without level correction"] = accuracy_table(actual[ho], raw)
+    naive = pd.concat([pd.DataFrame(mmm_rows).T, naive])
 
     # 3. Contributions (training weeks, rupees)
     ch = draws(post["channel_contribution"], "date", "channel") * scale            # (s, t, c)
@@ -126,7 +142,7 @@ def main() -> None:
         "adstock_decay": post["adstock_alpha"].mean(("chain", "draw")).to_numpy(),
         "saturation_lam": post["saturation_lam"].mean(("chain", "draw")).to_numpy(),
         "effect_beta": post["saturation_beta"].mean(("chain", "draw")).to_numpy()})
-    ctrl = pd.DataFrame({"control": CONTROLS,
+    ctrl = pd.DataFrame({"control": list(post["gamma_control"].coords["control"].values),
                          "coefficient": post["gamma_control"].mean(("chain", "draw")).to_numpy(),
                          "low_90": post["gamma_control"].quantile(0.05, ("chain", "draw")).to_numpy(),
                          "high_90": post["gamma_control"].quantile(0.95, ("chain", "draw")).to_numpy()})
@@ -137,17 +153,27 @@ def main() -> None:
     summ.round(3).to_csv(DOCS / "convergence_summary.csv")
     par.round(3).to_csv(DOCS / "channel_parameters.csv", index=False)
     ctrl.round(4).to_csv(DOCS / "control_coefficients.csv", index=False)
+    acc.round(3).to_csv(DOCS / "accuracy.csv", index_label="data")
+    naive.round(3).to_csv(DOCS / "holdout_vs_naive.csv", index_label="forecast")
 
     n_fail = sum(r[2] == "FAIL" for r in results)
     fmt = lambda df: "\n".join(["| " + " | ".join(df.columns) + " |", "|" + "---|" * df.shape[1]] +
                                ["| " + " | ".join(str(v) for v in row) + " |" for row in df.itertuples(index=False)])
     lines = ["# Model evaluation (Phase 5)", "",
              f"Generated by `src/model/evaluate_mmm.py` (`make evaluate-model`) for `{MODEL_FILE.name}`: PyMC-Marketing MMM, "
-             f"{len(CHANNELS)} channels (geometric adstock, logistic saturation), {len(CONTROLS)} controls, fitted on "
+             f"{len(CHANNELS)} channels (geometric adstock, logistic saturation), {post.sizes['control']} controls, fitted on "
              f"{int(tr.sum())} weeks; holdout {int(ho.sum())} weeks.", "",
              f"**{len(results)} criteria: {len(results) - n_fail} passed, {n_fail} failed.**", "",
              "| Group | Criterion | Result | Detail |", "|---|---|---|---|"]
     lines += [f"| {g} | {c} | {'**FAIL**' if s == 'FAIL' else s} | {d} |" for g, c, s, d in results]
+    show = lambda df, label: fmt(df.round(2).reset_index(names=label))
+    lines += ["", "## Accuracy", "",
+              "MAPE = mean absolute % error per week · WAPE = total absolute error ÷ total sales · accuracy = 100 − WAPE · "
+              "bias = mean signed % error (negative = too low) · MAE, RMSE in ₹ crore a week · coverage = weeks inside "
+              "the 90% interval.", "", show(acc, "data"), "",
+              "### Holdout forecast vs naive forecasts", "",
+              "Simple forecasts made from the training weeks only. An MMM is built to split sales by driver, not mainly to "
+              "forecast, but its forecast should be close to or better than these.", "", show(naive, "forecast")]
     lines += ["", "## Channel ROI (training weeks)", "",
               "ROI = sales the channel added ÷ its spend (₹ of net sales per ₹ spent). * = synthetic channel.", "",
               fmt(roi_tab.assign(**{c: roi_tab[c].round(2) for c in roi_tab.columns if c not in ("channel", "data")}))]
@@ -160,6 +186,7 @@ def main() -> None:
     for g, c, s, d in results:
         print(("PASS " if s == "Pass" else "FAIL ") + c + (f"  ({d})" if d else ""))
     print(roi_tab[["channel", "share_of_spend_%", "share_of_media_effect_%", "roi", "roi_low_90", "roi_high_90"]].round(2).to_string(index=False))
+    print(acc.round(2).to_string()); print(naive.round(2).to_string())
     print(f"{len(results)} criteria, {n_fail} failed; report: docs/model/model_evaluation.md")
     if n_fail:
         sys.exit(1)

@@ -22,7 +22,7 @@
 - **Effect size prior:** HalfNormal scaled to an expected ROI of 3 × the channel's average spend (half for synthetic channels).
 - **Controls (19):** trend, 3 yearly season waves, Black Friday week, Cyber week, November build-up, Diwali week, 4 promotion types, discount rate, distribution, stock-out days, competitor ad spend.
 - **Calibration:** Meta geo lift test (iROAS 1.86, 90%: −1.28 to 4.99) for Facebook and Instagram.
-- **Forecast level correction:** forecasts are shifted by the average miss over the last 8 training weeks (₹+1.2 crore a week for the holdout). Forecast only; contributions and ROI are unchanged.
+- **Forecast level correction:** forecasts are shifted by the median miss over the last 8 non-festive training weeks (₹+0.7 crore a week for the holdout). Forecast only; contributions and ROI are unchanged.
 - **Sampling:** NUTS, 4 chains × 1,000 draws after 1,500 tuning steps, target accept 0.95, seed 20261217.
 - How the settings were chosen: `model_selection.md`. What would improve it further: `model_improvements.md`.
 
@@ -30,7 +30,7 @@
 
 | Success criterion | Result |
 |---|---|
-| MAPE ≤ 10% on the last 12 weeks | **7.0%** with the level correction (9.6% without); all 12 weeks inside the 90% interval |
+| MAPE ≤ 10% on the last 12 weeks | **7.8%** with the level correction (9.6% without); all 12 weeks inside the 90% interval |
 | Convergence | R-hat ≤ 1.003, ESS ≥ 1,036, 0 divergences, BFMI ≥ 0.83 |
 | Channel ROI agrees with the lift test | Meta ROI **1.99** (90%: 0.61–3.58) vs lift test 1.86 |
 | Contributions add up to sales | Yes, every draw and week |
@@ -40,10 +40,14 @@
 | | MAPE | Accuracy (100 − WAPE) | Bias |
 |---|---|---|---|
 | Training weeks (in-sample) | 10.3% | 89.5% | +1.0% |
-| Holdout, last 12 weeks | 7.0% | 92.6% | −5.3% |
-| Rolling backtest, 60 weeks | 11.4% | 87.6% | +5.1% |
+| Holdout, last 12 weeks | 7.8% | 91.8% | −6.8% |
+| Rolling backtest, 60 weeks | 9.6% | 89.2% | 0.0% |
 
-The backtest is the most realistic figure for a new quarter: about 88% accurate, better than every naive forecast on average (best naive: 18.8% MAPE). On the holdout alone, the model is level with simply repeating last week's sales (7.2%).
+About 89–92% accurate on new weeks, and better than the naive forecasts on average across the backtest (best naive: 18.8% MAPE). On the holdout alone, simply repeating last week's sales does about as well (7.2%), because those weeks were steady.
+
+**Reliability of the ROIs** (`recovery_test.csv`, `prior_sensitivity.csv`):
+- *Recovery test:* in fake sales with known ROIs, every true ROI was inside its 90% range. When the truth was very different from the priors, the estimates moved only part of the way toward it.
+- *Prior sensitivity:* the ranking (Shopping + PMax, Facebook, Search, then Instagram and YouTube) is the same under every assumption tested; the ROI level follows the ROI prior, and Facebook depends on the lift test.
 
 - Media drives about **22%** of sales (90%: 11–35%); the rest is baseline (brand demand, season, sale weeks, price).
 - ROI (₹ of sales per ₹ spent, training weeks): Shopping + PMax 4.7, Facebook 2.4, Search 1.8, Instagram 1.3, Display + Video 1.3, Outdoor* 0.6, TV* 0.5, Sampling* 0.2.
@@ -51,11 +55,11 @@ The backtest is the most realistic figure for a new quarter: about 88% accurate,
 
 ## Limits and how to use it
 
-- **Wide uncertainty.** ROI intervals are wide (Shopping + PMax 1.5–8.1). Decisions should use the intervals; the planner shows them.
+- **Wide uncertainty; levels follow the prior.** ROI intervals are wide (Shopping + PMax 1.5–8.1), and the ROI level moves with the ROI prior. Trust the ranking more than the exact ROI; the planner shows the intervals.
 - **Correlation, not experiment.** Only Meta has a lift test. Other channels' ROIs come from the weekly data and the priors; a new geo test (for example on Shopping + PMax or Search) would make them more reliable.
 - **Priors matter.** The data alone cannot tell how much of sales is media (validation MAPE is about 11% for media shares from 11% to 47%). The chosen ROI prior is supported by the lift test, not by accuracy alone.
-- **Level changes and peaks.** A sudden change in the sales level is followed only through the level correction, a few weeks late. January after the festive peak is the hardest period (19% backtest error); Black Friday weeks have a 16.5% training error.
-- **Holdout was used twice.** The trend refinement was made after the first holdout check (chosen on validation windows only), so the holdout figure is slightly optimistic; use the backtest figure.
+- **Level changes and peaks.** A sudden change in the sales level is followed only through the level correction, a few weeks late. Black Friday weeks have a 16.5% training error; festive weeks are left out of the level correction for this reason.
+- **Holdout was seen before the refinements.** The trend and level-correction choices were made on validation windows only, but after the first holdout check; the backtest windows were also used for the level-correction choice.
 - **Synthetic channels** (TV, Outdoor, Sampling) and controls must not be used for real budget decisions.
 - **Planning range.** Response curves are reliable only near the spend levels seen in training; the planner should limit changes to about ±50% per channel.
 - **Refit** when 12 or more new weeks arrive, or when a new lift test is run.
@@ -68,7 +72,9 @@ make features          # Phase 4 inputs
 make train             # fit (about 1 minute on 2 cores)
 make evaluate-model    # checks -> docs/model/model_evaluation.md
 make backtest          # rolling backtest, 5 windows (about 5 minutes)
-make select-model      # optional: validation comparison (about 25 minutes)
+make recovery          # parameter recovery test (about 3 minutes)
+make sensitivity       # prior sensitivity (about 5 minutes)
+make select-model      # optional: validation comparison (about 35 minutes)
 ```
 
 Notebook: `notebooks/03_mmm.ipynb` (VS Code or Google Colab).

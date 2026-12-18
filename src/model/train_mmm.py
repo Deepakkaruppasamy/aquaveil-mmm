@@ -1,7 +1,7 @@
 """Phase 5: fit the Bayesian media mix model (PyMC-Marketing) on the 170 training weeks.
 
 Usage (after make features): make train
-Output: models/mmm_aquaveil_india.nc (posterior; not in Git), docs/model/priors.csv
+Output: models/mmm_aquaveil_india.nc (posterior; stored in Git with Git LFS), docs/model/priors.csv
 """
 import sys
 import time

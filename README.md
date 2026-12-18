@@ -123,7 +123,7 @@ Every phase is a set of plain Python scripts. Run them from the repository folde
 | 4 Features | `python src/features/build_features.py` | `make features` | `data/processed/aquaveil_india/features/`, `docs/features/` |
 | | `python src/features/evaluate_features.py` | `make evaluate-features` | `docs/features/feature_selection_mape.csv` |
 | | `python src/features/check_features.py` | `make check-features` | `docs/features/feature_checks.md` |
-| 5 Model | `python src/model/train_mmm.py` | `make train` | `models/mmm_aquaveil_india.nc` (not in Git) |
+| 5 Model | `python src/model/train_mmm.py` | `make train` | `models/mmm_aquaveil_india.nc` (stored with Git LFS) |
 | | `python src/model/evaluate_mmm.py` | `make evaluate-model` | `docs/model/model_evaluation.md` |
 | | `python src/model/backtest_mmm.py` | `make backtest` | `docs/model/backtest.csv` |
 | | `python src/model/recovery_test.py` | `make recovery` | `docs/model/recovery_test.csv` |

@@ -80,7 +80,7 @@ aquaveil-mmm/
 ## Quick start
 
 ```bash
-python -m venv .venv && source .venv/bin/activate   # Windows: see "Running the notebooks" below
+python -m venv .venv && source .venv/bin/activate   # Windows (Git Bash): source .venv/Scripts/activate
 pip install -r requirements.txt
 make data                      # download Conjura data into data/raw/
 python scripts/download_external.py   # download exchange rates, Indian macro series and COVID index
@@ -102,6 +102,36 @@ make test                      # unit tests
 python scripts/test_india_dataset.py  # forecast test of the built dataset
 python scripts/test_brand_zones.py    # brand and zone screening test
 ```
+
+## Three ways to run the project
+
+| Way | What you use | Best for |
+|---|---|---|
+| **Python scripts** | `.py` files in `src/`, run from a terminal (`python ...` or `make ...`) | Rebuilding everything, the same way every time |
+| **Notebooks in VS Code** | `notebooks/*.ipynb` with the `.venv` kernel | Reading the analysis step by step with charts |
+| **Notebooks in Google Colab** | the same notebooks, data from Google Drive | Running without installing anything |
+
+## Running the Python scripts (no notebook)
+
+Every phase is a set of plain Python scripts. Run them from the repository folder in a terminal (VS Code terminal or Git Bash), after creating the environment (step 2 of [In VS Code](#in-vs-code)). Each script prints its results and saves its charts and reports in `docs/`. The `make` commands run the same lines; if `make` is not installed (common on Windows), use the `python` lines.
+
+| Phase | Command (`python ...`) | Same as | Output |
+|---|---|---|---|
+| 2 Data | `cd src/data`, then `python build_tables.py`, `python build_external.py`, `python generate_synthetic.py`, `python build_dataset.py`, `python build_lift_evidence.py`, then `cd ../..` | `make dataset`, `make lift` | `data/processed/aquaveil_india/` (not in Git) |
+| 3 Validation | `cd src/data`, then `python validate_data.py`, then `cd ../..` | `make check-data` | `docs/data/data_quality_report_aquaveil_india.md` |
+| 4 EDA | `python src/eda/run_eda.py` | `make eda` | 13 charts in `docs/eda/figures/`, 15 tables in `docs/eda/tables/` |
+| 4 Features | `python src/features/build_features.py` | `make features` | `data/processed/aquaveil_india/features/`, `docs/features/` |
+| | `python src/features/evaluate_features.py` | `make evaluate-features` | `docs/features/feature_selection_mape.csv` |
+| | `python src/features/check_features.py` | `make check-features` | `docs/features/feature_checks.md` |
+| 5 Model | `python src/model/train_mmm.py` | `make train` | `models/mmm_aquaveil_india.nc` (not in Git) |
+| | `python src/model/evaluate_mmm.py` | `make evaluate-model` | `docs/model/model_evaluation.md` |
+| | `python src/model/backtest_mmm.py` | `make backtest` | `docs/model/backtest.csv` |
+| | `python src/model/recovery_test.py` | `make recovery` | `docs/model/recovery_test.csv` |
+| | `python src/model/sensitivity.py` | `make sensitivity` | `docs/model/prior_sensitivity.csv` |
+| | `python src/model/select_model.py` (about 35 minutes) | `make select-model` | `docs/model/model_selection.csv` |
+| Tests | `python -m pytest -q tests` | `make test` | pass / fail in the terminal |
+
+Run them in this order: each phase uses the output of the one before it. Phase 2 first needs the raw data downloads (`make data` and the two `python scripts/...` download lines in [Quick start](#quick-start)).
 
 ## Running the notebooks
 

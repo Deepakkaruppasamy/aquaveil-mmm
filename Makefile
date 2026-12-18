@@ -7,7 +7,7 @@ DATA_BRAND ?= aquaveil_india
 export DATA_BRAND
 
 .PHONY: data schema er er-simple validate validate-er dictionary tables external synthetic dataset lift check-data \
-        features evaluate-features check-features test train evaluate-model select-model backtest
+        features evaluate-features check-features test train evaluate-model select-model backtest recovery sensitivity
 
 data:      ## Download the Conjura dataset into data/raw/
 	bash scripts/download_data.sh
@@ -68,8 +68,14 @@ train:      ## Phase 5: fit the Bayesian MMM on the training weeks -> models/mmm
 evaluate-model: ## Check the model against the success criteria -> docs/model/model_evaluation.md
 	$(PY) src/model/evaluate_mmm.py
 
-select-model: ## Choose trend, level correction and ROI prior on 3 validation windows (~25 min) -> docs/model/model_selection.csv
+select-model: ## Choose trend, ROI prior (3 windows) and level correction (5 windows) on validation data (~35 min) -> docs/model/model_selection.csv
 	$(PY) src/model/select_model.py
 
 backtest:   ## Rolling backtest of the final model setup: 5 windows of 12 weeks vs naive forecasts (~5 min)
 	$(PY) src/model/backtest_mmm.py
+
+recovery:   ## Parameter recovery test: can the model find known ROIs in fake sales? (~3 min)
+	$(PY) src/model/recovery_test.py
+
+sensitivity: ## Prior sensitivity: refit with one assumption changed at a time (~5 min)
+	$(PY) src/model/sensitivity.py

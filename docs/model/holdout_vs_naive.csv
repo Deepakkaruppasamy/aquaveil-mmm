@@ -1,5 +1,5 @@
 forecast,weeks,MAPE_%,WAPE_%,accuracy_%,bias_%,MAE_cr,RMSE_cr,R2
-MMM forecast + level correction,12.0,7.024,7.355,92.645,-5.291,2.305,2.928,-0.477
+MMM forecast + level correction,12.0,7.806,8.197,91.803,-6.835,2.569,3.248,-0.818
 MMM forecast without level correction,12.0,9.598,10.039,89.961,-9.218,3.146,3.81,-1.501
 naive: repeat last week,12.0,7.156,7.039,92.961,2.339,2.206,2.47,-0.051
 naive: average of last 12 weeks,12.0,7.169,7.048,92.952,2.397,2.209,2.474,-0.055

@@ -69,7 +69,7 @@ aquaveil-mmm/
 ├── scripts/         data downloads, brand and zone screening test
 ├── notebooks/       01_eda.ipynb, 02_feature_engineering.ipynb, 03_mmm.ipynb (run in VS Code or Google Colab)
 ├── .vscode/         VS Code settings and recommended extensions
-├── models/          fitted models (not in Git)
+├── models/          fitted MMM (mmm_aquaveil_india.nc, stored with Git LFS; see models/README.md)
 ├── api/             FastAPI service (coming)
 ├── dashboard/       Streamlit planner (coming)
 ├── tests/           unit tests (pytest)
@@ -94,7 +94,7 @@ make dictionary                # data dictionary and SQL for the final ER
 make features                  # Phase 4: model-ready features (data/processed/aquaveil_india/features/)
 make evaluate-features         # forecast test of each feature group
 make check-features            # 21 feature checks (leakage, scaling, encoding, VIF)
-make train                     # Phase 5: fit the Bayesian MMM (models/, not in Git)
+make train                     # Phase 5: fit the Bayesian MMM (models/mmm_aquaveil_india.nc, stored with Git LFS)
 make evaluate-model            # 10 model checks: convergence, holdout MAPE, contributions, lift test
 make select-model              # compare model settings on validation windows (about 35 minutes)
 make backtest                  # rolling backtest: 5 windows of 12 weeks vs naive forecasts

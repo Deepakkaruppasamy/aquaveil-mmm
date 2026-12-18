@@ -43,7 +43,7 @@ def main() -> None:
         scale = float(mmm.idata["constant_data"].to_dataset()["target_scale"])
         d = ppc["y"].transpose("sample", ...).to_numpy()
         d = d * (scale if d.mean() < 10 else 1.0)
-        d = d + level_shift(mmm, yt)
+        d = d + level_shift(mmm, Xt, yt)
         actual = y.iloc[end:end + HORIZON].to_numpy()
         pred, lo, hi = d.mean(0), np.percentile(d, 5, 0), np.percentile(d, 95, 0)
         window = f"{f['week_start_date'].iloc[end]:%Y-%m-%d} to {f['week_start_date'].iloc[end + HORIZON - 1]:%Y-%m-%d}"

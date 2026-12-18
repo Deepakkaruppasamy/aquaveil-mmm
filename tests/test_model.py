@@ -82,3 +82,22 @@ def test_naive_forecasts_use_only_history():
 
 def test_level_correction_setting():
     assert C.LEVEL_CORRECTION_WEEKS in (0, 4, 8, 12) and C.TREND_CHANGEPOINTS >= 0
+    assert C.LEVEL_STAT in ("mean", "median") and isinstance(C.LEVEL_SKIP_FESTIVE, bool)
+
+
+def test_level_correction_median_skips_festive_weeks():
+    from train_mmm import residual_level
+    resid = np.array([1.0, 1.0, 1.0, 50.0, -40.0, 2.0, 2.0, 2.0])
+    festive = np.array([False, False, False, True, True, False, False, False])
+    assert residual_level(resid, festive, weeks=4, skip_festive=True, stat="median") == 2.0   # last 4 non-festive
+    assert residual_level(resid, festive, weeks=4, skip_festive=False, stat="mean") == np.mean([-40, 2, 2, 2])
+    assert residual_level(resid, festive, weeks=0) == 0.0
+
+
+def test_recovery_channel_response_formula():
+    from recovery_test import channel_response
+    x = np.zeros((10, 2)); x[0] = 1.0                       # one pulse of spend in week 1
+    out = channel_response(x, alpha=[0.5, 0.0], lam=[1.0, 1.0], beta=[2.0, 2.0])
+    assert out[0, 1] > 0 and np.allclose(out[1:, 1], 0)     # alpha 0: no carry-over
+    assert np.all(np.diff(out[:C.L_MAX, 0]) < 0)            # alpha 0.5: effect decays week by week
+    assert np.allclose(out[C.L_MAX:, 0], 0)                 # nothing after L_MAX weeks

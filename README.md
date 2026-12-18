@@ -62,6 +62,7 @@ aquaveil-mmm/
 │                    data/ (quality reports, synthetic assumptions, brand and zone choice), eda/, features/, model/
 ├── src/schema/      ER diagram, key check, data dictionary and SQL generator
 ├── src/data/        dataset build: real tables, public data, synthetic data, modelling dataset, checks
+├── src/eda/         EDA script: the same charts and tables as notebooks/01_eda.ipynb (make eda)
 ├── src/features/    feature engineering: build, transforms (adstock, saturation), selection test, checks
 ├── src/model/       Bayesian MMM (PyMC-Marketing): config, training, evaluation, model selection
 ├── scripts/         data downloads, brand and zone screening test
@@ -89,6 +90,7 @@ make lift                      # measure the Meta lift evidence
 make check-data                # run the 134 data checks (11 quality dimensions) and write the quality report
 make er-simple validate-er     # render the final ER diagram and check its keys
 make dictionary                # data dictionary and SQL for the final ER
+make eda                       # Phase 4 EDA as a script: 13 charts and 15 tables (same as the EDA notebook)
 make features                  # Phase 4: model-ready features (data/processed/aquaveil_india/features/)
 make evaluate-features         # forecast test of each feature group
 make check-features            # 21 feature checks (leakage, scaling, encoding, VIF)

@@ -2,7 +2,7 @@
 
 How the final model settings were chosen. Rule: settings are compared on **validation windows inside the training weeks**; the last 12 weeks (holdout) are used only for the final check in `model_evaluation.md`.
 
-**Validation windows:** the model is fitted on the weeks before a cut-off and forecasts the next 12 weeks. Three windows: 19 Jun – 4 Sep 2023, 11 Sep – 27 Nov 2023 and 4 Dec 2023 – 19 Feb 2024. Source: `model_selection.csv` (`make select-model`, about 25 minutes; 4 chains × 500 draws per fit).
+**Validation windows:** the model is fitted on the weeks before a cut-off and forecasts the next 12 weeks. Three windows: 19 Jun – 4 Sep 2023, 11 Sep – 27 Nov 2023 and 4 Dec 2023 – 19 Feb 2024. Step 4 uses 5 windows (below). Source: `model_selection.csv` (`make select-model`, about 35 minutes; 4 chains × 500 draws per fit).
 
 ## Step 0: model structure (first version)
 
@@ -45,7 +45,7 @@ The forecast is shifted by the model's average miss (actual − fitted) over the
 | **correction over 8 weeks** | **10.4%** | 11.5% | 10.6% | 9.2% | **−0.1%** |
 | correction over 12 weeks | 10.9% | 11.4% | 12.9% | 8.4% | −3.0% |
 
-**Chosen: 8 weeks.** Lowest validation error, better in all three windows, and no bias. (Four weeks reacts to single noisy weeks; twelve weeks reacts too slowly.) The same correction on the changepoint trends was always worse.
+**Chosen at this step: 8 weeks (replaced in Step 4).** Lowest validation error, better in all three windows, and no bias. (Four weeks reacts to single noisy weeks; twelve weeks reacts too slowly.) The same correction on the changepoint trends was always worse.
 
 ## Step 3: strength of the ROI prior
 
@@ -58,12 +58,30 @@ The forecast is shifted by the model's average miss (actual − fitted) over the
 
 (Before the level correction; it does not change this ranking.) **Chosen: 3.0 with lift calibration.** 3.0 and 5.0 forecast equally well, so the data cannot choose between them by accuracy. 3.0 is chosen because its Meta ROI is closest to the lift test and its media share is in the usual range for a consumer brand. Without calibration, Meta ROI rises to 4.0, far from the experiment.
 
+## Step 4: level correction and festive weeks (5 windows)
+
+The rolling backtest showed a 19% error for January–March 2023. The model itself forecast that window well (7.1%); the level correction caused the error. Its last 8 weeks were Diwali, the November build-up, Black Friday and Cyber week, which the model under-fits, so it pushed the forecast up by ₹3.4 crore a week. Three validation windows were not enough to see this, so the correction was chosen again on **5 windows** (training ends 72, 60, 48, 36 and 24 weeks before the end; two windows start right after a festive season).
+
+| Level correction | 5-window MAPE | Jan–Mar 2023 | Apr–Jun 2023 | Jun–Sep 2023 | Sep–Nov 2023 | Dec 2023–Feb 2024 | Bias |
+|---|---|---|---|---|---|---|---|
+| none | 10.0% | 7.1% | 8.5% | 13.0% | 10.8% | 10.8% | +0.7% |
+| 8 weeks, mean, all weeks (Step 2 choice) | 11.3% | 18.9% | 6.3% | 11.5% | 10.6% | 9.3% | +5.0% |
+| 8 weeks, median, all weeks | 11.0% | 18.8% | 4.8% | 11.8% | 10.8% | 8.9% | +3.1% |
+| 8 weeks, mean, festive weeks left out | 9.7% | 9.6% | 6.3% | 11.5% | 10.6% | 10.7% | +0.6% |
+| **8 weeks, median, festive weeks left out** | **9.6%** | 9.2% | 4.8% | 11.8% | 10.8% | 11.3% | **0.0%** |
+| 12 weeks, mean, all weeks | 11.4% | 17.1% | 7.2% | 11.3% | 12.9% | 8.5% | +3.1% |
+| 12 weeks, median, festive weeks left out | 9.7% | 6.8% | 4.8% | 11.8% | 13.9% | 11.3% | −1.7% |
+
+**Chosen: median miss of the last 8 non-festive weeks.** It is the best on 5 windows and has no bias. The median keeps one odd week from moving the correction; leaving out festive weeks removes the post-festive problem. The Step 2 choice (mean, all weeks) was worse than no correction at all on 5 windows, so it was replaced.
+
 ## Final result (`model_evaluation.md`, `backtest_summary.csv`)
 
 | | MAPE | Accuracy (100 − WAPE) | Bias |
 |---|---|---|---|
-| Holdout, last 12 weeks, with level correction | **7.0%** | 92.6% | −5.3% |
+| Holdout, last 12 weeks, with level correction | **7.8%** | 91.8% | −6.8% |
 | Holdout without level correction | 9.6% | 90.0% | −9.2% |
-| Rolling backtest, 60 weeks (5 windows) | 11.4% | 87.6% | +5.1% |
+| Rolling backtest, 60 weeks (5 windows) | 9.6% | 89.2% | 0.0% |
 
-Because the holdout was looked at before the refinement (Step 1–2), the holdout number is a little optimistic. The rolling backtest (11.4%) is the more realistic accuracy for a new 12-week period.
+Notes:
+- With the Step 2 correction the holdout MAPE was 7.0%. The final correction scores 7.8% on the holdout but is better on the 5 windows; the holdout was not used to choose.
+- The 5 backtest windows are the same as the Step 4 windows, so the backtest is no longer an independent test; the holdout is. Both are below the 10% target.

@@ -1,0 +1,9 @@
+,train_mean,holdout_mean,holdout_vs_train
+Shopping + PMax (retail media),0.84,1.14,1.35
+Facebook,0.33,0.37,1.15
+Instagram,0.2,0.34,1.69
+Search,0.13,0.06,0.51
+Display + Video (YouTube),0.01,0.03,2.76
+TV*,0.15,0.14,0.91
+Outdoor*,0.05,0.07,1.49
+Sampling*,0.01,0.0,0.0

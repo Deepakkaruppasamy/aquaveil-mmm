@@ -66,7 +66,12 @@ TREND_CHANGEPOINTS = 0
 CP_SIGMA = 0.3
 CP_RANGE = 0.8
 
-# Level correction (forecast only): shift a forecast by the model's average miss over the last LEVEL_CORRECTION_WEEKS
-# training weeks, so a recent change in the sales level is carried forward (like a naive forecast does). It changes
-# only the forecast, not the channel contributions or ROI. 0 = off. Chosen on validation windows: make select-model.
+# Level correction (forecast only): shift a forecast by the model's typical (median) miss over the last
+# LEVEL_CORRECTION_WEEKS non-festive training weeks, so a recent change in the sales level is carried forward (like a
+# naive forecast does). It changes only the forecast, not the channel contributions or ROI. 0 = off.
+# Chosen on 5 validation windows: make select-model (step 4).
 LEVEL_CORRECTION_WEEKS = 8
+# Leave festive weeks (Black Friday, Cyber week, November build-up, Diwali) out of the level correction: the model fits
+# them less well, and their misses pushed the forecast after the festive season too high (Jan-Mar 2023 window).
+LEVEL_SKIP_FESTIVE = True
+LEVEL_STAT = "median"   # median of the misses: one odd week cannot move the correction much

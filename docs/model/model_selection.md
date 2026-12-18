@@ -1,0 +1,69 @@
+# Model selection (Phase 5)
+
+How the final model settings were chosen. Rule: settings are compared on **validation windows inside the training weeks**; the last 12 weeks (holdout) are used only for the final check in `model_evaluation.md`.
+
+**Validation windows:** the model is fitted on the weeks before a cut-off and forecasts the next 12 weeks. Three windows: 19 Jun – 4 Sep 2023, 11 Sep – 27 Nov 2023 and 4 Dec 2023 – 19 Feb 2024. Source: `model_selection.csv` (`make select-model`, about 25 minutes; 4 chains × 500 draws per fit).
+
+## Step 0: model structure (first version)
+
+All runs: PyMC-Marketing MMM, 8 channels, geometric adstock (up to 8 weeks), logistic saturation, the 19 controls from Phase 4, fitted on the 170 training weeks.
+
+| Variant | Holdout MAPE | Media share of sales | Meta ROI (lift test 90%: −1.28 to 4.99) | Verdict |
+|---|---|---|---|---|
+| Default priors (effect size set by share of spend) | 6.2% | 78% | 14.6 | Rejected: ads get credit for the business's growth; Meta ROI far outside the lift test |
+| + time-varying baseline (HSGP) | 173–205% | – | – | Rejected: did not converge (R-hat 1.5–1.7) |
+| + lift-test calibration | 6.5% | 60% | 2.9 | Rejected: Meta fixed, but Display + Video ROI ≈ 100 and media still 60% |
+| **ROI-based priors + lift-test calibration** | **9.6%** | **22%** | **2.0** | **Chosen**: every check passes |
+
+**ROI-based prior:** each channel's effect size gets a HalfNormal prior whose scale corresponds to an expected ROI times the channel's average spend, so a channel cannot be credited with far more sales than its budget can plausibly buy. The synthetic offline channels (TV, Outdoor, Sampling) get half that scale.
+
+**Lift-test calibration:** the Meta geo test (brand f7e5ba, iROAS 1.86, 90%: −1.28 to 4.99) is added as a measurement for Facebook and Instagram.
+
+## Step 1: trend (model refinement)
+
+The first model under-forecast the holdout by 9% on average: sales moved to a higher level from about December 2023 and the straight-line trend did not follow. Trend changepoints let the slope change at evenly spaced dates (Normal(0, sigma) prior on each change).
+
+| Trend | Validation MAPE | Window 1 | Window 2 | Window 3 | Bias |
+|---|---|---|---|---|---|
+| **Straight line** | **11.5%** | 13.0% | 10.8% | 10.8% | −3.2% |
+| 4 changepoints, sigma 0.1 | 11.5% | 12.3% | 13.6% | 8.8% | −2.7% |
+| 4 changepoints, sigma 0.3 | 14.7% | 12.2% | 13.0% | 18.8% | −0.1% |
+| 8 changepoints, sigma 0.1 | 12.1% | 12.0% | 15.9% | 8.5% | −4.5% |
+| 8 changepoints, sigma 0.3 | 14.4% | 12.4% | 15.0% | 15.9% | −1.9% |
+| (knots up to 90% of the weeks) | 16.8–17.0% | | | | |
+
+**Result: keep the straight line.** A bent trend extends its last slope into the future, so one wrong bend gives a large error (up to 28% in a window). The problem is a change in the *level*, not in the slope.
+
+## Step 2: level correction (forecast only)
+
+The forecast is shifted by the model's average miss (actual − fitted) over the last few training weeks, so a recent change in the sales level is carried forward. This is applied only to forecasts; the fitted model, the channel contributions and the ROI do not change.
+
+| Straight-line trend + | Validation MAPE | Window 1 | Window 2 | Window 3 | Bias |
+|---|---|---|---|---|---|
+| no correction | 11.5% | 13.0% | 10.8% | 10.8% | −3.2% |
+| correction over 4 weeks | 12.3% | 10.9% | 10.9% | 15.2% | +3.6% |
+| **correction over 8 weeks** | **10.4%** | 11.5% | 10.6% | 9.2% | **−0.1%** |
+| correction over 12 weeks | 10.9% | 11.4% | 12.9% | 8.4% | −3.0% |
+
+**Chosen: 8 weeks.** Lowest validation error, better in all three windows, and no bias. (Four weeks reacts to single noisy weeks; twelve weeks reacts too slowly.) The same correction on the changepoint trends was always worse.
+
+## Step 3: strength of the ROI prior
+
+| Setting | Validation MAPE | Bias | Media share | Meta ROI |
+|---|---|---|---|---|
+| ROI prior 1.5 + lift | 12.0% | −2.1% | 11% | 1.4 |
+| **ROI prior 3.0 + lift** | **11.5%** | −3.2% | **27%** | **2.2** |
+| ROI prior 5.0 + lift | 11.5% | −4.1% | 40% | 2.7 |
+| ROI prior 3.0, no lift calibration | 11.6% | −3.3% | 30% | 4.0 |
+
+(Before the level correction; it does not change this ranking.) **Chosen: 3.0 with lift calibration.** 3.0 and 5.0 forecast equally well, so the data cannot choose between them by accuracy. 3.0 is chosen because its Meta ROI is closest to the lift test and its media share is in the usual range for a consumer brand. Without calibration, Meta ROI rises to 4.0, far from the experiment.
+
+## Final result (`model_evaluation.md`, `backtest_summary.csv`)
+
+| | MAPE | Accuracy (100 − WAPE) | Bias |
+|---|---|---|---|
+| Holdout, last 12 weeks, with level correction | **7.0%** | 92.6% | −5.3% |
+| Holdout without level correction | 9.6% | 90.0% | −9.2% |
+| Rolling backtest, 60 weeks (5 windows) | 11.4% | 87.6% | +5.1% |
+
+Because the holdout was looked at before the refinement (Step 1–2), the holdout number is a little optimistic. The rolling backtest (11.4%) is the more realistic accuracy for a new 12-week period.

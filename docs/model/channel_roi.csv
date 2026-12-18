@@ -1,0 +1,9 @@
+channel,spend_cr,contribution_cr,contribution_low_90_cr,contribution_high_90_cr,share_of_spend_%,share_of_media_effect_%,roi,roi_low_90,roi_high_90,data
+Shopping + PMax,143.379,671.772,219.018,1154.394,49.324,73.972,4.685,1.528,8.051,real
+Facebook,55.459,132.069,21.883,264.137,19.078,14.543,2.381,0.395,4.763,real
+Instagram,33.755,45.22,4.534,105.233,11.612,4.979,1.34,0.134,3.118,real
+Search,21.274,37.389,2.226,104.519,7.319,4.117,1.758,0.105,4.913,real
+Display + Video (YouTube),2.015,2.615,0.139,7.692,0.693,0.288,1.298,0.069,3.818,real
+TV*,25.558,13.817,0.828,37.52,8.792,1.521,0.541,0.032,1.468,synthetic
+Outdoor*,7.927,4.998,0.344,13.261,2.727,0.55,0.63,0.043,1.673,synthetic
+Sampling*,1.324,0.262,0.014,0.758,0.455,0.029,0.198,0.011,0.572,synthetic

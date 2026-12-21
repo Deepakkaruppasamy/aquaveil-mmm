@@ -7,7 +7,7 @@ Notebook: [`notebooks/01_eda.ipynb`](../../notebooks/01_eda.ipynb), runs in VS C
 | # | Question | Finding | Decision |
 |---|---|---|---|
 | 1 | How big is the business? | Average weekly sales ₹19 cr (2021) → ₹31 cr (2024), about +18% a year. Ad spend stays about **7% of sales** every year. | Keep a **trend** term. |
-| 2 | How is the budget split; does it copy last year? | Shopping + PMax about **half** every year (47% → 52%), Facebook about a fifth; only Instagram moved (4% → 15%). Last 52 weeks: **₹112 cr** (₹101 cr online). | **Current plan** for the planner = last-52-weeks split. |
+| 2 | How is the budget split; does it copy last year? | Shopping + PMax about **half** every year (47% in 2021 → 54% in Jan–May 2024), Facebook about a fifth; only Instagram moved (4% → 15%). Last 52 weeks: **₹112 cr** (₹101 cr online). | **Current plan** for the planner = last-52-weeks split. |
 | 3 | Why do agency claims add up? | Crediting each channel with the sales of its high-spend weeks, the channels together claim **84% of all sales**; Display + Video claims 16% with 1% of spend. | Estimate all channels **together** with season, trend and price controls. |
 | 4 | Which channels can be measured? | Shopping + PMax, Facebook, Instagram, Search spend every week and vary 30–70%. Display + Video ≈ 1% of spend. TV, outdoor, sampling are synthetic. | Keep **8 channel groups**; priors and wide uncertainty for small and synthetic ones. |
 | 5 | More spend → more sales? | Sales are flat across the lower four spend quintiles and jump only in the top one, the sale weeks. | **Sale-week flags**; saturation from priors. |

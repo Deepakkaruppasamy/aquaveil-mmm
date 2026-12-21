@@ -387,6 +387,28 @@ def q15_holdout(m):
     save(fig, "15_holdout")
 
 
+MAIN_CHARTS = [   # ranked by importance for the use case and the model (docs/eda/eda_findings.md)
+    ("03_agency_claims", "Agency-style claims add up to 84% of sales", "estimate all channels together"),
+    ("09_season", "Black Friday ~2.8x, Cyber Week ~1.8x", "Black Friday, Cyber Week, November build-up flags"),
+    ("07_carry_over", "How long each channel's effect lasts", "adstock priors per channel"),
+    ("05_spend_quintiles", "Spend rises when demand is already high", "sale-week flags"),
+    ("02_budget_split", "The budget copies last year", "current plan for the planner"),
+    ("01_weekly_sales", "+18% a year growth", "trend input"),
+    ("08_channel_correlation", "Can the channels be separated?", "all 8 channels kept; lift test for Facebook"),
+    ("13_macro", "Macro factors move with the trend", "macro factors dropped"),
+    ("10_festivals", "Only Diwali has its own effect", "Diwali flag"),
+    ("11_discount", "Deeper discounts, higher sales", "discount rate input"),
+    ("15_holdout", "The MAPE test weeks have no sale peak", "explains the test result"),
+]
+
+
+def main_charts():
+    heading("Main charts for the use case and the model (ranked)")
+    for rank, (name, finding, model_use) in enumerate(MAIN_CHARTS, 1):
+        print(f"{rank:>2}. {name + '.png':<28} {finding:<45} -> {model_use}")
+    print("Background only (no model input): 06_spend_timing.png, 14_outlets.png")
+
+
 def main() -> None:
     m, festivals, price, outlets = load()
     print(f"aquaveil_india: {len(m)} weeks × {m.shape[1]} columns, {m['date'].min():%d %b %Y} – {m['date'].max():%d %b %Y}")
@@ -405,6 +427,7 @@ def main() -> None:
     q13_macro(m)
     q14_outlets(m, outlets)
     q15_holdout(m)
+    main_charts()
     heading("Done")
     print("13 charts in docs/eda/figures/, tables in docs/eda/tables/; insights and decisions: docs/eda/eda_findings.md")
 

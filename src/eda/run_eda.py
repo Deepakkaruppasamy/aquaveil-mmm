@@ -140,10 +140,10 @@ def q2_budget_split(m):
     heading("2. How is the budget split today, and does it copy last year?")
     n = len(m)
     split = pd.DataFrame({str(y): shares(m[m["year"] == y]) for y in [2021, 2022, 2023]})
-    split["last 52 weeks"] = shares(m.iloc[-52:])
+    split["2024 (Jan–May)"] = shares(m[m["year"] == 2024])   # data ends in May 2024
     split.index = [CHANNELS[c.replace("spend_", "")][0] for c in split.index]
     table(split.round(1), "02_budget_split", "Share of ad spend by channel (%)")
-    last52 = m.iloc[-52:][SPEND].sum()
+    last52 = m.iloc[-52:][SPEND].sum()   # current plan for the planner: the last full year of weeks
     print(f"Last 52 weeks: total ₹{last52.sum()/CR:.1f} crore, online ₹{last52[[f'spend_{c}' for c in ONLINE]].sum()/CR:.1f} "
           f"crore; average over all weeks: ₹{m[SPEND].sum().sum()/CR/(n/52.18):.1f} crore a year")
     fig, ax = plt.subplots(figsize=(10, 2.8))

@@ -313,12 +313,28 @@ def q11_price_promotions(m, price):
                                          november_weeks=("month_of_year", lambda s: int((s == 11).sum())))
     promo["uplift_%"] = ((promo["sales_vs_normal"] - 1) * 100).round(1)
     table(promo.drop(columns="sales_vs_normal"), "11_promotion_types", "Sales in promotion weeks vs a normal week")
+    q = pd.qcut(m["discount_rate"], 5, labels=False)          # 5 equal groups of weeks, lightest to deepest discount
+    disc = pd.DataFrame({"discount_from_%": m["discount_rate"].groupby(q).min() * 100,
+                         "discount_to_%": m["discount_rate"].groupby(q).max() * 100,
+                         "weeks": q.value_counts().sort_index(),
+                         "sales_vs_normal_%": (m["sales_index"].groupby(q).mean() - 1) * 100})
+    disc.index = [f"group {g + 1}" for g in disc.index]
     r = m["discount_rate"].corr(m["sales_index"])
-    print(f"Correlation of discount rate with sales index: {r:.2f}")
     fig, ax = plt.subplots(figsize=(10, 3))
-    ax.scatter(m["discount_rate"] * 100, m["sales_index"], s=18, color="#257de0", alpha=0.7, edgecolor="white", linewidth=0.5)
-    ax.set_xlabel("discount rate, %"); ax.set_ylabel("sales ÷ 13-week median")
-    ax.set_title(f"Deeper discounts come with higher sales (correlation {r:.2f})")
+    x = np.arange(1, 6)
+    ax.plot(x, disc["sales_vs_normal_%"], color="#257de0", marker="o", markersize=8)
+    for xi, v in zip(x, disc["sales_vs_normal_%"]):
+        ax.annotate("0%" if abs(v) < 0.5 else f"{v:+.0f}%", (xi, v), xytext=(0, 9), textcoords="offset points",
+                    ha="center", fontsize=9, color=INK)
+    ax.axhline(0, color=INK2, linewidth=0.8)
+    ax.set_xticks(x, [f"{i}: {a:.1f}–{b:.1f}%" for i, a, b in zip(x, disc["discount_from_%"], disc["discount_to_%"])])
+    ax.set_ylim(disc["sales_vs_normal_%"].min() - 4, disc["sales_vs_normal_%"].max() + 6)
+    ax.set_xlabel("discount group (1 = lightest, 5 = deepest; about 36 weeks each)")
+    ax.set_ylabel("sales vs a normal week, %")
+    ax.set_title(f"Deeper discounts, higher sales: the deepest-discount weeks sell "
+                 f"{disc['sales_vs_normal_%'].iloc[-1]:.0f}% more than a normal week (r = {r:.2f})")
+    table(disc.round(1), "11_discount_groups", "Sales by discount level (5 groups of weeks)")
+    print(f"Correlation of discount rate with sales index: {r:.2f}")
     save(fig, "11_discount")
 
 

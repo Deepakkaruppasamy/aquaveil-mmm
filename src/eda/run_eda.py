@@ -320,19 +320,43 @@ def q11_price_promotions(m, price):
                          "sales_vs_normal_%": (m["sales_index"].groupby(q).mean() - 1) * 100})
     disc.index = [f"group {g + 1}" for g in disc.index]
     r = m["discount_rate"].corr(m["sales_index"])
-    fig, ax = plt.subplots(figsize=(10, 3))
+    label = lambda v: "0%" if abs(v) < 0.5 else f"{v:+.0f}%"
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(12, 3.6), gridspec_kw={"width_ratios": [1.15, 1]})
+    # left: discount (price)
     x = np.arange(1, 6)
     ax.plot(x, disc["sales_vs_normal_%"], color="#257de0", marker="o", markersize=8)
     for xi, v in zip(x, disc["sales_vs_normal_%"]):
-        ax.annotate("0%" if abs(v) < 0.5 else f"{v:+.0f}%", (xi, v), xytext=(0, 9), textcoords="offset points",
-                    ha="center", fontsize=9, color=INK)
+        ax.annotate(label(v), (xi, v), xytext=(0, 9), textcoords="offset points", ha="center", fontsize=9, color=INK)
     ax.axhline(0, color=INK2, linewidth=0.8)
-    ax.set_xticks(x, [f"{i}: {a:.1f}–{b:.1f}%" for i, a, b in zip(x, disc["discount_from_%"], disc["discount_to_%"])])
-    ax.set_ylim(disc["sales_vs_normal_%"].min() - 4, disc["sales_vs_normal_%"].max() + 6)
-    ax.set_xlabel("discount group (1 = lightest, 5 = deepest; about 36 weeks each)")
+    ax.set_xticks(x, [f"{a:.1f}–{b:.1f}%" for a, b in zip(disc["discount_from_%"], disc["discount_to_%"])], fontsize=8)
+    ax.set_ylim(disc["sales_vs_normal_%"].min() - 4, disc["sales_vs_normal_%"].max() + 7)
+    ax.set_xlabel("discount on the price (5 groups of about 36 weeks, lightest → deepest)")
     ax.set_ylabel("sales vs a normal week, %")
-    ax.set_title(f"Deeper discounts, higher sales: the deepest-discount weeks sell "
-                 f"{disc['sales_vs_normal_%'].iloc[-1]:.0f}% more than a normal week (r = {r:.2f})")
+    ax.set_title(f"Price: deeper discounts, more sales ({label(disc['sales_vs_normal_%'].iloc[-1])} in the deepest group)",
+                 fontsize=10)
+    # right: promotion type
+    pp = price.merge(m[["week_id", "sales_index", "month_of_year"]], on="week_id")
+    pr = pp.groupby("promo_type").agg(weeks=("week_id", "size"), uplift=("sales_index", "mean"),
+                                      nov=("month_of_year", lambda s: int((s == 11).sum())))
+    pr["uplift"] = (pr["uplift"] - 1) * 100
+    names = {"none": "No promotion", "percent_off": "Percent off", "bundle": "Bundle (buy 2 get 1)",
+             "free_shipping": "Free shipping", "seasonal_sale": "Seasonal sale"}
+    pr = pr.loc[["none", "percent_off", "bundle", "free_shipping", "seasonal_sale"]]
+    y = np.arange(len(pr))[::-1]
+    colors = ["#c4c4c4" if k == "none" else ("#ec4647" if v < 0 else "#257de0") for k, v in zip(pr.index, pr["uplift"])]
+    ax2.barh(y, pr["uplift"], color=colors, height=0.6)
+    for yi, (k, row) in zip(y, pr.iterrows()):
+        note = " – all in November sale weeks" if row["nov"] == row["weeks"] else ""
+        ax2.text(max(row["uplift"], 0) + 1.5, yi, f"{label(row['uplift'])} ({int(row['weeks'])} weeks){note}",
+                 va="center", fontsize=8, color=INK)
+    ax2.axvline(0, color=INK2, linewidth=0.8)
+    ax2.set_yticks(y, [names[k] for k in pr.index], fontsize=9)
+    ax2.set_xlim(min(pr["uplift"].min(), 0) - 5, pr["uplift"].max() * 1.9)
+    ax2.grid(axis="x", color=GRID); ax2.grid(axis="y", visible=False); ax2.set_axisbelow(True)
+    ax2.set_xlabel("sales vs a normal week, %")
+    ax2.set_title("Promotions: only the seasonal sale stands out (all in November)", fontsize=10)
+    fig.suptitle(f"Do price and promotions move sales? Yes: deep discounts lift sales (r = {r:.2f}); offers matter only in the sale season",
+                 fontsize=11, fontweight="bold")
     table(disc.round(1), "11_discount_groups", "Sales by discount level (5 groups of weeks)")
     print(f"Correlation of discount rate with sales index: {r:.2f}")
     save(fig, "11_discount")

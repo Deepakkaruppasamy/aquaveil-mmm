@@ -24,6 +24,26 @@ Notebook: [`notebooks/01_eda.ipynb`](../../notebooks/01_eda.ipynb), runs in VS C
 
 Figures: [`docs/eda/figures/`](figures/).
 
+## Main charts for the use case and the model
+
+11 of the 13 charts carry the analysis, ranked by how much they matter for the use case and the model. Charts 6 (spend timing by month) and 14 (outlet mix) are kept as background: neither gives a model input.
+
+| Rank | Chart | Use case: what it answers | Model: what it gives |
+|---|---|---|---|
+| 1 | [3 – What each channel would claim](figures/03_agency_claims.png) | Agency-style claims add up to **84% of sales**, the brief's main problem | All channels estimated **together**, with controls |
+| 2 | [9 – Sales by week of the year](figures/09_season.png) | Seasonality: Black Friday ≈ **2.8×**, Cyber Week ≈ **1.8×** | **Black Friday, Cyber Week and November build-up flags** (biggest week's error 49.5% → 7%) |
+| 3 | [7 – Carry-over](figures/07_carry_over.png) | How long each channel's effect lasts | **Adstock priors** per channel (same week; +1 week; +2 weeks) |
+| 4 | [5 – Sales by spend level](figures/05_spend_quintiles.png) | Spend rises when demand is already high | **Sale-week flags**, so busy weeks are not counted as ad effect |
+| 5 | [2 – Budget split by year](figures/02_budget_split.png) | The budget copies last year | **Current plan** (last 52 weeks, ₹112 crore) for the planner to beat |
+| 6 | [1 – Weekly net sales](figures/01_weekly_sales.png) | Business size and **+18% a year** growth | **Trend** input, so growth is not credited to ads |
+| 7 | [8 – Channel correlation](figures/08_channel_correlation.png) | Can the channels be separated? | All 8 channels kept (VIF ≤ 3); Facebook anchored with the **lift test** |
+| 8 | [13 – Macro factors](figures/13_macro.png) | Can economic factors (inflation, unemployment, confidence, interest rate, fuel price, COVID) explain sales? | **Dropped**: they move with the trend (r 0.84–0.99, VIF up to 74), so the trend covers them and the model stays stable |
+| 9 | [10 – Festival weeks](figures/10_festivals.png) | Festivals are a named driver | **Diwali flag**; general festival flag dropped |
+| 10 | [11 – Discounts and sales](figures/11_discount.png) | Price is a named driver | **Discount rate** input |
+| 11 | [15 – The test period](figures/15_holdout.png) | Success criterion: MAPE ≤ 10% on the last 12 weeks | Explains the test result (no sale peak in those weeks) |
+
+Ranks 1–4 shape the model most: they separate real ad effects from the season and the sale weeks, which makes the ROI estimates trustworthy. Ranks 5–8 set up the planner and keep the inputs clean; ranks 9–11 cover the other drivers named in the use case and the test.
+
 ## Dataset readiness check for feature engineering
 
 Checked on the built dataset (134 data checks pass, rebuild reproducible):

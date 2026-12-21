@@ -201,30 +201,46 @@ def q4_measurable(m):
 def q5_spend_vs_sales(m):
     heading("5. Does more spend mean more sales, or does spend just follow demand?")
     sales = m["net_sales"]
+    online_spend = m[[f"spend_{c}" for c in ONLINE]].sum(axis=1)       # total online ad spend per week
     nov_dec = m["month_of_year"].isin([11, 12])
-    fig, ax = plt.subplots(figsize=(10, 3.8))
-    x = np.arange(1, 6)
-    ax.axvspan(4.5, 5.5, color="#cce3fd", alpha=0.6, linewidth=0)
-    rows = {}
-    for c in ONLINE:
-        q = pd.qcut(m[f"spend_{c}"], 5, labels=False, duplicates="drop")
-        vals = sales.groupby(q).mean() / CR
-        top = q == q.max()
-        rows[CHANNELS[c][0]] = vals.round(1).to_list() + [f"{int((top & nov_dec).sum())} of {int(top.sum())}"]
-        ax.plot(x[:len(vals)], vals.values, color=CHANNELS[c][1], marker="o", markersize=6,
-                label=f"{CHANNELS[c][0]}: {int((top & nov_dec).sum())} of {int(top.sum())} top weeks in Nov–Dec")
-    lo, hi = ax.get_ylim()
-    ax.text(5, lo + (hi - lo) * 0.05, "top-spend weeks:\nup to half in Nov–Dec", ha="center", va="bottom", fontsize=8, color=INK2)
-    ax.set_xticks(x, ["1\nlowest 20%", "2", "3", "4", "5\nhighest 20%"])
-    ax.set_xlim(0.6, 5.5)
-    ax.set_xlabel("weeks grouped by that channel's spend (about 36 weeks per group)")
+    g = pd.qcut(online_spend, 5, labels=False)                          # 5 equal groups of weeks, lowest to highest spend
+    spend_groups = pd.DataFrame({"weeks": g.value_counts().sort_index(),
+                                 "avg_online_spend_cr": online_spend.groupby(g).mean() / CR,
+                                 "avg_sales_cr": sales.groupby(g).mean() / CR,
+                                 "nov_dec_weeks": nov_dec.groupby(g).sum(),
+                                 "nov_dec_%": nov_dec.groupby(g).mean() * 100})
+    spend_groups.index = ["lowest spend", "low", "middle", "high", "highest spend"]
+    names = [f"{n.split()[0].capitalize()}\n₹{s:.1f} cr" for n, s in zip(spend_groups.index, spend_groups["avg_online_spend_cr"])]
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(12, 3.8))
+    x = np.arange(5)
+    ax.bar(x, spend_groups["avg_sales_cr"], color=["#9dc8f7"] * 4 + ["#257de0"], width=0.65)
+    for xi, v in zip(x, spend_groups["avg_sales_cr"]):
+        ax.text(xi, v + 0.6, f"₹{v:.0f} cr", ha="center", fontsize=9, color=INK)
+    ax.set_xticks(x, names, fontsize=8); ax.set_ylim(0, spend_groups["avg_sales_cr"].max() * 1.18)
+    ax.set_xlabel("weeks grouped by weekly online ad spend (about 36 weeks per group)", fontsize=8)
     ax.set_ylabel("average weekly sales, ₹ crore")
-    ax.legend(fontsize=7.5, loc="upper left", title="Channel (Nov–Dec are 17% of all weeks)", title_fontsize=8)
-    ax.set_title("More spend, more sales? Sales rise slowly, then jump in the top-spend weeks, up to half of which are sale weeks")
-    spend_groups = pd.DataFrame(rows, index=[f"group {i}" for i in range(1, 6)] + ["top weeks in Nov–Dec"]).T
+    ax.set_title("1. More ad spend, more sales", fontsize=10)
+    ax.set_axisbelow(True)
+    ax2.bar(x, spend_groups["nov_dec_%"], color=["#fbc5a4"] * 4 + ["#f47230"], width=0.65)
+    for xi, v, k in zip(x, spend_groups["nov_dec_%"], spend_groups["nov_dec_weeks"]):
+        ax2.text(xi, v + 1.2, f"{v:.0f}%", ha="center", fontsize=9, color=INK,
+                 bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})
+    share_all = nov_dec.mean() * 100
+    ax2.axhline(share_all, color=INK2, linewidth=1, linestyle="--")
+    ax2.text(-0.45, share_all + 1.5, f"all weeks: {share_all:.0f}%", fontsize=8, color=INK2)
+    ax2.set_xticks(x, names, fontsize=8); ax2.set_ylim(0, spend_groups["nov_dec_%"].max() * 1.22)
+    ax2.set_xlabel("same groups of weeks", fontsize=8)
+    ax2.set_ylabel("weeks in Nov–Dec sale season, %")
+    ax2.set_title("2. But the highest-spend weeks are often the sale season", fontsize=10)
+    ax2.set_axisbelow(True)
+    fig.suptitle("Does more spend mean more sales? Partly: the biggest spend comes when the sale season already lifts sales",
+                 fontsize=11, fontweight="bold")
+    fig.text(0.5, -0.04, f"Read: the highest-spend weeks sell ₹{spend_groups['avg_sales_cr'].iloc[-1]:.0f} crore a week, but "
+             f"{spend_groups['nov_dec_%'].iloc[-1]:.0f}% of them are Nov–Dec sale weeks (vs {share_all:.0f}% of all weeks). "
+             "So the model needs sale-week flags to separate the season from the ads.", ha="center", fontsize=9, color=INK2)
     save(fig, "05_spend_quintiles")
-    table(spend_groups, "05_sales_by_spend_quintile",
-          "Average weekly sales (₹ crore) by spend group (group 5 = top 20% of spend weeks)")
+    table(spend_groups.round(1), "05_sales_by_spend_quintile",
+          "Sales and sale-season weeks by total online ad spend (5 groups of weeks)")
 
 
 def q6_spend_timing(m):
@@ -315,51 +331,55 @@ def q11_price_promotions(m, price):
                                          november_weeks=("month_of_year", lambda s: int((s == 11).sum())))
     promo["uplift_%"] = ((promo["sales_vs_normal"] - 1) * 100).round(1)
     table(promo.drop(columns="sales_vs_normal"), "11_promotion_types", "Sales in promotion weeks vs a normal week")
-    q = pd.qcut(m["discount_rate"], 5, labels=False)          # 5 equal groups of weeks, lightest to deepest discount
-    disc = pd.DataFrame({"discount_from_%": m["discount_rate"].groupby(q).min() * 100,
-                         "discount_to_%": m["discount_rate"].groupby(q).max() * 100,
-                         "weeks": q.value_counts().sort_index(),
-                         "sales_vs_normal_%": (m["sales_index"].groupby(q).mean() - 1) * 100})
-    disc.index = [f"group {g + 1}" for g in disc.index]
+    t = pd.qcut(m["discount_rate"], 3, labels=False)                    # 3 equal groups of weeks by discount
+    disc = pd.DataFrame({"discount_from_%": m["discount_rate"].groupby(t).min() * 100,
+                         "discount_to_%": m["discount_rate"].groupby(t).max() * 100,
+                         "weeks": t.value_counts().sort_index(),
+                         "sales_vs_normal_%": (m["sales_index"].groupby(t).mean() - 1) * 100})
+    disc.index = ["small discount", "medium discount", "large discount"]
     r = m["discount_rate"].corr(m["sales_index"])
     label = lambda v: "0%" if abs(v) < 0.5 else f"{v:+.0f}%"
-    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(12, 3.6), gridspec_kw={"width_ratios": [1.15, 1]})
-    # left: discount (price)
-    x = np.arange(1, 6)
-    ax.plot(x, disc["sales_vs_normal_%"], color="#257de0", marker="o", markersize=8)
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(12, 3.8), gridspec_kw={"width_ratios": [0.8, 1.2]})
+    # left: price
+    x = np.arange(3)
+    ax.bar(x, disc["sales_vs_normal_%"], color=["#9dc8f7", "#9dc8f7", "#257de0"], width=0.6)
     for xi, v in zip(x, disc["sales_vs_normal_%"]):
-        ax.annotate(label(v), (xi, v), xytext=(0, 9), textcoords="offset points", ha="center", fontsize=9, color=INK)
-    ax.axhline(0, color=INK2, linewidth=0.8)
-    ax.set_xticks(x, [f"{a:.1f}–{b:.1f}%" for a, b in zip(disc["discount_from_%"], disc["discount_to_%"])], fontsize=8)
-    ax.set_ylim(disc["sales_vs_normal_%"].min() - 4, disc["sales_vs_normal_%"].max() + 7)
-    ax.set_xlabel("discount on the price (5 groups of about 36 weeks, lightest → deepest)")
+        ax.text(xi, max(v, 0) + 1, label(v), ha="center", fontsize=10, color=INK)
+    ax.axhline(0, color=INK2, linewidth=1)
+    ax.text(0.5, -2.2, "normal week = 0%", ha="center", fontsize=8, color=INK2)
+    ax.set_xticks(x, [f"{n.split()[0].capitalize()} discount\n({a:.0f}–{b:.0f}% off)" for n, a, b in
+                      zip(disc.index, disc["discount_from_%"], disc["discount_to_%"])], fontsize=8)
+    ax.set_ylim(-4, disc["sales_vs_normal_%"].max() * 1.35)
     ax.set_ylabel("sales vs a normal week, %")
-    ax.set_title(f"Price: deeper discounts, more sales ({label(disc['sales_vs_normal_%'].iloc[-1])} in the deepest group)",
-                 fontsize=10)
-    # right: promotion type
+    ax.set_title("1. Price: large discounts sell more", fontsize=10)
+    ax.set_axisbelow(True)
+    # right: promotions
     pp = price.merge(m[["week_id", "sales_index", "month_of_year"]], on="week_id")
     pr = pp.groupby("promo_type").agg(weeks=("week_id", "size"), uplift=("sales_index", "mean"),
                                       nov=("month_of_year", lambda s: int((s == 11).sum())))
     pr["uplift"] = (pr["uplift"] - 1) * 100
-    names = {"none": "No promotion", "percent_off": "Percent off", "bundle": "Bundle (buy 2 get 1)",
+    names = {"none": "No offer", "percent_off": "Percent off", "bundle": "Bundle (buy 2 get 1)",
              "free_shipping": "Free shipping", "seasonal_sale": "Seasonal sale"}
     pr = pr.loc[["none", "percent_off", "bundle", "free_shipping", "seasonal_sale"]]
     y = np.arange(len(pr))[::-1]
     colors = ["#c4c4c4" if k == "none" else ("#ec4647" if v < 0 else "#257de0") for k, v in zip(pr.index, pr["uplift"])]
     ax2.barh(y, pr["uplift"], color=colors, height=0.6)
     for yi, (k, row) in zip(y, pr.iterrows()):
-        note = " – all in November sale weeks" if row["nov"] == row["weeks"] else ""
+        note = "  ← all in November sale weeks" if row["nov"] == row["weeks"] else ""
         ax2.text(max(row["uplift"], 0) + 1.5, yi, f"{label(row['uplift'])} ({int(row['weeks'])} weeks){note}",
-                 va="center", fontsize=8, color=INK)
-    ax2.axvline(0, color=INK2, linewidth=0.8)
+                 va="center", fontsize=8.5, color=INK)
+    ax2.axvline(0, color=INK2, linewidth=1)
     ax2.set_yticks(y, [names[k] for k in pr.index], fontsize=9)
     ax2.set_xlim(min(pr["uplift"].min(), 0) - 5, pr["uplift"].max() * 1.9)
     ax2.grid(axis="x", color=GRID); ax2.grid(axis="y", visible=False); ax2.set_axisbelow(True)
     ax2.set_xlabel("sales vs a normal week, %")
-    ax2.set_title("Promotions: only the seasonal sale stands out (all in November)", fontsize=10)
-    fig.suptitle(f"Do price and promotions move sales? Yes: deep discounts lift sales (r = {r:.2f}); offers matter only in the sale season",
+    ax2.set_title("2. Offers: small effects, except the November seasonal sale", fontsize=10)
+    fig.suptitle("Do cheaper prices and offers bring more sales? Large discounts do; most offers barely change sales",
                  fontsize=11, fontweight="bold")
-    table(disc.round(1), "11_discount_groups", "Sales by discount level (5 groups of weeks)")
+    fig.text(0.5, -0.04, f"Read: 0% = a normal week. Weeks with a large discount sell {disc['sales_vs_normal_%'].iloc[-1]:.0f}% more. "
+             "The seasonal sale's +72% is mostly the November sale season, which the sale-week flags already cover.",
+             ha="center", fontsize=9, color=INK2)
+    table(disc.round(1), "11_discount_groups", "Sales by discount level (3 groups of weeks)")
     print(f"Correlation of discount rate with sales index: {r:.2f}")
     save(fig, "11_discount")
 

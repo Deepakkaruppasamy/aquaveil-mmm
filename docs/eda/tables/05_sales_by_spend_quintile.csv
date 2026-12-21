@@ -1,6 +1,6 @@
-,group 1,group 2,group 3,group 4,group 5,top weeks in Nov–Dec
-Shopping + PMax (retail media),17.7,18.2,21.8,24.3,37.8,19 of 37
-Facebook,18.1,20.3,20.9,24.5,35.9,19 of 37
-Instagram,19.5,18.8,23.4,23.6,34.5,13 of 37
-Search,24.9,20.3,19.6,21.3,33.5,21 of 37
-Display + Video (YouTube),19.6,19.6,23.7,24.9,32.0,8 of 37
+,weeks,avg_online_spend_cr,avg_sales_cr,nov_dec_weeks,nov_dec_%
+lowest spend,37,0.9,17.6,1,2.7
+low,36,1.2,18.3,5,13.9
+middle,36,1.5,21.6,2,5.6
+high,36,1.7,24.5,5,13.9
+highest spend,37,2.3,37.8,18,48.6

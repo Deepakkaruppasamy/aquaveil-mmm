@@ -201,46 +201,30 @@ def q4_measurable(m):
 def q5_spend_vs_sales(m):
     heading("5. Does more spend mean more sales, or does spend just follow demand?")
     sales = m["net_sales"]
-    online_spend = m[[f"spend_{c}" for c in ONLINE]].sum(axis=1)       # total online ad spend per week
     nov_dec = m["month_of_year"].isin([11, 12])
-    g = pd.qcut(online_spend, 5, labels=False)                          # 5 equal groups of weeks, lowest to highest spend
-    spend_groups = pd.DataFrame({"weeks": g.value_counts().sort_index(),
-                                 "avg_online_spend_cr": online_spend.groupby(g).mean() / CR,
-                                 "avg_sales_cr": sales.groupby(g).mean() / CR,
-                                 "nov_dec_weeks": nov_dec.groupby(g).sum(),
-                                 "nov_dec_%": nov_dec.groupby(g).mean() * 100})
-    spend_groups.index = ["lowest spend", "low", "middle", "high", "highest spend"]
-    names = [f"{n.split()[0].capitalize()}\n₹{s:.1f} cr" for n, s in zip(spend_groups.index, spend_groups["avg_online_spend_cr"])]
-    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(12, 3.8))
-    x = np.arange(5)
-    ax.bar(x, spend_groups["avg_sales_cr"], color=["#9dc8f7"] * 4 + ["#257de0"], width=0.65)
-    for xi, v in zip(x, spend_groups["avg_sales_cr"]):
-        ax.text(xi, v + 0.6, f"₹{v:.0f} cr", ha="center", fontsize=9, color=INK)
-    ax.set_xticks(x, names, fontsize=8); ax.set_ylim(0, spend_groups["avg_sales_cr"].max() * 1.18)
-    ax.set_xlabel("weeks grouped by weekly online ad spend (about 36 weeks per group)", fontsize=8)
+    fig, ax = plt.subplots(figsize=(10, 3.8))
+    x = np.arange(1, 6)
+    ax.axvspan(4.5, 5.5, color="#cce3fd", alpha=0.6, linewidth=0)
+    rows = {}
+    for c in ONLINE:
+        q = pd.qcut(m[f"spend_{c}"], 5, labels=False, duplicates="drop")
+        vals = sales.groupby(q).mean() / CR
+        top = q == q.max()
+        rows[CHANNELS[c][0]] = vals.round(1).to_list() + [f"{int((top & nov_dec).sum())} of {int(top.sum())}"]
+        ax.plot(x[:len(vals)], vals.values, color=CHANNELS[c][1], marker="o", markersize=6,
+                label=f"{CHANNELS[c][0]}: {int((top & nov_dec).sum())} of {int(top.sum())} top weeks in Nov–Dec")
+    lo, hi = ax.get_ylim()
+    ax.text(5, lo + (hi - lo) * 0.05, "top-spend weeks:\nup to half in Nov–Dec", ha="center", va="bottom", fontsize=8, color=INK2)
+    ax.set_xticks(x, ["1\nlowest 20%", "2", "3", "4", "5\nhighest 20%"])
+    ax.set_xlim(0.6, 5.5)
+    ax.set_xlabel("weeks grouped by that channel's spend (about 36 weeks per group)")
     ax.set_ylabel("average weekly sales, ₹ crore")
-    ax.set_title("1. More ad spend, more sales", fontsize=10)
-    ax.set_axisbelow(True)
-    ax2.bar(x, spend_groups["nov_dec_%"], color=["#fbc5a4"] * 4 + ["#f47230"], width=0.65)
-    for xi, v, k in zip(x, spend_groups["nov_dec_%"], spend_groups["nov_dec_weeks"]):
-        ax2.text(xi, v + 1.2, f"{v:.0f}%", ha="center", fontsize=9, color=INK,
-                 bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})
-    share_all = nov_dec.mean() * 100
-    ax2.axhline(share_all, color=INK2, linewidth=1, linestyle="--")
-    ax2.text(-0.45, share_all + 1.5, f"all weeks: {share_all:.0f}%", fontsize=8, color=INK2)
-    ax2.set_xticks(x, names, fontsize=8); ax2.set_ylim(0, spend_groups["nov_dec_%"].max() * 1.22)
-    ax2.set_xlabel("same groups of weeks", fontsize=8)
-    ax2.set_ylabel("weeks in Nov–Dec sale season, %")
-    ax2.set_title("2. But the highest-spend weeks are often the sale season", fontsize=10)
-    ax2.set_axisbelow(True)
-    fig.suptitle("Does more spend mean more sales? Partly: the biggest spend comes when the sale season already lifts sales",
-                 fontsize=11, fontweight="bold")
-    fig.text(0.5, -0.04, f"Read: the highest-spend weeks sell ₹{spend_groups['avg_sales_cr'].iloc[-1]:.0f} crore a week, but "
-             f"{spend_groups['nov_dec_%'].iloc[-1]:.0f}% of them are Nov–Dec sale weeks (vs {share_all:.0f}% of all weeks). "
-             "So the model needs sale-week flags to separate the season from the ads.", ha="center", fontsize=9, color=INK2)
+    ax.legend(fontsize=7.5, loc="upper left", title="Channel (Nov–Dec are 17% of all weeks)", title_fontsize=8)
+    ax.set_title("More spend, more sales? Sales rise slowly, then jump in the top-spend weeks, up to half of which are sale weeks")
+    spend_groups = pd.DataFrame(rows, index=[f"group {i}" for i in range(1, 6)] + ["top weeks in Nov–Dec"]).T
     save(fig, "05_spend_quintiles")
-    table(spend_groups.round(1), "05_sales_by_spend_quintile",
-          "Sales and sale-season weeks by total online ad spend (5 groups of weeks)")
+    table(spend_groups, "05_sales_by_spend_quintile",
+          "Average weekly sales (₹ crore) by spend group (group 5 = top 20% of spend weeks)")
 
 
 def q6_spend_timing(m):

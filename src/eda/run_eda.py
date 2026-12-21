@@ -1,7 +1,7 @@
 """Phase 4 EDA as a script: the same analysis as notebooks/01_eda.ipynb, without a notebook.
 
-Answers the 15 EDA questions for the use case, saves the 13 charts to docs/eda/figures/, the tables to
-docs/eda/tables/ and prints the key numbers. The written insights are in docs/eda/eda_findings.md.
+Answers the 15 EDA questions for the use case, saves the 10 main charts to docs/eda/figures/, the tables to
+docs/eda/tables/ and prints the key numbers. Questions 4, 6, 12, 13 and 14 are answered with tables only. The written insights are in docs/eda/eda_findings.md.
 
 Usage (after make dataset):  make eda   or   python src/eda/run_eda.py
 """
@@ -234,14 +234,6 @@ def q6_spend_timing(m):
     by_month = pd.DataFrame({
         "sales_%": full.groupby("month_of_year")["net_sales"].sum() / full["net_sales"].sum() * 100,
         "online_spend_%": full.groupby("month_of_year")[online].sum().sum(axis=1) / full[online].sum().sum() * 100})
-    fig, ax = plt.subplots(figsize=(10, 3))
-    x = np.arange(1, 13)
-    ax.bar(x - 0.2, by_month["sales_%"], 0.38, color="#257de0", label="share of yearly sales")
-    ax.bar(x + 0.2, by_month["online_spend_%"], 0.38, color="#f47230", label="share of yearly online spend")
-    ax.set_xticks(x, ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])
-    ax.set_ylabel("% of the year"); ax.legend(fontsize=8)
-    ax.set_title("Spend follows demand: November has 17% of sales and 15% of spend (2021–2023)")
-    save(fig, "06_spend_timing")
     table(by_month.round(1), "06_spend_timing_by_month", "Share of yearly sales and online spend by month (2021–2023)")
 
 
@@ -390,7 +382,8 @@ def q13_macro(m):
     heading("13. Which macro factors can the model use?")
     n = len(m)
     macro = ["cpi", "unemployment", "confidence", "interest_rate", "retail_sales", "fuel_price", "covid_stringency"]
-    heatmap(m[macro + ["trend"]].corr(), "13_macro", "Macro factors move with the trend")
+    table(m[macro].corrwith(m["trend"]).rename("correlation_with_trend").round(2).to_frame(), "13_macro_vs_trend",
+          "Correlation of each macro factor with the trend")
     table(vif(m[macro + ["trend"]]).rename("VIF").round(1).to_frame(), "13_macro_vif", "VIF of macro factors and trend")
     tr = m.iloc[: n - HOLDOUT]
     print("COVID stringency is 0 from", m.loc[m["covid_stringency"] == 0, "date"].min().strftime("%d %b %Y"),
@@ -400,16 +393,6 @@ def q13_macro(m):
 
 def q14_outlets(m, outlets):
     heading("14. How is the outlet mix changing?")
-    o = outlets.merge(m[["week_id", "date"]], on="week_id").pivot_table(index="date", columns="outlet_name",
-                                                                       values="sales_share") * 100
-    o = o[["KIRANA", "SUPERMARKET", "QUICK_COMMERCE"]]
-    fig, ax = plt.subplots(figsize=(10, 3))
-    ax.stackplot(o.index, o.T.values, colors=["#257de0", "#f47230", "#00b894"],
-                 labels=["Kirana", "Supermarket", "Quick-commerce"], edgecolor="white", linewidth=0.3)
-    ax.set_ylim(0, 100); ax.set_ylabel("% of net sales")
-    ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3)
-    ax.set_title("Outlet mix: quick-commerce grows from 1% to 5% (synthetic split)")
-    save(fig, "14_outlets")
     table(outlets.merge(m[["week_id", "year"]], on="week_id").pivot_table(index="year", columns="outlet_name",
                                                                           values="sales_share").mul(100).round(1),
           "14_outlet_mix", "Share of net sales by outlet type (%)")
@@ -445,7 +428,6 @@ MAIN_CHARTS = [   # ranked by importance for the use case and the model (docs/ed
     ("02_budget_split", "The budget copies last year", "current plan for the planner"),
     ("01_weekly_sales", "+18% a year growth", "trend input"),
     ("08_channel_correlation", "Can the channels be separated?", "all 8 channels kept; lift test for Facebook"),
-    ("13_macro", "Macro factors move with the trend", "macro factors dropped"),
     ("10_festivals", "Only Diwali has its own effect", "Diwali flag"),
     ("11_discount", "Deeper discounts, higher sales", "discount rate input"),
     ("15_holdout", "The MAPE test weeks have no sale peak", "explains the test result"),
@@ -456,7 +438,7 @@ def main_charts():
     heading("Main charts for the use case and the model (ranked)")
     for rank, (name, finding, model_use) in enumerate(MAIN_CHARTS, 1):
         print(f"{rank:>2}. {name + '.png':<28} {finding:<45} -> {model_use}")
-    print("Background only (no model input): 06_spend_timing.png, 14_outlets.png")
+    print("Answered with tables only (docs/eda/tables/): questions 4, 6, 12, 13 and 14")
 
 
 def main() -> None:
@@ -479,7 +461,7 @@ def main() -> None:
     q15_holdout(m)
     main_charts()
     heading("Done")
-    print("13 charts in docs/eda/figures/, tables in docs/eda/tables/; insights and decisions: docs/eda/eda_findings.md")
+    print("10 charts in docs/eda/figures/, tables in docs/eda/tables/; insights and decisions: docs/eda/eda_findings.md")
 
 
 if __name__ == "__main__":

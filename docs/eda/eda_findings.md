@@ -1,6 +1,6 @@
 # EDA findings (Phase 4)
 
-Notebook: [`notebooks/01_eda.ipynb`](../../notebooks/01_eda.ipynb), runs in VS Code or [Google Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb) ([setup](../../README.md#running-the-notebooks)). Script (no notebook): [`src/eda/run_eda.py`](../../src/eda/run_eda.py), run with `make eda` or `python src/eda/run_eda.py`; it makes the same charts and saves the tables to [`tables/`](tables/). Data: `aquaveil_india` (15 Conjura brands, zone India, INR, 182 weeks, 23 Nov 2020 – 19 May 2024). Channels marked * and the outlet split are synthetic.
+Notebook: [`notebooks/01_eda.ipynb`](../../notebooks/01_eda.ipynb), runs in VS Code or [Google Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb) ([setup](../../README.md#running-the-notebooks)). Script (no notebook): [`src/eda/run_eda.py`](../../src/eda/run_eda.py), run with `make eda` or `python src/eda/run_eda.py`; it makes the same 10 charts and saves the tables to [`tables/`](tables/). Data: `aquaveil_india` (15 Conjura brands, zone India, INR, 182 weeks, 23 Nov 2020 – 19 May 2024). Channels marked * and the outlet split are synthetic.
 
 ## Insights for the use case
 
@@ -26,7 +26,7 @@ Figures: [`docs/eda/figures/`](figures/).
 
 ## Main charts for the use case and the model
 
-11 of the 13 charts carry the analysis, ranked by how much they matter for the use case and the model. Charts 6 (spend timing by month) and 14 (outlet mix) are kept as background: neither gives a model input.
+These 10 charts carry the analysis, ranked by how much they matter for the use case and the model. Questions 4, 6, 12, 13 and 14 are answered with tables in [`tables/`](tables/) (no chart).
 
 | Rank | Chart | Use case: what it answers | Model: what it gives |
 |---|---|---|---|
@@ -37,12 +37,11 @@ Figures: [`docs/eda/figures/`](figures/).
 | 5 | [2 – Budget split by year](figures/02_budget_split.png) | The budget copies last year | **Current plan** (last 52 weeks, ₹112 crore) for the planner to beat |
 | 6 | [1 – Weekly net sales](figures/01_weekly_sales.png) | Business size and **+18% a year** growth | **Trend** input, so growth is not credited to ads |
 | 7 | [8 – Channel correlation](figures/08_channel_correlation.png) | Can the channels be separated? | All 8 channels kept (VIF ≤ 3); Facebook anchored with the **lift test** |
-| 8 | [13 – Macro factors](figures/13_macro.png) | Can economic factors (inflation, unemployment, confidence, interest rate, fuel price, COVID) explain sales? | **Dropped**: they move with the trend (r 0.84–0.99, VIF up to 74), so the trend covers them and the model stays stable |
-| 9 | [10 – Festival weeks](figures/10_festivals.png) | Festivals are a named driver | **Diwali flag**; general festival flag dropped |
-| 10 | [11 – Discounts and sales](figures/11_discount.png) | Price is a named driver | **Discount rate** input |
-| 11 | [15 – The test period](figures/15_holdout.png) | Success criterion: MAPE ≤ 10% on the last 12 weeks | Explains the test result (no sale peak in those weeks) |
+| 8 | [10 – Festival weeks](figures/10_festivals.png) | Festivals are a named driver | **Diwali flag**; general festival flag dropped |
+| 9 | [11 – Discounts and sales](figures/11_discount.png) | Price is a named driver | **Discount rate** input |
+| 10 | [15 – The test period](figures/15_holdout.png) | Success criterion: MAPE ≤ 10% on the last 12 weeks | Explains the test result (no sale peak in those weeks) |
 
-Ranks 1–4 shape the model most: they separate real ad effects from the season and the sale weeks, which makes the ROI estimates trustworthy. Ranks 5–8 set up the planner and keep the inputs clean; ranks 9–11 cover the other drivers named in the use case and the test.
+Ranks 1–4 shape the model most: they separate real ad effects from the season and the sale weeks, which makes the ROI estimates trustworthy. Ranks 5–7 set up the planner and show the channels can be separated; ranks 8–10 cover the other drivers named in the use case and the test.
 
 ## Dataset readiness check for feature engineering
 

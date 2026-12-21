@@ -90,7 +90,7 @@ make lift                      # measure the Meta lift evidence
 make check-data                # run the 134 data checks (11 quality dimensions) and write the quality report
 make er-simple validate-er     # render the final ER diagram and check its keys
 make dictionary                # data dictionary and SQL for the final ER
-make eda                       # Phase 4 EDA as a script: 13 charts and 15 tables (same as the EDA notebook)
+make eda                       # Phase 4 EDA as a script: 10 charts and 17 tables (same as the EDA notebook)
 make features                  # Phase 4: model-ready features (data/processed/aquaveil_india/features/)
 make evaluate-features         # forecast test of each feature group
 make check-features            # 21 feature checks (leakage, scaling, encoding, VIF)
@@ -119,7 +119,7 @@ Every phase is a set of plain Python scripts. Run them from the repository folde
 |---|---|---|---|
 | 2 Data | `cd src/data`, then `python build_tables.py`, `python build_external.py`, `python generate_synthetic.py`, `python build_dataset.py`, `python build_lift_evidence.py`, then `cd ../..` | `make dataset`, `make lift` | `data/processed/aquaveil_india/` (not in Git) |
 | 3 Validation | `cd src/data`, then `python validate_data.py`, then `cd ../..` | `make check-data` | `docs/data/data_quality_report_aquaveil_india.md` |
-| 4 EDA | `python src/eda/run_eda.py` | `make eda` | 13 charts in `docs/eda/figures/`, 15 tables in `docs/eda/tables/` |
+| 4 EDA | `python src/eda/run_eda.py` | `make eda` | 10 charts in `docs/eda/figures/`, 17 tables in `docs/eda/tables/` |
 | 4 Features | `python src/features/build_features.py` | `make features` | `data/processed/aquaveil_india/features/`, `docs/features/` |
 | | `python src/features/evaluate_features.py` | `make evaluate-features` | `docs/features/feature_selection_mape.csv` |
 | | `python src/features/check_features.py` | `make check-features` | `docs/features/feature_checks.md` |

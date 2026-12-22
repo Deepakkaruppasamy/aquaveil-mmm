@@ -51,6 +51,12 @@ NOT_SHOWN = "Not shown: Google PMax, a campaign type that runs across many chann
 DIVERGING = LinearSegmentedColormap.from_list("bwr_soft", ["#257de0", "#efefef", "#ec4647"])
 
 
+def chart_title(ax, name, story):
+    """Topic name on top, the story in one line below it."""
+    ax.set_title(name, fontsize=15, pad=24)
+    ax.text(0.5, 1.025, story, transform=ax.transAxes, ha="center", va="bottom", fontsize=10, color=INK2)
+
+
 def save(fig, name):
     fig.tight_layout()
     FIG_DIR.mkdir(parents=True, exist_ok=True)
@@ -126,7 +132,7 @@ def agency_claims(m):
 
 
 def q1_agency_claims(m):
-    heading("1. Why do agency ROI claims add up to more than the real effect?")
+    heading("1. Agency Claims: why do agency ROI claims add up to more than the real effect?")
     tab = agency_claims(m)
     channels = tab.drop(index=PMAX)
     total = channels["claimed_share_of_sales_%"].sum()
@@ -142,7 +148,7 @@ def q1_agency_claims(m):
             ax.text(xi, v + 0.6, "0" if v == 0 else f"{v:.1f}" if v < 1 else f"{v:.0f}", ha="center", fontsize=8, color=INK)
     ax.set_xticks(x, [lbl.replace(" (", "\n(") for lbl in channels.index], fontsize=8)
     ax.set_ylabel("%")
-    ax.set_title(f"Each channel claims the same seasonal lift: claims add up to {total:.0f}% of all sales")
+    chart_title(ax, "Agency Claims", f"Each channel claims the same seasonal lift: claims add up to {total:.0f}% of all sales")
     pmax_share = tab.loc[PMAX, "share_of_spend_%"]
     ax.text(0, -0.34, "* synthetic data.  TV: sales were not higher in TV weeks, so its claim is 0.\n"
             f"Not shown: Google PMax ({pmax_share:.0f}% of ad spend), a campaign type that runs across many channels.",
@@ -152,7 +158,7 @@ def q1_agency_claims(m):
 
 
 def q2_season(m):
-    heading("2. How strong is the year-end season?")
+    heading("2. Seasonality: how strong is the year-end season?")
     sales = m["net_sales"]
     # Week counted from 1 January, so Black Friday is week 47 every year (by ISO number it is week 48 in 2020)
     week = ((m["date"].dt.dayofyear - 1) // 7 + 1).rename("week")
@@ -172,7 +178,7 @@ def q2_season(m):
     ax.set_yticks([0, 1, 2, 3], ["0", "normal week", "2 times\nnormal", "3 times\nnormal"])
     ax.set_ylim(0, 3.4); ax.set_xlim(0, 55)
     ax.set_ylabel("weekly sales compared\nwith a normal week")
-    ax.set_title("Sales are near normal all year, except the Black Friday sale in late November")
+    chart_title(ax, "Seasonality", "Sales are near normal all year, except the Black Friday sale in late November")
     ax.legend(fontsize=8, loc="upper left")
     ax.text(0, -0.17, "Normal week = the middle (median) sales of the 13 weeks around it, so the brand's growth does not affect it.",
             transform=ax.transAxes, fontsize=8, color=INK2)
@@ -185,7 +191,7 @@ def q2_season(m):
 
 
 def q3_carry_over(m):
-    heading("3. How long does an ad keep working (carry-over)?")
+    heading("3. Carry-over (Adstock): how long does an ad keep working (carry-over)?")
     lags = range(0, 7)
     lag_corr = pd.DataFrame({CHANNELS[c][0]: [m["sales_index"].corr(rel(m[f"spend_{c}"]).shift(L)) for L in lags]
                              for c in ONLINE}, index=list(lags))
@@ -204,7 +210,7 @@ def q3_carry_over(m):
     ax.set_xticks(range(4), ["same week\nas the ad", "1 week later", "2 weeks later", "3 weeks later"]); ax.set_xlim(-0.3, 3.6)
     ax.set_yticks([0, 0.2, 0.4, 0.6], ["no link", "0.2", "0.4", "0.6"]); ax.set_ylim(-0.25, 0.75)
     ax.set_ylabel("link between ad spend\nand sales")
-    ax.set_title("Shopping and Search ads work in the same week; Facebook and Instagram seem to work 1–2 weeks longer")
+    chart_title(ax, "Carry-over (Adstock)", "Shopping and Search ads work in the same week; Facebook and Instagram seem to work 1–2 weeks longer")
     ax.legend(fontsize=8.5, ncol=2)
     fig.tight_layout()
     fig.text(0.02, -0.05, "Link = correlation: 0 is no link, 1 is a perfect link.  " + NOT_SHOWN, fontsize=8, color=INK2)
@@ -213,7 +219,7 @@ def q3_carry_over(m):
 
 
 def q4_spend_vs_sales(m):
-    heading("4. Does more spend mean more sales, or does spend just follow demand?")
+    heading("4. Saturation (Spend vs Sales): does more spend mean more sales, or does spend just follow demand?")
     sales = m["net_sales"]
     nov_dec = m["month_of_year"].isin([11, 12])
     fig, ax = plt.subplots(figsize=(10, 4.4))
@@ -234,18 +240,18 @@ def q4_spend_vs_sales(m):
     ax.set_yticks([0, 10, 20, 30, 40], ["0", "₹10 crore", "₹20 crore", "₹30 crore", "₹40 crore"]); ax.set_ylim(0, 42)
     ax.set_ylabel("average weekly sales")
     ax.legend(fontsize=8.5, loc="upper left", ncol=2)
-    ax.set_title("Sales jump only in the highest-spend weeks, and many of those are in the Nov–Dec sale season")
+    chart_title(ax, "Saturation (Spend vs Sales)", "Sales jump only in the highest-spend weeks, and many of those are in the Nov–Dec sale season")
     spend_groups = pd.DataFrame(rows, index=[f"group {i}" for i in range(1, 6)] + ["top weeks in Nov–Dec"]).T
     fig.tight_layout()
     fig.text(0.02, -0.08, f"Weeks are sorted by each channel's ad spend into 5 equal groups. Nov–Dec weeks among the 37 highest-spend weeks: "
              f"{', '.join(in_sale)}.\n" + NOT_SHOWN, fontsize=8, color=INK2)
-    save(fig, "04_spend_quintiles")
+    save(fig, "04_saturation")
     table(spend_groups, "04_sales_by_spend_quintile",
           "Average weekly sales (₹ crore) by spend group (group 5 = top 20% of spend weeks)")
 
 
 def q5_budget_split(m):
-    heading("5. How is the budget split today, and does it copy last year?")
+    heading("5. Budget Split: how is the budget split today, and does it copy last year?")
     n = len(m)
     split = pd.DataFrame({str(y): shares(m[m["year"] == y]) for y in [2021, 2022, 2023]})
     split["2024 (Jan–May)"] = shares(m[m["year"] == 2024])   # data ends in May 2024
@@ -264,7 +270,7 @@ def q5_budget_split(m):
         left += row.values
     ax.invert_yaxis(); ax.set_xlim(0, 100); ax.grid(False)
     ax.set_xticks([0, 25, 50, 75, 100], ["0%", "25%", "half of the\nad budget", "75%", "full ad\nbudget"])
-    ax.set_title("How the ad budget is split: Shopping falls as its money moves to PMax (the empty part on the right)")
+    chart_title(ax, "Budget Split", "How the ad budget is split: Shopping falls as its money moves to PMax (the empty part on the right)")
     ax.legend(ncol=4, fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, -0.17))
     pmax = [m.loc[m["year"] == y, PMAX_SPEND].sum() / m.loc[m["year"] == y, ALL_SPEND].sum().sum() * 100 for y in [2022, 2023, 2024]]
     fig.tight_layout()
@@ -275,7 +281,7 @@ def q5_budget_split(m):
 
 
 def q6_size_and_growth(m):
-    heading("6. How big is the business, and how fast is it growing?")
+    heading("6. Sales Growth: how big is the business, and how fast is it growing?")
     sales = m["net_sales"]
     yr = m.groupby("year").agg(weeks=("week_id", "size"), net_sales=("net_sales", "sum"))
     yr["ad_spend"] = m.groupby("year")[ALL_SPEND].sum().sum(axis=1)
@@ -301,12 +307,12 @@ def q6_size_and_growth(m):
     ax.set_yticks([0, 20, 40, 60, 80, 100, 120], ["0"] + [f"₹{v} crore" for v in range(20, 121, 20)]); ax.set_ylim(0, 146)
     ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=(1, 7))); ax.xaxis.set_major_formatter(mdates.DateFormatter("%b\n%Y"))
     ax.set_ylabel("sales in one week")
-    ax.set_title("The business grows almost 20% a year, with one big sale peak every November")
+    chart_title(ax, "Sales Growth", "The business grows almost 20% a year, with one big sale peak every November")
     save(fig, "06_weekly_sales")
 
 
 def q7_channel_correlation(m):
-    heading("7. Do channels move together so much that they cannot be separated?")
+    heading("7. Channel Correlation: do channels move together so much that they cannot be separated?")
     corr = m[SPEND].corr()
     corr.index = corr.columns = [CHANNELS[c.replace("spend_", "")][0].split(" (")[0].replace("Display + Video", "YouTube") for c in SPEND]
     low = corr.where(np.tril(np.ones(corr.shape, dtype=bool), -1)).iloc[1:, :-1]     # each pair once, without the 1.00 diagonal
@@ -325,7 +331,7 @@ def q7_channel_correlation(m):
             "near 1 (red): the two spends rise and fall together\n"
             "near 0 (grey): not linked\n"
             "near −1 (blue): one rises when the other falls", fontsize=9.5, color=INK, va="center", linespacing=1.6)
-    ax.set_title(f"{b} and {a} spend rise together the most ({low.loc[a, b]:.2f}), but no two channels move exactly together")
+    chart_title(ax, "Channel Correlation", f"{b} and {a} spend rise together the most ({low.loc[a, b]:.2f}), but no two channels move exactly together")
     fig.tight_layout()
     fig.text(0.02, -0.03, "* synthetic data.  " + NOT_SHOWN, fontsize=8, color=INK2)
     save(fig, "07_channel_correlation")
@@ -335,7 +341,7 @@ def q7_channel_correlation(m):
 
 
 def q8_festivals(m, festivals):
-    heading("8. Which Indian festivals actually move sales?")
+    heading("8. Festivals: which Indian festivals actually move sales?")
     f = festivals.merge(m[["week_id", "sales_index"]], on="week_id")
     fest = f.groupby("festival_name")["sales_index"].agg(["mean", "count"])
     fest["uplift_%"] = (fest["mean"] - 1) * 100
@@ -354,7 +360,7 @@ def q8_festivals(m, festivals):
     ax.set_xticks([-20, -10, 0, 10, 20, 30, 40], ["20% less", "10% less", "normal\nweek", "10% more", "20% more", "30% more", "40% more"], fontsize=9)
     ax.set_xlim(-26, 66); ax.tick_params(axis="y", labelsize=9)
     ax.set_xlabel("sales in the festival week compared with a normal week")
-    ax.set_title("Most festival weeks have near-normal sales; no festival clearly lifts sales on its own")
+    chart_title(ax, "Festivals", "Most festival weeks have near-normal sales; no festival clearly lifts sales on its own")
     fig.tight_layout()
     fig.text(0.02, -0.03, "Each bar is the average of 3–4 years (Maha Shivratri: 1 year). Grey band = within 6% of a normal week.", fontsize=8, color=INK2)
     save(fig, "08_festivals")
@@ -369,7 +375,7 @@ def q8_festivals(m, festivals):
 
 
 def q9_price_promotions(m, price):
-    heading("9. Do price and promotions move sales?")
+    heading("9. Price and Promotions: do price and promotions move sales?")
     pp = price.merge(m[["week_id", "date", "sales_index", "month_of_year"]], on="week_id")
     promo = pp.groupby("promo_type").agg(weeks=("week_id", "size"), sales_vs_normal=("sales_index", "mean"),
                                          november_weeks=("month_of_year", lambda s: int((s == 11).sum())))
@@ -397,7 +403,7 @@ def q9_price_promotions(m, price):
                       zip(disc.index, disc["discount_from_%"], disc["discount_to_%"])], fontsize=9.5)
     ax.set_yticks([0, 5, 10, 15, 20], ["normal\nweek", "5% more", "10% more", "15% more", "20% more"]); ax.set_ylim(-1, 21)
     ax.set_ylabel("sales compared\nwith a normal week")
-    ax.set_title(f"Large discounts seem to add {disc['sales_vs_normal_%'].iloc[-1]:.0f}% to sales, but most of that is the November sale "
+    chart_title(ax, "Price and Promotions", f"Large discounts seem to add {disc['sales_vs_normal_%'].iloc[-1]:.0f}% to sales, but most of that is the November sale "
                  f"({label(disc['without_nov_dec_%'].iloc[-1])} without it)")
     ax.legend(fontsize=9, loc="upper left")
     fig.tight_layout()
@@ -409,7 +415,7 @@ def q9_price_promotions(m, price):
 
 
 def q10_holdout(m):
-    heading("10. Are the last 12 weeks (the MAPE test) like the training weeks?")
+    heading("10. Test Period (Holdout): are the last 12 weeks (the MAPE test) like the training weeks?")
     n = len(m)
     tr, ho = m.iloc[: n - HOLDOUT], m.iloc[n - HOLDOUT:]
     cmp_ = pd.DataFrame({"train_mean": tr[ALL_SPEND].mean() / CR, "holdout_mean": ho[ALL_SPEND].mean() / CR})
@@ -434,7 +440,7 @@ def q10_holdout(m):
     ax.xaxis.set_major_locator(mdates.MonthLocator()); ax.xaxis.set_major_formatter(mdates.DateFormatter("%b\n%Y"))
     ax.set_yticks([0, 20, 40, 60, 80, 100, 120], ["0"] + [f"₹{v} crore" for v in range(20, 121, 20)]); ax.set_ylim(0, 142)
     ax.set_ylabel("sales in one week")
-    ax.set_title("The model is tested on 12 normal weeks: a fair test for usual sales, but not for the November peak")
+    chart_title(ax, "Test Period (Holdout)", "The model is tested on 12 normal weeks: a fair test for usual sales, but not for the November peak")
     fig.tight_layout()
     fig.text(0.02, -0.04, "A small brand (0.9% of sales) stops selling in the second test week.", fontsize=8, color=INK2)
     save(fig, "10_holdout")
@@ -444,7 +450,7 @@ INSIGHTS = [   # numbered by importance for the use case and the model (docs/eda
     ("01_agency_claims", "Agency-style claims add up to 72% of sales", "estimate all channels together"),
     ("02_season", "Black Friday ~2.7x, Cyber Week ~1.5x", "Black Friday, Cyber Week, November build-up flags"),
     ("03_carry_over", "How long each channel's effect lasts", "adstock priors per channel"),
-    ("04_spend_quintiles", "Spend rises when demand is already high", "sale-week flags"),
+    ("04_saturation", "Spend rises when demand is already high", "sale-week flags"),
     ("05_budget_split", "Shopping money moved to PMax; others change slowly", "current plan for the planner"),
     ("06_weekly_sales", "+18% a year growth", "trend input"),
     ("07_channel_correlation", "The channels can be separated", "all 8 channels kept; lift test for Facebook"),

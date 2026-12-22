@@ -57,7 +57,7 @@ Dataset **aquaveil_india**: 15 Conjura brands combined into one zone, **India**,
 
 ```
 aquaveil-mmm/
-├── data/            raw/ interim/ synthetic/ processed/ (not in Git; see data/README.md)
+├── data/            raw/ interim/ synthetic/ processed/ for the final dataset aquaveil_india (see data/README.md)
 ├── docs/            brief, sourcing note, schema/ (ER diagram, design doc, dictionary, SQL, change log; earlier/),
 │                    data/ (quality reports, synthetic assumptions, brand and zone choice), eda/, features/, model/
 ├── src/schema/      ER diagram, key check, data dictionary and SQL generator
@@ -78,6 +78,8 @@ aquaveil-mmm/
 ```
 
 ## Quick start
+
+The raw and processed data are in the repository (`data/`), so after a clone the EDA, features and model can be run directly. The lines from `make data` to `make lift` are only needed to rebuild the data from its sources.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: see "Running the notebooks" below

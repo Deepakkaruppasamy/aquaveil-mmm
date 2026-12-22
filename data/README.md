@@ -1,10 +1,10 @@
 # Data
 
-Raw data is **not committed** to Git. Download it with:
+The raw and processed files of the final dataset (`aquaveil_india`, about 37 MB) are in Git, so a clone is ready to use. To download the raw Conjura file again from its source: `bash scripts/download_data.sh`.
 
-```bash
-bash scripts/download_data.sh
-```
+**Real or generated:** `raw/` holds real public data. `synthetic/` is generated and is not real market data; `processed/` combines both (see the source of each table below).
+
+**Attribution:** the Conjura data is by Anthony Anderson (CC BY 4.0). `raw/conjura_mmm_data.csv` is unchanged; `interim/` and `processed/` are adapted from it: 15 brands selected, summed by week and converted to INR. The files in `raw/external/` come from FRED (exchange rates; OECD price index and interest rate for India), the Oxford COVID-19 Government Response Tracker, and official Indian releases (DoPT, PLFS, RBI, PPAC); each source keeps its own terms.
 
 | Folder | Contents |
 |---|---|

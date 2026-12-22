@@ -119,7 +119,8 @@ def shares(frame):
     return s / s.sum() * 100
 
 
-CLAIMS = {"google_shopping": "Shopping", "google_pmax": "PMax (campaign type)",   # PMax is a campaign type: shown on its own
+PMAX = "PMax (campaign type)"   # runs across many channels, so it is in the table but not in the chart or the total
+CLAIMS = {"google_shopping": "Shopping", "google_pmax": PMAX,
           **{c: v[0] for c, v in CHANNELS.items() if c != "google_shopping_pmax"}}
 
 
@@ -138,22 +139,25 @@ def agency_claims(m):
 def q1_agency_claims(m):
     heading("1. Why do agency ROI claims add up to more than the real effect?")
     tab = agency_claims(m)
-    total = tab["claimed_share_of_sales_%"].sum()
+    channels = tab.drop(index=PMAX)
+    total = channels["claimed_share_of_sales_%"].sum()
     table(tab.round(1), "01_agency_claims", "High-spend vs low-spend weeks: what each channel would claim")
     print(f"Together the channels claim {total:.0f}% of all sales — as if only {100 - total:.0f}% would "
           "happen without ads.")
     fig, ax = plt.subplots(figsize=(10, 3.6))
-    x = np.arange(len(tab))
+    x = np.arange(len(channels))
     for dx, col, color, lbl in [(-0.2, "share_of_spend_%", "#9dc8f7", "share of ad spend"),
                                 (0.2, "claimed_share_of_sales_%", "#257de0", "claimed share of all sales")]:
-        ax.bar(x + dx, tab[col], 0.38, color=color, label=lbl)
-        for xi, v in zip(x + dx, tab[col]):
+        ax.bar(x + dx, channels[col], 0.38, color=color, label=lbl)
+        for xi, v in zip(x + dx, channels[col]):
             ax.text(xi, v + 0.6, "0" if v == 0 else f"{v:.1f}" if v < 1 else f"{v:.0f}", ha="center", fontsize=8, color=INK)
-    ax.set_xticks(x, [lbl.replace(" (", "\n(") for lbl in tab.index], fontsize=8)
+    ax.set_xticks(x, [lbl.replace(" (", "\n(") for lbl in channels.index], fontsize=8)
     ax.set_ylabel("%")
     ax.set_title(f"Each channel claims the same seasonal lift: claims add up to {total:.0f}% of all sales")
-    ax.text(0, -0.27, "* synthetic data.  TV: sales were not higher in TV weeks, so its claim is 0.", transform=ax.transAxes,
-            fontsize=8, color=INK2)
+    pmax_share = tab.loc[PMAX, "share_of_spend_%"]
+    ax.text(0, -0.34, "* synthetic data.  TV: sales were not higher in TV weeks, so its claim is 0.\n"
+            f"Not shown: Google PMax ({pmax_share:.0f}% of ad spend), a campaign type that runs across many channels.",
+            transform=ax.transAxes, fontsize=8, color=INK2)
     ax.legend(fontsize=8)
     save(fig, "01_agency_claims")
 
@@ -388,7 +392,7 @@ def q10_holdout(m):
 
 
 INSIGHTS = [   # numbered by importance for the use case and the model (docs/eda/eda_findings.md)
-    ("01_agency_claims", "Agency-style claims add up to 90% of sales", "estimate all channels together"),
+    ("01_agency_claims", "Agency-style claims add up to 72% of sales", "estimate all channels together"),
     ("02_season", "Black Friday ~2.8x, Cyber Week ~1.8x", "Black Friday, Cyber Week, November build-up flags"),
     ("03_carry_over", "How long each channel's effect lasts", "adstock priors per channel"),
     ("04_spend_quintiles", "Spend rises when demand is already high", "sale-week flags"),

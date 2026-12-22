@@ -24,9 +24,10 @@ def test_rel_removes_level():
     assert np.allclose(r.iloc[:20], 1.0) and np.allclose(r.iloc[-20:], 1.0)   # same value as its neighbours = 1
 
 
-def test_channel_setup_matches_model():
+def test_channel_setup():
     assert len(E.CHANNELS) == 8 and len(E.ONLINE) == 5
     assert E.SPEND == [f"spend_{c}" for c in E.CHANNELS]
+    assert not any("pmax" in c for c in E.CHANNELS) and E.PMAX_SPEND in E.ALL_SPEND     # PMax only in the totals
 
 
 def test_agency_claims_pmax_separate_and_not_negative():

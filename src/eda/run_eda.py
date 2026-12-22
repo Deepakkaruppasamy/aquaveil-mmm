@@ -104,6 +104,11 @@ def load():
     m["date"], m["year"] = m["week_start_date"], m["week_start_date"].dt.year
     # Sales relative to its own 13-week neighbourhood: removes growth so weekly ups and downs can be compared
     m["sales_index"] = m["net_sales"] / m["net_sales"].rolling(13, center=True, min_periods=5).median()
+    # Shopping and PMax separately (insight 1); the model uses their sum, spend_google_shopping_pmax
+    media = pd.read_csv(TABLES / "fact_media.csv").merge(pd.read_csv(TABLES / "dim_channel.csv"), on="channel_id")
+    for name in ["GOOGLE_SHOPPING", "GOOGLE_PMAX"]:
+        weekly = media[media["channel_name"] == name].groupby("week_id")["spend"].sum()
+        m[f"spend_{name.lower()}"] = m["week_id"].map(weekly).fillna(0.0)
     festivals = pd.read_csv(TABLES / "dim_festival.csv")
     price = pd.read_csv(TABLES / "fact_price_promotion.csv")
     return m, festivals, price
@@ -114,27 +119,41 @@ def shares(frame):
     return s / s.sum() * 100
 
 
-def q1_agency_claims(m):
-    heading("1. Why do agency ROI claims add up to more than the real effect?")
-    sales = m["net_sales"]
-    claims = {}
-    for c in CHANNELS:
+CLAIMS = {"google_shopping": "Shopping", "google_pmax": "PMax (campaign type)",   # PMax is a campaign type: shown on its own
+          **{c: v[0] for c, v in CHANNELS.items() if c != "google_shopping_pmax"}}
+
+
+def agency_claims(m):
+    """Share of spend and claimed share of sales (%): sales in high-spend weeks minus low-spend weeks."""
+    sales, rows = m["net_sales"], {}
+    total = sum(m[f"spend_{c}"].sum() for c in CLAIMS)
+    for c, label in CLAIMS.items():
         s = m[f"spend_{c}"]
         high = s > 0 if (s > 0).mean() < 0.5 else s > s.median()     # on/off channels: on-weeks are "high"
-        claims[c] = (sales[high].mean() - sales[~high].mean()) * high.sum()
-    claims = pd.Series(claims) / sales.sum() * 100
-    tab = pd.DataFrame({"share_of_spend_%": shares(m).values, "claimed_share_of_sales_%": claims.values},
-                       index=[CHANNELS[c][0] for c in CHANNELS]).round(1)
-    table(tab, "01_agency_claims", "High-spend vs low-spend weeks: what each channel would claim")
-    print(f"Together the channels claim {claims.sum():.0f}% of all sales — as if only {100-claims.sum():.0f}% would "
+        diff = (sales[high].mean() - sales[~high].mean()) * high.sum() / sales.sum() * 100
+        rows[label] = [s.sum() / total * 100, diff, max(diff, 0.0)]     # no agency claims lost sales: lowest claim is 0
+    return pd.DataFrame(rows, index=["share_of_spend_%", "sales_difference_%", "claimed_share_of_sales_%"]).T
+
+
+def q1_agency_claims(m):
+    heading("1. Why do agency ROI claims add up to more than the real effect?")
+    tab = agency_claims(m)
+    total = tab["claimed_share_of_sales_%"].sum()
+    table(tab.round(1), "01_agency_claims", "High-spend vs low-spend weeks: what each channel would claim")
+    print(f"Together the channels claim {total:.0f}% of all sales — as if only {100 - total:.0f}% would "
           "happen without ads.")
-    fig, ax = plt.subplots(figsize=(10, 3.2))
+    fig, ax = plt.subplots(figsize=(10, 3.6))
     x = np.arange(len(tab))
-    ax.bar(x - 0.2, tab["share_of_spend_%"], 0.38, color="#9dc8f7", label="share of ad spend")
-    ax.bar(x + 0.2, tab["claimed_share_of_sales_%"], 0.38, color="#257de0", label="claimed share of all sales")
+    for dx, col, color, lbl in [(-0.2, "share_of_spend_%", "#9dc8f7", "share of ad spend"),
+                                (0.2, "claimed_share_of_sales_%", "#257de0", "claimed share of all sales")]:
+        ax.bar(x + dx, tab[col], 0.38, color=color, label=lbl)
+        for xi, v in zip(x + dx, tab[col]):
+            ax.text(xi, v + 0.6, "0" if v == 0 else f"{v:.1f}" if v < 1 else f"{v:.0f}", ha="center", fontsize=8, color=INK)
     ax.set_xticks(x, [lbl.replace(" (", "\n(") for lbl in tab.index], fontsize=8)
-    ax.axhline(0, color=INK2, linewidth=0.8); ax.set_ylabel("%")
-    ax.set_title(f"Each channel claims the same seasonal lift: claims add up to {claims.sum():.0f}% of all sales")
+    ax.set_ylabel("%")
+    ax.set_title(f"Each channel claims the same seasonal lift: claims add up to {total:.0f}% of all sales")
+    ax.text(0, -0.27, "* synthetic data.  TV: sales were not higher in TV weeks, so its claim is 0.", transform=ax.transAxes,
+            fontsize=8, color=INK2)
     ax.legend(fontsize=8)
     save(fig, "01_agency_claims")
 
@@ -369,7 +388,7 @@ def q10_holdout(m):
 
 
 INSIGHTS = [   # numbered by importance for the use case and the model (docs/eda/eda_findings.md)
-    ("01_agency_claims", "Agency-style claims add up to 84% of sales", "estimate all channels together"),
+    ("01_agency_claims", "Agency-style claims add up to 90% of sales", "estimate all channels together"),
     ("02_season", "Black Friday ~2.8x, Cyber Week ~1.8x", "Black Friday, Cyber Week, November build-up flags"),
     ("03_carry_over", "How long each channel's effect lasts", "adstock priors per channel"),
     ("04_spend_quintiles", "Spend rises when demand is already high", "sale-week flags"),

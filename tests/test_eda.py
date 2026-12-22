@@ -29,6 +29,17 @@ def test_channel_setup_matches_model():
     assert E.SPEND == [f"spend_{c}" for c in E.CHANNELS]
 
 
+def test_agency_claims_pmax_separate_and_not_negative():
+    n = 40
+    m = pd.DataFrame({f"spend_{c}": np.r_[np.ones(n // 2), np.full(n // 2, 2.0)] for c in E.CLAIMS})
+    m["spend_tv"] = np.r_[np.ones(10), np.zeros(n - 10)]                 # TV runs only in the low-sales weeks
+    m["net_sales"] = np.r_[np.full(n // 2, 10.0), np.full(n // 2, 20.0)]
+    t = E.agency_claims(m)
+    assert {"Shopping", "PMax (campaign type)"} <= set(t.index) and len(t) == 9
+    assert t.loc["TV*", "sales_difference_%"] < 0 and t.loc["TV*", "claimed_share_of_sales_%"] == 0
+    assert np.isclose(t["share_of_spend_%"].sum(), 100)
+
+
 def test_ten_insights_numbered_in_order():
     names = [n for n, _, _ in E.INSIGHTS]
     assert [n[:2] for n in names] == [f"{k:02d}" for k in range(1, 11)]

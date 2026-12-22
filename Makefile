@@ -50,7 +50,7 @@ lift:       ## Measure the Meta lift evidence from brand f7e5ba (data/processed/
 check-data: ## Run 134 data-quality checks (11 dimensions); fails on any error; write docs/data/data_quality_report_$(DATA_BRAND).md
 	cd src/data && $(PY) validate_data.py
 
-eda:        ## Phase 4 EDA without a notebook: 13 charts (docs/eda/figures) and tables (docs/eda/tables)
+eda:        ## Phase 4 EDA without a notebook: 10 charts (docs/eda/figures) and tables (docs/eda/tables)
 	$(PY) src/eda/run_eda.py
 
 features:   ## Phase 4: build model-ready features (data/processed/<dataset>/features, docs/features/feature_dictionary.csv)

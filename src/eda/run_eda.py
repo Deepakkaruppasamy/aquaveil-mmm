@@ -1,7 +1,7 @@
 """Phase 4 EDA as a script: the same analysis as notebooks/01_eda.ipynb, without a notebook.
 
-Answers the 15 EDA questions for the use case, saves the 13 charts to docs/eda/figures/, the tables to
-docs/eda/tables/ and prints the key numbers. The written insights are in docs/eda/eda_findings.md.
+Answers the 15 EDA questions for the use case, saves the 10 main charts to docs/eda/figures/, the tables to
+docs/eda/tables/ and prints the key numbers. Questions 4, 6, 12, 13 and 14 are answered with tables only. The written insights are in docs/eda/eda_findings.md.
 
 Usage (after make dataset):  make eda   or   python src/eda/run_eda.py
 """
@@ -140,10 +140,10 @@ def q2_budget_split(m):
     heading("2. How is the budget split today, and does it copy last year?")
     n = len(m)
     split = pd.DataFrame({str(y): shares(m[m["year"] == y]) for y in [2021, 2022, 2023]})
-    split["last 52 weeks"] = shares(m.iloc[-52:])
+    split["2024 (Jan–May)"] = shares(m[m["year"] == 2024])   # data ends in May 2024
     split.index = [CHANNELS[c.replace("spend_", "")][0] for c in split.index]
     table(split.round(1), "02_budget_split", "Share of ad spend by channel (%)")
-    last52 = m.iloc[-52:][SPEND].sum()
+    last52 = m.iloc[-52:][SPEND].sum()   # current plan for the planner: the last full year of weeks
     print(f"Last 52 weeks: total ₹{last52.sum()/CR:.1f} crore, online ₹{last52[[f'spend_{c}' for c in ONLINE]].sum()/CR:.1f} "
           f"crore; average over all weeks: ₹{m[SPEND].sum().sum()/CR/(n/52.18):.1f} crore a year")
     fig, ax = plt.subplots(figsize=(10, 2.8))
@@ -201,20 +201,30 @@ def q4_measurable(m):
 def q5_spend_vs_sales(m):
     heading("5. Does more spend mean more sales, or does spend just follow demand?")
     sales = m["net_sales"]
-    fig, axes = plt.subplots(1, 5, figsize=(12, 2.8), sharey=True)
+    nov_dec = m["month_of_year"].isin([11, 12])
+    fig, ax = plt.subplots(figsize=(10, 3.8))
+    x = np.arange(1, 6)
+    ax.axvspan(4.5, 5.5, color="#cce3fd", alpha=0.6, linewidth=0)
     rows = {}
-    for ax, c in zip(axes, ONLINE):
+    for c in ONLINE:
         q = pd.qcut(m[f"spend_{c}"], 5, labels=False, duplicates="drop")
         vals = sales.groupby(q).mean() / CR
-        rows[CHANNELS[c][0]] = vals.round(1).to_list()
-        ax.bar(range(1, len(vals) + 1), vals.values, color=CHANNELS[c][1], width=0.7)
-        ax.set_title(CHANNELS[c][0].replace(" (", "\n("), fontsize=9)
-        ax.set_xticks(range(1, len(vals) + 1)); ax.set_xlabel("spend quintile (1 = lowest)", fontsize=8)
-    axes[0].set_ylabel("avg weekly sales, ₹ crore")
-    fig.suptitle("Sales jump only in the top-spend weeks, which are also the sale weeks", fontweight="bold", fontsize=11)
+        top = q == q.max()
+        rows[CHANNELS[c][0]] = vals.round(1).to_list() + [f"{int((top & nov_dec).sum())} of {int(top.sum())}"]
+        ax.plot(x[:len(vals)], vals.values, color=CHANNELS[c][1], marker="o", markersize=6,
+                label=f"{CHANNELS[c][0]}: {int((top & nov_dec).sum())} of {int(top.sum())} top weeks in Nov–Dec")
+    lo, hi = ax.get_ylim()
+    ax.text(5, lo + (hi - lo) * 0.05, "top-spend weeks:\nup to half in Nov–Dec", ha="center", va="bottom", fontsize=8, color=INK2)
+    ax.set_xticks(x, ["1\nlowest 20%", "2", "3", "4", "5\nhighest 20%"])
+    ax.set_xlim(0.6, 5.5)
+    ax.set_xlabel("weeks grouped by that channel's spend (about 36 weeks per group)")
+    ax.set_ylabel("average weekly sales, ₹ crore")
+    ax.legend(fontsize=7.5, loc="upper left", title="Channel (Nov–Dec are 17% of all weeks)", title_fontsize=8)
+    ax.set_title("More spend, more sales? Sales rise slowly, then jump in the top-spend weeks, up to half of which are sale weeks")
+    spend_groups = pd.DataFrame(rows, index=[f"group {i}" for i in range(1, 6)] + ["top weeks in Nov–Dec"]).T
     save(fig, "05_spend_quintiles")
-    table(pd.DataFrame(rows, index=[f"quintile {i}" for i in range(1, 6)]).T, "05_sales_by_spend_quintile",
-          "Average weekly sales (₹ crore) by spend quintile")
+    table(spend_groups, "05_sales_by_spend_quintile",
+          "Average weekly sales (₹ crore) by spend group (group 5 = top 20% of spend weeks)")
 
 
 def q6_spend_timing(m):
@@ -224,14 +234,6 @@ def q6_spend_timing(m):
     by_month = pd.DataFrame({
         "sales_%": full.groupby("month_of_year")["net_sales"].sum() / full["net_sales"].sum() * 100,
         "online_spend_%": full.groupby("month_of_year")[online].sum().sum(axis=1) / full[online].sum().sum() * 100})
-    fig, ax = plt.subplots(figsize=(10, 3))
-    x = np.arange(1, 13)
-    ax.bar(x - 0.2, by_month["sales_%"], 0.38, color="#257de0", label="share of yearly sales")
-    ax.bar(x + 0.2, by_month["online_spend_%"], 0.38, color="#f47230", label="share of yearly online spend")
-    ax.set_xticks(x, ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])
-    ax.set_ylabel("% of the year"); ax.legend(fontsize=8)
-    ax.set_title("Spend follows demand: November has 17% of sales and 15% of spend (2021–2023)")
-    save(fig, "06_spend_timing")
     table(by_month.round(1), "06_spend_timing_by_month", "Share of yearly sales and online spend by month (2021–2023)")
 
 
@@ -313,12 +315,56 @@ def q11_price_promotions(m, price):
                                          november_weeks=("month_of_year", lambda s: int((s == 11).sum())))
     promo["uplift_%"] = ((promo["sales_vs_normal"] - 1) * 100).round(1)
     table(promo.drop(columns="sales_vs_normal"), "11_promotion_types", "Sales in promotion weeks vs a normal week")
+    t = pd.qcut(m["discount_rate"], 3, labels=False)                    # 3 equal groups of weeks by discount
+    disc = pd.DataFrame({"discount_from_%": m["discount_rate"].groupby(t).min() * 100,
+                         "discount_to_%": m["discount_rate"].groupby(t).max() * 100,
+                         "weeks": t.value_counts().sort_index(),
+                         "sales_vs_normal_%": (m["sales_index"].groupby(t).mean() - 1) * 100})
+    disc.index = ["small discount", "medium discount", "large discount"]
     r = m["discount_rate"].corr(m["sales_index"])
+    label = lambda v: "0%" if abs(v) < 0.5 else f"{v:+.0f}%"
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(12, 3.8), gridspec_kw={"width_ratios": [0.8, 1.2]})
+    # left: price
+    x = np.arange(3)
+    ax.bar(x, disc["sales_vs_normal_%"], color=["#9dc8f7", "#9dc8f7", "#257de0"], width=0.6)
+    for xi, v in zip(x, disc["sales_vs_normal_%"]):
+        ax.text(xi, max(v, 0) + 1, label(v), ha="center", fontsize=10, color=INK)
+    ax.axhline(0, color=INK2, linewidth=1)
+    ax.text(0.5, -2.2, "normal week = 0%", ha="center", fontsize=8, color=INK2)
+    ax.set_xticks(x, [f"{n.split()[0].capitalize()} discount\n({a:.0f}–{b:.0f}% off)" for n, a, b in
+                      zip(disc.index, disc["discount_from_%"], disc["discount_to_%"])], fontsize=8)
+    ax.set_ylim(-4, disc["sales_vs_normal_%"].max() * 1.35)
+    ax.set_ylabel("sales vs a normal week, %")
+    ax.set_title("1. Price: large discounts sell more", fontsize=10)
+    ax.set_axisbelow(True)
+    # right: promotions
+    pp = price.merge(m[["week_id", "sales_index", "month_of_year"]], on="week_id")
+    pr = pp.groupby("promo_type").agg(weeks=("week_id", "size"), uplift=("sales_index", "mean"),
+                                      nov=("month_of_year", lambda s: int((s == 11).sum())))
+    pr["uplift"] = (pr["uplift"] - 1) * 100
+    names = {"none": "No offer", "percent_off": "Percent off", "bundle": "Bundle (buy 2 get 1)",
+             "free_shipping": "Free shipping", "seasonal_sale": "Seasonal sale"}
+    pr = pr.loc[["none", "percent_off", "bundle", "free_shipping", "seasonal_sale"]]
+    y = np.arange(len(pr))[::-1]
+    colors = ["#c4c4c4" if k == "none" else ("#ec4647" if v < 0 else "#257de0") for k, v in zip(pr.index, pr["uplift"])]
+    ax2.barh(y, pr["uplift"], color=colors, height=0.6)
+    for yi, (k, row) in zip(y, pr.iterrows()):
+        note = "  ← all in November sale weeks" if row["nov"] == row["weeks"] else ""
+        ax2.text(max(row["uplift"], 0) + 1.5, yi, f"{label(row['uplift'])} ({int(row['weeks'])} weeks){note}",
+                 va="center", fontsize=8.5, color=INK)
+    ax2.axvline(0, color=INK2, linewidth=1)
+    ax2.set_yticks(y, [names[k] for k in pr.index], fontsize=9)
+    ax2.set_xlim(min(pr["uplift"].min(), 0) - 5, pr["uplift"].max() * 1.9)
+    ax2.grid(axis="x", color=GRID); ax2.grid(axis="y", visible=False); ax2.set_axisbelow(True)
+    ax2.set_xlabel("sales vs a normal week, %")
+    ax2.set_title("2. Offers: small effects, except the November seasonal sale", fontsize=10)
+    fig.suptitle("Do cheaper prices and offers bring more sales? Large discounts do; most offers barely change sales",
+                 fontsize=11, fontweight="bold")
+    fig.text(0.5, -0.04, f"Read: 0% = a normal week. Weeks with a large discount sell {disc['sales_vs_normal_%'].iloc[-1]:.0f}% more. "
+             "The seasonal sale's +72% is mostly the November sale season, which the sale-week flags already cover.",
+             ha="center", fontsize=9, color=INK2)
+    table(disc.round(1), "11_discount_groups", "Sales by discount level (3 groups of weeks)")
     print(f"Correlation of discount rate with sales index: {r:.2f}")
-    fig, ax = plt.subplots(figsize=(10, 3))
-    ax.scatter(m["discount_rate"] * 100, m["sales_index"], s=18, color="#257de0", alpha=0.7, edgecolor="white", linewidth=0.5)
-    ax.set_xlabel("discount rate, %"); ax.set_ylabel("sales ÷ 13-week median")
-    ax.set_title(f"Deeper discounts come with higher sales (correlation {r:.2f})")
     save(fig, "11_discount")
 
 
@@ -340,7 +386,8 @@ def q13_macro(m):
     heading("13. Which macro factors can the model use?")
     n = len(m)
     macro = ["cpi", "unemployment", "confidence", "interest_rate", "retail_sales", "fuel_price", "covid_stringency"]
-    heatmap(m[macro + ["trend"]].corr(), "13_macro", "Macro factors move with the trend")
+    table(m[macro].corrwith(m["trend"]).rename("correlation_with_trend").round(2).to_frame(), "13_macro_vs_trend",
+          "Correlation of each macro factor with the trend")
     table(vif(m[macro + ["trend"]]).rename("VIF").round(1).to_frame(), "13_macro_vif", "VIF of macro factors and trend")
     tr = m.iloc[: n - HOLDOUT]
     print("COVID stringency is 0 from", m.loc[m["covid_stringency"] == 0, "date"].min().strftime("%d %b %Y"),
@@ -350,16 +397,6 @@ def q13_macro(m):
 
 def q14_outlets(m, outlets):
     heading("14. How is the outlet mix changing?")
-    o = outlets.merge(m[["week_id", "date"]], on="week_id").pivot_table(index="date", columns="outlet_name",
-                                                                       values="sales_share") * 100
-    o = o[["KIRANA", "SUPERMARKET", "QUICK_COMMERCE"]]
-    fig, ax = plt.subplots(figsize=(10, 3))
-    ax.stackplot(o.index, o.T.values, colors=["#257de0", "#f47230", "#00b894"],
-                 labels=["Kirana", "Supermarket", "Quick-commerce"], edgecolor="white", linewidth=0.3)
-    ax.set_ylim(0, 100); ax.set_ylabel("% of net sales")
-    ax.legend(fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=3)
-    ax.set_title("Outlet mix: quick-commerce grows from 1% to 5% (synthetic split)")
-    save(fig, "14_outlets")
     table(outlets.merge(m[["week_id", "year"]], on="week_id").pivot_table(index="year", columns="outlet_name",
                                                                           values="sales_share").mul(100).round(1),
           "14_outlet_mix", "Share of net sales by outlet type (%)")
@@ -387,6 +424,27 @@ def q15_holdout(m):
     save(fig, "15_holdout")
 
 
+MAIN_CHARTS = [   # ranked by importance for the use case and the model (docs/eda/eda_findings.md)
+    ("03_agency_claims", "Agency-style claims add up to 84% of sales", "estimate all channels together"),
+    ("09_season", "Black Friday ~2.8x, Cyber Week ~1.8x", "Black Friday, Cyber Week, November build-up flags"),
+    ("07_carry_over", "How long each channel's effect lasts", "adstock priors per channel"),
+    ("05_spend_quintiles", "Spend rises when demand is already high", "sale-week flags"),
+    ("02_budget_split", "The budget copies last year", "current plan for the planner"),
+    ("01_weekly_sales", "+18% a year growth", "trend input"),
+    ("08_channel_correlation", "Can the channels be separated?", "all 8 channels kept; lift test for Facebook"),
+    ("10_festivals", "Only Diwali has its own effect", "Diwali flag"),
+    ("11_discount", "Deeper discounts, higher sales", "discount rate input"),
+    ("15_holdout", "The MAPE test weeks have no sale peak", "explains the test result"),
+]
+
+
+def main_charts():
+    heading("Main charts for the use case and the model (ranked)")
+    for rank, (name, finding, model_use) in enumerate(MAIN_CHARTS, 1):
+        print(f"{rank:>2}. {name + '.png':<28} {finding:<45} -> {model_use}")
+    print("Answered with tables only (docs/eda/tables/): questions 4, 6, 12, 13 and 14")
+
+
 def main() -> None:
     m, festivals, price, outlets = load()
     print(f"aquaveil_india: {len(m)} weeks × {m.shape[1]} columns, {m['date'].min():%d %b %Y} – {m['date'].max():%d %b %Y}")
@@ -405,8 +463,9 @@ def main() -> None:
     q13_macro(m)
     q14_outlets(m, outlets)
     q15_holdout(m)
+    main_charts()
     heading("Done")
-    print("13 charts in docs/eda/figures/, tables in docs/eda/tables/; insights and decisions: docs/eda/eda_findings.md")
+    print("10 charts in docs/eda/figures/, tables in docs/eda/tables/; insights and decisions: docs/eda/eda_findings.md")
 
 
 if __name__ == "__main__":

@@ -27,3 +27,11 @@ def test_rel_removes_level():
 def test_channel_setup_matches_model():
     assert len(E.CHANNELS) == 8 and len(E.ONLINE) == 5
     assert E.SPEND == [f"spend_{c}" for c in E.CHANNELS]
+
+
+def test_main_charts_exist_and_are_unique():
+    names = [n for n, _, _ in E.MAIN_CHARTS]
+    assert len(names) == 10 and len(set(names)) == 10
+    assert not {"06_spend_timing", "13_macro", "14_outlets"} & set(names)
+    for n in names:
+        assert (E.FIG_DIR / f"{n}.png").exists(), n

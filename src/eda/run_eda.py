@@ -318,6 +318,9 @@ def q8_festivals(m, festivals):
     save(fig, "08_festivals")
     table(fest[["uplift_%", "count"]].sort_values("uplift_%", ascending=False).round(1), "08_festival_uplift",
           "Sales in festival weeks vs a normal week (%)")
+    diwali = f[f["festival_name"] == "Diwali"].merge(m[["week_id", "year"]], on="week_id")
+    print("Diwali by year:", ", ".join(f"{y}: {(r - 1) * 100:+.0f}%" for y, r in zip(diwali["year"], diwali["sales_index"])),
+          "(2023 fell just before the November sale)")
     gn = f[f["festival_name"] == "Guru Nanak's Birthday"].merge(m[["week_id", "date", "week_of_year"]], on="week_id")
     print("Guru Nanak's Birthday weeks:", "; ".join(f"{d:%d %b %Y} (week {w}, index {r:.2f})"
                                                      for d, w, r in zip(gn["date"], gn["week_of_year"], gn["sales_index"])))
@@ -380,6 +383,8 @@ def q9_price_promotions(m, price):
              ha="center", fontsize=9, color=INK2)
     table(disc.round(1), "09_discount_groups", "Sales by discount level (3 groups of weeks)")
     print(f"Correlation of discount rate with sales index: {r:.2f}")
+    no_sale = ~m["month_of_year"].isin([11, 12])
+    print(f"Large discount without Nov–Dec: {(m.loc[no_sale & (t == 2), 'sales_index'].mean() - 1) * 100:+.0f}% vs a normal week")
     save(fig, "09_discount")
 
 
@@ -413,8 +418,8 @@ INSIGHTS = [   # numbered by importance for the use case and the model (docs/eda
     ("05_budget_split", "The budget changes slowly year to year", "current plan for the planner"),
     ("06_weekly_sales", "+18% a year growth", "trend input"),
     ("07_channel_correlation", "The channels can be separated", "all 8 channels kept; lift test for Facebook"),
-    ("08_festivals", "Only Diwali has its own effect", "Diwali flag"),
-    ("09_discount", "Large-discount weeks sell 17% more", "discount rate input"),
+    ("08_festivals", "No festival clearly lifts sales on its own", "Diwali flag only as a control"),
+    ("09_discount", "Large discounts +17%, but +3% without Nov–Dec", "discount rate input"),
     ("10_holdout", "The MAPE test weeks have no sale peak", "explains the test result"),
 ]
 

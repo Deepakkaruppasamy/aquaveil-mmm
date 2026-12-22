@@ -33,7 +33,7 @@ plt.rcParams.update({"figure.dpi": 110, "savefig.dpi": 150, "font.size": 10, "ax
                      "axes.grid": True, "axes.grid.axis": "y", "grid.color": GRID, "grid.linewidth": 0.8,
                      "lines.linewidth": 2, "legend.frameon": False})
 CHANNELS = {   # model group -> (label, colour, real or synthetic)
-    "google_shopping_pmax": ("Shopping + PMax (retail media)", "#257de0", "real"),
+    "google_shopping":      ("Shopping",                       "#257de0", "real"),
     "meta_facebook":        ("Facebook",                       "#f47230", "real"),
     "meta_instagram":       ("Instagram",                      "#00b894", "real"),
     "google_search":        ("Search",                         "#f2a600", "real"),
@@ -44,6 +44,9 @@ CHANNELS = {   # model group -> (label, colour, real or synthetic)
 }
 ONLINE = [c for c, v in CHANNELS.items() if v[2] == "real"]
 SPEND = [f"spend_{c}" for c in CHANNELS]
+PMAX_SPEND = "spend_google_pmax"   # a campaign type across many channels: not in the charts, but in the totals
+ALL_SPEND = SPEND + [PMAX_SPEND]
+NOT_SHOWN = "Not shown: Google PMax, a campaign type that runs across many channels."
 DIVERGING = LinearSegmentedColormap.from_list("bwr_soft", ["#257de0", "#efefef", "#ec4647"])
 
 
@@ -91,6 +94,7 @@ def heatmap(data, name, title):
             ax.text(j, i, f"{data.values[i, j]:.2f}", ha="center", va="center", fontsize=7, color=INK)
     fig.colorbar(im, ax=ax, shrink=0.8)
     ax.set_title(title)
+    fig.text(0.02, -0.03, NOT_SHOWN, fontsize=8, color=INK2)
     save(fig, name)
 
 
@@ -104,7 +108,7 @@ def load():
     m["date"], m["year"] = m["week_start_date"], m["week_start_date"].dt.year
     # Sales relative to its own 13-week neighbourhood: removes growth so weekly ups and downs can be compared
     m["sales_index"] = m["net_sales"] / m["net_sales"].rolling(13, center=True, min_periods=5).median()
-    # Shopping and PMax separately (insight 1); the model uses their sum, spend_google_shopping_pmax
+    # Shopping and PMax separately; the model uses their sum, spend_google_shopping_pmax
     media = pd.read_csv(TABLES / "fact_media.csv").merge(pd.read_csv(TABLES / "dim_channel.csv"), on="channel_id")
     for name in ["GOOGLE_SHOPPING", "GOOGLE_PMAX"]:
         weekly = media[media["channel_name"] == name].groupby("week_id")["spend"].sum()
@@ -115,13 +119,11 @@ def load():
 
 
 def shares(frame):
-    s = frame[SPEND].sum()
-    return s / s.sum() * 100
+    return frame[SPEND].sum() / frame[ALL_SPEND].sum().sum() * 100   # share of the full ad spend by channel, %
 
 
 PMAX = "PMax (campaign type)"   # runs across many channels, so it is in the table but not in the chart or the total
-CLAIMS = {"google_shopping": "Shopping", "google_pmax": PMAX,
-          **{c: v[0] for c, v in CHANNELS.items() if c != "google_shopping_pmax"}}
+CLAIMS = {**{c: v[0] for c, v in CHANNELS.items()}, "google_pmax": PMAX}
 
 
 def agency_claims(m):
@@ -209,6 +211,7 @@ def q3_carry_over(m):
     ax.set_xlabel("weeks since the spend"); ax.set_ylabel("correlation with sales")
     ax.set_title("Most of the effect is in the same week; Facebook and Instagram last 1–2 weeks longer")
     ax.legend(fontsize=8, ncol=3)
+    fig.text(0.02, -0.04, NOT_SHOWN, fontsize=8, color=INK2)
     save(fig, "03_carry_over")
     table(lag_corr.round(2), "03_carry_over", "Correlation of sales with spend 0–6 weeks earlier")
 
@@ -229,14 +232,15 @@ def q4_spend_vs_sales(m):
         ax.plot(x[:len(vals)], vals.values, color=CHANNELS[c][1], marker="o", markersize=6,
                 label=f"{CHANNELS[c][0]}: {int((top & nov_dec).sum())} of {int(top.sum())} top weeks in Nov–Dec")
     lo, hi = ax.get_ylim()
-    ax.text(5, lo + (hi - lo) * 0.05, "top-spend weeks:\nup to half in Nov–Dec", ha="center", va="bottom", fontsize=8, color=INK2)
+    ax.text(5, lo + (hi - lo) * 0.05, "top-spend weeks:\nup to two thirds in Nov–Dec", ha="center", va="bottom", fontsize=8, color=INK2)
     ax.set_xticks(x, ["1\nlowest 20%", "2", "3", "4", "5\nhighest 20%"])
     ax.set_xlim(0.6, 5.5)
     ax.set_xlabel("weeks grouped by that channel's spend (about 36 weeks per group)")
     ax.set_ylabel("average weekly sales, ₹ crore")
     ax.legend(fontsize=7.5, loc="upper left", title="Channel (Nov–Dec are 17% of all weeks)", title_fontsize=8)
-    ax.set_title("More spend, more sales? Sales rise slowly, then jump in the top-spend weeks, up to half of which are sale weeks")
+    ax.set_title("More spend, more sales? Sales rise slowly, then jump in the top-spend weeks, up to two thirds of which are sale weeks")
     spend_groups = pd.DataFrame(rows, index=[f"group {i}" for i in range(1, 6)] + ["top weeks in Nov–Dec"]).T
+    fig.text(0.02, -0.04, NOT_SHOWN, fontsize=8, color=INK2)
     save(fig, "04_spend_quintiles")
     table(spend_groups, "04_sales_by_spend_quintile",
           "Average weekly sales (₹ crore) by spend group (group 5 = top 20% of spend weeks)")
@@ -249,9 +253,9 @@ def q5_budget_split(m):
     split["2024 (Jan–May)"] = shares(m[m["year"] == 2024])   # data ends in May 2024
     split.index = [CHANNELS[c.replace("spend_", "")][0] for c in split.index]
     table(split.round(1), "05_budget_split", "Share of ad spend by channel (%)")
-    last52 = m.iloc[-52:][SPEND].sum()   # current plan for the planner: the last full year of weeks
-    print(f"Last 52 weeks: total ₹{last52.sum()/CR:.1f} crore, online ₹{last52[[f'spend_{c}' for c in ONLINE]].sum()/CR:.1f} "
-          f"crore; average over all weeks: ₹{m[SPEND].sum().sum()/CR/(n/52.18):.1f} crore a year")
+    last52 = m.iloc[-52:][ALL_SPEND].sum()   # current plan for the planner: the last full year of weeks
+    print(f"Last 52 weeks: total ₹{last52.sum()/CR:.1f} crore, online ₹{(last52[[f'spend_{c}' for c in ONLINE]].sum() + last52[PMAX_SPEND])/CR:.1f} "
+          f"crore; average over all weeks: ₹{m[ALL_SPEND].sum().sum()/CR/(n/52.18):.1f} crore a year")
     fig, ax = plt.subplots(figsize=(10, 2.8))
     left = np.zeros(split.shape[1])
     for (label, row), c in zip(split.iterrows(), CHANNELS):
@@ -262,8 +266,12 @@ def q5_budget_split(m):
                         fontweight="bold")
         left += row.values
     ax.invert_yaxis(); ax.set_xlim(0, 100); ax.grid(False); ax.set_xlabel("% of ad spend")
-    ax.set_title("Budget split by year: the mix changes slowly (Shopping + PMax about half every year)")
+    ax.set_title("Budget split by year: Shopping falls as its money moves to PMax (the empty part on the right)")
     ax.legend(ncol=4, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.42))
+    pmax = [m.loc[m["year"] == y, PMAX_SPEND].sum() / m.loc[m["year"] == y, ALL_SPEND].sum().sum() * 100 for y in [2022, 2023, 2024]]
+    fig.text(0.02, 0.09, "Empty part on the right = Google PMax (not shown: a campaign type that runs across many channels). It took "
+            f"{pmax[0]:.0f}% of\nthe budget in 2022, {pmax[1]:.0f}% in 2023 and {pmax[2]:.0f}% in 2024; most of this money moved from Shopping.",
+            fontsize=8, color=INK2, va="top")
     save(fig, "05_budget_split")
 
 
@@ -271,8 +279,8 @@ def q6_size_and_growth(m):
     heading("6. How big is the business, and how fast is it growing?")
     sales = m["net_sales"]
     yr = m.groupby("year").agg(weeks=("week_id", "size"), net_sales=("net_sales", "sum"))
-    yr["ad_spend"] = m.groupby("year")[SPEND].sum().sum(axis=1)
-    yr["online_spend"] = m.groupby("year")[[f"spend_{c}" for c in ONLINE]].sum().sum(axis=1)
+    yr["ad_spend"] = m.groupby("year")[ALL_SPEND].sum().sum(axis=1)
+    yr["online_spend"] = m.groupby("year")[[f"spend_{c}" for c in ONLINE] + [PMAX_SPEND]].sum().sum(axis=1)
     yr["avg_week_sales_cr"] = (yr["net_sales"] / yr["weeks"] / CR).round(1)
     yr["ad_to_sales_%"] = (yr["ad_spend"] / yr["net_sales"] * 100).round(1)
     for c in ["net_sales", "ad_spend", "online_spend"]:
@@ -392,9 +400,9 @@ def q10_holdout(m):
     heading("10. Are the last 12 weeks (the MAPE test) like the training weeks?")
     n = len(m)
     tr, ho = m.iloc[: n - HOLDOUT], m.iloc[n - HOLDOUT:]
-    cmp_ = pd.DataFrame({"train_mean": tr[SPEND].mean() / CR, "holdout_mean": ho[SPEND].mean() / CR})
+    cmp_ = pd.DataFrame({"train_mean": tr[ALL_SPEND].mean() / CR, "holdout_mean": ho[ALL_SPEND].mean() / CR})
     cmp_["holdout_vs_train"] = (cmp_["holdout_mean"] / cmp_["train_mean"]).round(2)
-    cmp_.index = [CHANNELS[c.replace("spend_", "")][0] for c in cmp_.index]
+    cmp_.index = [CHANNELS[c.replace("spend_", "")][0] for c in SPEND] + [PMAX]
     table(cmp_.round(2), "10_holdout_vs_train", "Average weekly spend (₹ crore): training vs holdout weeks")
     print(f"Holdout: {ho['date'].min():%d %b %Y} – {ho['date'].max():%d %b %Y}; year-end weeks in holdout: "
           f"{int(ho['month_of_year'].isin([11, 12]).sum())}; sales ₹{ho['net_sales'].min()/CR:.1f}–"
@@ -415,7 +423,7 @@ INSIGHTS = [   # numbered by importance for the use case and the model (docs/eda
     ("02_season", "Black Friday ~2.7x, Cyber Week ~1.5x", "Black Friday, Cyber Week, November build-up flags"),
     ("03_carry_over", "How long each channel's effect lasts", "adstock priors per channel"),
     ("04_spend_quintiles", "Spend rises when demand is already high", "sale-week flags"),
-    ("05_budget_split", "The budget changes slowly year to year", "current plan for the planner"),
+    ("05_budget_split", "Shopping money moved to PMax; others change slowly", "current plan for the planner"),
     ("06_weekly_sales", "+18% a year growth", "trend input"),
     ("07_channel_correlation", "The channels can be separated", "all 8 channels kept; lift test for Facebook"),
     ("08_festivals", "No festival clearly lifts sales on its own", "Diwali flag only as a control"),

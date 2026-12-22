@@ -165,14 +165,28 @@ def q1_agency_claims(m):
 def q2_season(m):
     heading("2. How strong is the year-end season?")
     sales = m["net_sales"]
-    prof = m.groupby("week_of_year")["sales_index"].mean()
-    fig, ax = plt.subplots(figsize=(10, 3))
-    ax.plot(prof.index, prof.values, color="#257de0")
-    ax.axhline(1, color=INK2, linewidth=0.8)
-    ax.axvspan(46.5, 52.5, color="#cce3fd", alpha=0.6, linewidth=0)
-    ax.text(49, prof.max() * 0.85, "late Nov – Dec", fontsize=8, color=INK2)
-    ax.set_xlabel("week of the year"); ax.set_ylabel("sales ÷ 13-week median")
-    ax.set_title("Sales by week of the year: one sharp peak in week 47–48 (Black Friday / Cyber Week)")
+    # Week counted from 1 January, so Black Friday is week 47 every year (by ISO number it is week 48 in 2020)
+    week = ((m["date"].dt.dayofyear - 1) // 7 + 1).rename("week")
+    prof = m.groupby(week)["sales_index"].mean()
+    fig, ax = plt.subplots(figsize=(10, 4))
+    for i, (_, g) in enumerate(m.groupby("year")):
+        ax.plot(week[g.index], g["sales_index"], color="#c4c4c4", linewidth=1, label="each year (2020–2024)" if i == 0 else None)
+    ax.plot(prof.index, prof.values, color="#257de0", linewidth=2.5, label="average of the years")
+    ax.axhline(1, color=INK2, linewidth=1)
+    for w, text, dx, dy, ha in [(47, "Black Friday week", -12, 0, "right"), (48, "Cyber Week", 10, 6, "left"),
+                                (51, "week before\nChristmas", 0, -30, "center"), (1, "New Year", 4, 14, "left")]:
+        ax.annotate(f"{text}: {prof[w]:.1f}×", (w, prof[w]), xytext=(dx, dy), textcoords="offset points", ha=ha,
+                    fontsize=8.5, color=INK)
+        ax.plot(w, prof[w], "o", color="#257de0", markersize=5)
+    starts = pd.date_range("2023-01-01", "2024-01-01", freq="MS").dayofyear.to_numpy()[:12] / 7 + 1
+    ax.set_xticks(starts + 2.1, ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])
+    ax.set_yticks([0, 1, 2, 3], ["0", "normal week", "2 times\nnormal", "3 times\nnormal"])
+    ax.set_ylim(0, 3.4); ax.set_xlim(0, 55)
+    ax.set_ylabel("weekly sales compared\nwith a normal week")
+    ax.set_title("Sales are near normal all year, except the Black Friday sale in late November")
+    ax.legend(fontsize=8, loc="upper left")
+    ax.text(0, -0.17, "Normal week = the middle (median) sales of the 13 weeks around it, so the brand's growth does not affect it.",
+            transform=ax.transAxes, fontsize=8, color=INK2)
     save(fig, "02_season")
     nd = m["month_of_year"].isin([11, 12])
     print(f"Nov–Dec: {nd.mean()*100:.0f}% of weeks, {sales[nd].sum()/sales.sum()*100:.0f}% of sales")
@@ -393,7 +407,7 @@ def q10_holdout(m):
 
 INSIGHTS = [   # numbered by importance for the use case and the model (docs/eda/eda_findings.md)
     ("01_agency_claims", "Agency-style claims add up to 72% of sales", "estimate all channels together"),
-    ("02_season", "Black Friday ~2.8x, Cyber Week ~1.8x", "Black Friday, Cyber Week, November build-up flags"),
+    ("02_season", "Black Friday ~2.7x, Cyber Week ~1.5x", "Black Friday, Cyber Week, November build-up flags"),
     ("03_carry_over", "How long each channel's effect lasts", "adstock priors per channel"),
     ("04_spend_quintiles", "Spend rises when demand is already high", "sale-week flags"),
     ("05_budget_split", "The budget changes slowly year to year", "current plan for the planner"),

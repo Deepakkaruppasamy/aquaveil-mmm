@@ -6,11 +6,12 @@ venv/
 .ipynb_checkpoints/
 .pytest_cache/
 
-# Data: raw and processed files stay out of Git (see data/README.md)
-data/raw/*
+# Data: only the final dataset (aquaveil_india) and its raw files are in Git; other brand datasets stay out (data/README.md)
 data/interim/*
 data/processed/*
 data/synthetic/*
+!data/*/aquaveil_india/
+!data/processed/lift_evidence.csv
 !data/**/.gitkeep
 
 # Model artefacts

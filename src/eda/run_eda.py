@@ -45,7 +45,7 @@ CHANNELS = {   # model group -> (label, colour, real or synthetic)
 }
 ONLINE = [c for c, v in CHANNELS.items() if v[2] == "real"]
 SPEND = [f"spend_{c}" for c in CHANNELS]
-PMAX_SPEND = "spend_google_pmax"   # a campaign type across many channels: not in the charts, but in the totals
+PMAX_SPEND = "spend_google_pmax"   # a campaign type across many channels: only in the budget split chart and in the totals
 ALL_SPEND = SPEND + [PMAX_SPEND]
 NOT_SHOWN = "Not shown: Google PMax, a campaign type that runs across many channels."
 DIVERGING = LinearSegmentedColormap.from_list("bwr_soft", ["#257de0", "#efefef", "#ec4647"])
@@ -256,27 +256,27 @@ def q5_budget_split(m):
     split = pd.DataFrame({str(y): shares(m[m["year"] == y]) for y in [2021, 2022, 2023]})
     split["2024 (Jan–May)"] = shares(m[m["year"] == 2024])   # data ends in May 2024
     split.index = [CHANNELS[c.replace("spend_", "")][0] for c in split.index]
+    split.loc[PMAX] = 100 - split.sum()   # the rest of the ad spend: a campaign type, shown apart from the channels
     table(split.round(1), "05_budget_split", "Share of ad spend by channel (%)")
     last52 = m.iloc[-52:][ALL_SPEND].sum()   # current plan for the planner: the last full year of weeks
     print(f"Last 52 weeks: total ₹{last52.sum()/CR:.1f} crore, online ₹{(last52[[f'spend_{c}' for c in ONLINE]].sum() + last52[PMAX_SPEND])/CR:.1f} "
           f"crore; average over all weeks: ₹{m[ALL_SPEND].sum().sum()/CR/(n/52.18):.1f} crore a year")
     fig, ax = plt.subplots(figsize=(10, 4.2))
     left = np.zeros(split.shape[1])
-    for (label, row), c in zip(split.iterrows(), CHANNELS):
-        ax.barh(split.columns, row.values, left=left, color=CHANNELS[c][1], edgecolor="white", linewidth=1.5, height=0.72, label=label)
+    colors = [v[1] for v in CHANNELS.values()] + ["#767676"]
+    for (label, row), color in zip(split.iterrows(), colors):
+        ax.barh(split.columns, row.values, left=left, color=color, edgecolor="white", linewidth=1.5, height=0.72, label=label)
         for i, v in enumerate(row.values):
             if v >= 4:
                 ax.text(left[i] + v / 2, i, f"{v:.0f}%", ha="center", va="center", color="white", fontsize=9, fontweight="bold")
         left += row.values
     ax.invert_yaxis(); ax.set_xlim(0, 100); ax.grid(False)
     ax.set_xticks([0, 25, 50, 75, 100], ["0%", "25%", "half of the\nad budget", "75%", "full ad\nbudget"])
-    chart_title(ax, "Budget Split", "How the ad budget is split: Shopping falls as its money moves to PMax (the empty part on the right)")
-    ax.legend(ncol=4, fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, -0.17))
-    pmax = [m.loc[m["year"] == y, PMAX_SPEND].sum() / m.loc[m["year"] == y, ALL_SPEND].sum().sum() * 100 for y in [2022, 2023, 2024]]
+    chart_title(ax, "Budget Split", "Shopping falls each year as its money moves to PMax; together they stay at about half of the budget")
+    ax.legend(ncol=5, fontsize=8.5, loc="upper center", bbox_to_anchor=(0.45, -0.17))
     fig.tight_layout()
-    fig.text(0.02, -0.06, "Empty part on the right = Google PMax (not shown: a campaign type that runs across many channels). It took "
-             f"{pmax[0]:.0f}% of\nthe budget in 2022, {pmax[1]:.0f}% in 2023 and {pmax[2]:.0f}% in 2024; most of this money moved from Shopping.  * synthetic data",
-             fontsize=8, color=INK2)
+    fig.text(0.02, -0.03, "PMax (Google Performance Max) is a campaign type that runs across many channels. It started in April 2022.  "
+             "* synthetic data", fontsize=8, color=INK2)
     save(fig, "05_budget_split")
 
 

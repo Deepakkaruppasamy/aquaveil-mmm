@@ -65,7 +65,7 @@ OUTLETS = {
 }
 
 # Channels grouped for the model: Google moved Smart Shopping into Performance Max in 2022
-# (shopping spend stops as PMAX starts), display and video are too sparse on their own,
+# (most brands moved their shopping spend to PMAX), display and video are too sparse on their own,
 # and META_OTHER is about 0% of spend.
 MODEL_GROUP = {
     "GOOGLE_PAID_SEARCH": "google_search", "GOOGLE_SHOPPING": "google_shopping_pmax",

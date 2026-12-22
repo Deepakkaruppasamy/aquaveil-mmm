@@ -72,7 +72,7 @@ One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. 
 | model_group | Channels | Why |
 |---|---|---|
 | google_search | GOOGLE_PAID_SEARCH | – |
-| google_shopping_pmax | GOOGLE_SHOPPING, GOOGLE_PMAX | Google moved Smart Shopping campaigns into Performance Max in 2022: shopping spend stops as PMAX starts |
+| google_shopping_pmax | GOOGLE_SHOPPING, GOOGLE_PMAX | Google moved Smart Shopping campaigns into Performance Max in 2022: 11 of the 15 brands moved most of their shopping spend to PMAX, 4 kept Shopping. In total Shopping runs in all 182 weeks and PMAX from April 2022 (109 weeks) |
 | google_display_video | GOOGLE_DISPLAY, GOOGLE_VIDEO | Under 1% of spend each |
 | meta_facebook | META_FACEBOOK, META_OTHER | META_OTHER is about 0% of spend |
 | meta_instagram | META_INSTAGRAM | – |

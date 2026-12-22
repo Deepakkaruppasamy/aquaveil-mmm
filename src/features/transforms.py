@@ -1,7 +1,7 @@
 """Media transforms used by the MMM: carry-over (adstock) and diminishing returns (saturation).
 
 In the Bayesian model (Phase 5) the decay and saturation parameters are learnt; the starting
-ranges below come from the EDA (notebooks/01_eda.ipynb, insight 7: lagged correlation of sales
+ranges below come from the EDA (notebooks/01_eda.ipynb, insight 3: lagged correlation of sales
 with each channel's spend).
 """
 import numpy as np

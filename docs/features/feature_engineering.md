@@ -29,17 +29,17 @@ make test                # 9 unit tests (pytest)
 | Step | What is done | Why (EDA) |
 |---|---|---|
 | 1. Target | `net_sales`; scaled `y_scaled` = sales ÷ training mean (₹23.5 crore) | Positive, percent-like scale; contributions convert back to ₹ |
-| 2. Media | 8 channel groups; `x_` = spend ÷ training maximum | Zero stays zero (needed for adstock and saturation); all VIF < 5 so no merging (insight 8) |
-| 3. Calendar | `trend` 0–1; three yearly season waves (sine and cosine) | Sales grow about 18% a year (insight 1); third wave gave the best validation MAPE |
-| 4. Events (from dates) | `black_friday_week`, `cyber_week`, `nov_buildup` (two weeks before), `diwali_week`; `christmas_week` kept for reference | Black Friday week ≈ 2.8×, Cyber Week ≈ 1.8×, build-up ≈ 1.2×, Diwali +11% (insights 9–10); dates, not week numbers, because 2020 has a week 53 |
-| 5. Promotions | `promo_type` one-hot: percent_off, bundle, seasonal_sale, free_shipping (baseline none) | Seasonal-sale weeks +72% (insight 11) |
-| 6. Controls | Discount rate (price driver); distribution %, stock-out days, competitor spend; COVID for reference; `z_` = z-score with training mean and SD | Price must be controlled; distribution and competitors are required by the use case (insight 12) |
-| 7. Brand activity | Share of days active per week for the two brands that join or leave; reference only | 3ddd8315 joins Mar 2021 (worsened validation); 200b4005 stops Mar 2024, 0.9% of sales, constant in training (insight 15) |
-| 8. Dropped | CPI, unemployment, consumer confidence, interest rate, retail sales, petrol, average unit value, outlet split, general festival flag, impressions | Trend-like macro factors (VIF up to 74, insight 13); computed from the week's own sales (leakage); mixed festival effects |
+| 2. Media | 8 channel groups; `x_` = spend ÷ training maximum | Zero stays zero (needed for adstock and saturation); all VIF < 5 so no merging (insight 7) |
+| 3. Calendar | `trend` 0–1; three yearly season waves (sine and cosine) | Sales grow about 18% a year (insight 6); third wave gave the best validation MAPE |
+| 4. Events (from dates) | `black_friday_week`, `cyber_week`, `nov_buildup` (two weeks before), `diwali_week`; `christmas_week` kept for reference | Black Friday week ≈ 2.8×, Cyber Week ≈ 1.8×, build-up ≈ 1.2×, Diwali +11% (insights 2 and 8); dates, not week numbers, because 2020 has a week 53 |
+| 5. Promotions | `promo_type` one-hot: percent_off, bundle, seasonal_sale, free_shipping (baseline none) | Marks the deep-discount weeks (insight 9; offer names are synthetic labels) |
+| 6. Controls | Discount rate (price driver); distribution %, stock-out days, competitor spend; COVID for reference; `z_` = z-score with training mean and SD | Price must be controlled; distribution and competitors are required by the use case (synthetic) |
+| 7. Brand activity | Share of days active per week for the two brands that join or leave; reference only | 3ddd8315 joins Mar 2021 (worsened validation); 200b4005 stops Mar 2024, 0.9% of sales, constant in training (insight 10) |
+| 8. Dropped | CPI, unemployment, consumer confidence, interest rate, retail sales, petrol, average unit value, outlet split, general festival flag, impressions | Trend-like macro factors (VIF up to 74, [readiness check](../eda/eda_findings.md#dataset-readiness-check-for-feature-engineering)); computed from the week's own sales (leakage); mixed festival effects |
 | 9. Split | First **170 weeks train** (23 Nov 2020 – 19 Feb 2024), last **12 weeks holdout** (26 Feb – 13 May 2024) | Time order kept; the holdout is the MAPE ≤ 10% test |
 | 10. Scaling | Fitted on the **training weeks only**, applied to all weeks; saved in `scalers.json` | No information from the holdout leaks into training |
 
-Adstock and saturation are **not** fixed here: the Bayesian model learns them. `transforms.py` gives the functions and the decay prior ranges from the carry-over EDA (insight 7): Shopping + PMax and Search 0–0.3, Facebook 0.2–0.6, Instagram 0.3–0.7, small and synthetic channels 0–0.8.
+Adstock and saturation are **not** fixed here: the Bayesian model learns them. `transforms.py` gives the functions and the decay prior ranges from the carry-over EDA (insight 3): Shopping + PMax and Search 0–0.3, Facebook 0.2–0.6, Instagram 0.3–0.7, small and synthetic channels 0–0.8.
 
 ## 2. Feature selection (screening forecast)
 

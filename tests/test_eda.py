@@ -29,9 +29,7 @@ def test_channel_setup_matches_model():
     assert E.SPEND == [f"spend_{c}" for c in E.CHANNELS]
 
 
-def test_main_charts_exist_and_are_unique():
-    names = [n for n, _, _ in E.MAIN_CHARTS]
-    assert len(names) == 10 and len(set(names)) == 10
-    assert not {"06_spend_timing", "13_macro", "14_outlets"} & set(names)
-    for n in names:
-        assert (E.FIG_DIR / f"{n}.png").exists(), n
+def test_ten_insights_numbered_in_order():
+    names = [n for n, _, _ in E.INSIGHTS]
+    assert [n[:2] for n in names] == [f"{k:02d}" for k in range(1, 11)]
+    assert sorted(p.stem for p in E.FIG_DIR.glob("*.png")) == names     # exactly these 10 charts, nothing else

@@ -1,0 +1,40 @@
+{
+  "fitted_on": "train weeks (170): 2020-11-23 to 2024-02-19",
+  "target_mean": 234707202.87458825,
+  "spend_max": {
+    "google_shopping_pmax": 22985962.4,
+    "meta_facebook": 8546510.6,
+    "meta_instagram": 6735064.3,
+    "google_search": 4425499.74,
+    "google_display_video": 558697.42,
+    "tv": 5998814.08,
+    "outdoor": 2250360.16,
+    "sampling": 1003750.93
+  },
+  "control_mean": {
+    "discount_rate": 0.08117571764705883,
+    "distribution_pct": 81.43470588235294,
+    "stockout_days": 0.27647058823529413,
+    "competitor_ad_spend": 28349816.95852941,
+    "covid_stringency": 35.59711764705882
+  },
+  "control_sd": {
+    "discount_rate": 0.0280650458640594,
+    "distribution_pct": 1.261363109985172,
+    "stockout_days": 0.9101852414130007,
+    "competitor_ad_spend": 7880690.162225211,
+    "covid_stringency": 29.758092836672482
+  },
+  "dataset": "aquaveil_india",
+  "holdout_weeks": 12,
+  "dropped": {
+    "cpi": "moves with the trend (VIF)",
+    "unemployment": "moves with the trend (VIF)",
+    "confidence": "moves with the trend (VIF); holdout outside training range",
+    "interest_rate": "moves with the trend (VIF)",
+    "retail_sales": "synthetic, weak link; not needed",
+    "fuel_price": "weak link to sales",
+    "avg_unit_value": "computed from the week's own sales (leakage)",
+    "festival_flag": "replaced by Diwali, Christmas and sale-week flags"
+  }
+}

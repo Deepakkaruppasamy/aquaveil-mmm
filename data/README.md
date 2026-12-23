@@ -1,10 +1,10 @@
 # Data
 
-Raw data is **not committed** to Git. Download it with:
+The raw and processed files of the final dataset (`aquaveil_india`, about 37 MB) are in Git, so a clone is ready to use. To download the raw Conjura file again from its source: `bash scripts/download_data.sh`.
 
-```bash
-bash scripts/download_data.sh
-```
+**Real or generated:** `raw/` holds real public data. `synthetic/` is generated and is not real market data; `processed/` combines both (see the source of each table below).
+
+**Attribution:** the Conjura data is by Anthony Anderson (CC BY 4.0). `raw/conjura_mmm_data.csv` is unchanged; `interim/` and `processed/` are adapted from it: 15 brands selected, summed by week and converted to INR. The files in `raw/external/` come from FRED (exchange rates; OECD price index and interest rate for India), the Oxford COVID-19 Government Response Tracker, and official Indian releases (DoPT, PLFS, RBI, PPAC); each source keeps its own terms.
 
 | Folder | Contents |
 |---|---|
@@ -29,7 +29,7 @@ bash scripts/download_data.sh
 python scripts/download_external.py   # FRED exchange rates and Indian series, COVID index
 python scripts/india_reference_data.py # Indian holidays, PLFS, RBI, PPAC tables (official releases)
 make dataset                      # dataset aquaveil_india (15 brands, zone India, INR)
-make check-data                   # 134 data-quality checks -> docs/data/data_quality_report_aquaveil_india.md
+make check-data                   # 135 data-quality checks -> docs/data/data_quality_report_aquaveil_india.md
 make lift                         # Meta lift evidence -> data/processed/lift_evidence.csv
 ```
 
@@ -72,7 +72,7 @@ One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. 
 | model_group | Channels | Why |
 |---|---|---|
 | google_search | GOOGLE_PAID_SEARCH | – |
-| google_shopping_pmax | GOOGLE_SHOPPING, GOOGLE_PMAX | Google moved Smart Shopping campaigns into Performance Max in 2022: shopping spend stops as PMAX starts |
+| google_shopping_pmax | GOOGLE_SHOPPING, GOOGLE_PMAX | Google moved Smart Shopping campaigns into Performance Max in 2022: 11 of the 15 brands moved most of their shopping spend to PMAX, 4 kept Shopping. In total Shopping runs in all 182 weeks and PMAX from April 2022 (109 weeks) |
 | google_display_video | GOOGLE_DISPLAY, GOOGLE_VIDEO | Under 1% of spend each |
 | meta_facebook | META_FACEBOOK, META_OTHER | META_OTHER is about 0% of spend |
 | meta_instagram | META_INSTAGRAM | – |
@@ -84,7 +84,7 @@ One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. 
 
 ## Data validation
 
-`make check-data` (`src/data/validate_data.py`) runs **134 checks in 11 data-quality dimensions** and writes the [quality report](../docs/data/data_quality_report_aquaveil_india.md). A **Fail** check stops the build (exit code 1); a **Warning** is only flagged and explained in the report.
+`make check-data` (`src/data/validate_data.py`) runs **135 checks in 11 data-quality dimensions** and writes the [quality report](../docs/data/data_quality_report_aquaveil_india.md). A **Fail** check stops the build (exit code 1); a **Warning** is only flagged and explained in the report.
 
 | Dimension | What it checks | Checks |
 |---|---|---|
@@ -100,7 +100,7 @@ One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. 
 | Privacy | No personal columns or values; weekly totals only | 3 |
 | Outliers and anomalies | Sales and spend peaks, big weekly jumps, idle channels, brands joining or leaving (warnings) | 5 |
 
-Result: **129 passed, 5 warnings, 0 failed.** The warnings are expected (late-November and December sale peaks, campaign bursts, TikTok without spend, two brands joining or leaving) and are explained in the report. The report also has a data profile of the modelling dataset and MD5 checksums of every file (a clean rebuild gives the same checksums).
+Result: **129 passed, 6 warnings, 0 failed.** The warnings are expected (TV with a festive campaign, late-November and December sale peaks, campaign bursts, TikTok without spend, two brands joining or leaving) and are explained in the report. The report also has a data profile of the modelling dataset and MD5 checksums of every file (a clean rebuild gives the same checksums).
 
 ## Known limits
 

@@ -97,7 +97,7 @@ make dictionary                # data dictionary and SQL for the final ER
 make eda                       # Phase 4 EDA as a script: 10 insights, 10 charts and 11 tables (same as the EDA notebook)
 make features                  # Phase 4: model-ready features (data/processed/aquaveil_india/features/)
 make evaluate-features         # forecast test of each feature group
-make check-features            # 21 feature checks (leakage, scaling, encoding, VIF)
+make check-features            # 23 feature checks (leakage, scaling, encoding, VIF)
 make train                     # Phase 5: fit the Bayesian MMM (models/mmm_aquaveil_india.nc, stored with Git LFS)
 make evaluate-model            # 10 model checks: convergence, holdout MAPE, contributions, lift test
 make select-model              # compare model settings on validation windows (about 35 minutes)

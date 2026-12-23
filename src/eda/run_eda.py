@@ -150,7 +150,7 @@ def q1_agency_claims(m):
     ax.set_ylabel("%")
     chart_title(ax, "Agency Claims", f"Each channel claims the same seasonal lift: claims add up to {total:.0f}% of all sales")
     pmax_share = tab.loc[PMAX, "share_of_spend_%"]
-    ax.text(0, -0.34, "* synthetic data.  TV: sales were not higher in TV weeks, so its claim is 0.\n"
+    ax.text(0, -0.34, "* synthetic data.  TV is placed in the festive season (every October and November) by our choice, so it claims the season's sales.\n"
             f"Not shown: Google PMax ({pmax_share:.0f}% of ad spend), a campaign type that runs across many channels.",
             transform=ax.transAxes, fontsize=8, color=INK2)
     ax.legend(fontsize=8)
@@ -447,7 +447,7 @@ def q10_holdout(m):
 
 
 INSIGHTS = [   # numbered by importance for the use case and the model (docs/eda/eda_findings.md)
-    ("01_agency_claims", "Agency-style claims add up to 72% of sales", "estimate all channels together"),
+    ("01_agency_claims", "Agency-style claims add up to 79% of sales", "estimate all channels together"),
     ("02_season", "Black Friday ~2.7x, Cyber Week ~1.5x", "Black Friday, Cyber Week, November build-up flags"),
     ("03_carry_over", "How long each channel's effect lasts", "adstock priors per channel"),
     ("04_saturation", "Spend rises when demand is already high", "sale-week flags"),

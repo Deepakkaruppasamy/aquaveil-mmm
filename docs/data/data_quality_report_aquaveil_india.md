@@ -36,7 +36,7 @@ Dataset `aquaveil_india` (15 Conjura brands, converted to INR at fixed rates) ·
 | fact_competitor | 546 × 7 | Synthetic |
 | fact_outlet_sales | 546 × 6 | Synthetic split of the real net sales (Conjura, 15 brands converted to INR) |
 | fact_macro_monthly | 45 × 10 | OECD via FRED (CPI, 3-month rate), MoSPI PLFS (unemployment), RBI (consumer confidence), PPAC (petrol from Dec 2021), Oxford tracker (COVID); synthetic retail sales and earlier petrol |
-| weekly_modelling_dataset | 182 × 38 | Join of the tables above |
+| weekly_modelling_dataset | 182 × 40 | Join of the tables above |
 
 ## 1. Completeness
 
@@ -56,7 +56,7 @@ Nothing is missing: no empty cells, no missing weeks, and every channel, competi
 | fact_competitor: no empty cells | Pass | 546 × 7 |
 | fact_outlet_sales: no empty cells | Pass | 546 × 6 |
 | fact_macro_monthly: no empty cells | Pass | 45 × 10 |
-| weekly_modelling_dataset: no empty cells | Pass | 182 × 38 |
+| weekly_modelling_dataset: no empty cells | Pass | 182 × 40 |
 | Weeks are continuous (every Monday, no gaps) | Pass | 182 weeks, largest gap 7 days |
 | fact_weekly_sales has every week for every zone | Pass | 182 rows |
 | fact_price_promotion has every week for every zone | Pass | 182 rows |
@@ -132,7 +132,7 @@ The files match the ER diagram and the data dictionary: same tables, columns, ty
 | Check | Result | Detail |
 |---|---|---|
 | Every ER entity has a file and every file is an ER entity | Pass | 13 entities |
-| Columns and their order match the data dictionary | Pass | 113 columns |
+| Columns and their order match the data dictionary | Pass | 115 columns |
 | Data types match the dictionary (INT, DECIMAL, DATE, TEXT, BOOL) | Pass | all columns |
 | Rows × columns match the data dictionary | Pass |  |
 | Primary keys in the dictionary are the PK columns checked here | Pass |  |
@@ -198,7 +198,7 @@ Business rules hold inside each table and between tables, including the modellin
 | Outlet net sales add up to FACT_WEEKLY_SALES net_sales every week | Pass |  |
 | Modelling dataset has the same weeks as FACT_WEEKLY_SALES | Pass |  |
 | Modelling net_sales equals FACT_WEEKLY_SALES every week | Pass |  |
-| Modelling spend per model group equals FACT_MEDIA every week | Pass | 8 groups |
+| Modelling spend per model group equals FACT_MEDIA every week | Pass | 9 groups |
 | Modelling festival_flag = 1 exactly in festival weeks | Pass | 51 festival weeks |
 | Modelling distribution_pct and stockout_days equal FACT_DISTRIBUTION | Pass |  |
 | Modelling competitor_ad_spend equals the sum over competitors | Pass |  |
@@ -246,7 +246,7 @@ Unusual weeks are flagged for review; they do not fail the build.
 |---|---|---|
 | Weekly net sales without unusual weeks | Warning | 11 weeks: 23 Nov 2020, 30 Nov 2020, 22 Nov 2021, 29 Nov 2021, 11 Jul 2022, 21 Nov 2022, 28 Nov 2022, 19 Dec 2022, 13 Nov 2023, 20 Nov 2023, 27 Nov 2023 |
 | No week-on-week change in net sales above 50% | Warning | 4 weeks: 22 Nov 2021, 21 Nov 2022, 26 Dec 2022, 20 Nov 2023 |
-| Online spend per model group without unusual weeks | Warning | google_display_video: 17 weeks, google_search: 12 weeks, google_shopping_pmax: 13 weeks, meta_facebook: 7 weeks, meta_instagram: 4 weeks |
+| Online spend per model group without unusual weeks | Warning | google_display_video: 17 weeks, google_pmax: 12 weeks, google_search: 12 weeks, google_shopping: 14 weeks, meta_facebook: 7 weeks, meta_instagram: 4 weeks |
 | Online channel groups spend in most weeks | Pass |  |
 | All brands cover the whole period (no sales steps from brands joining or leaving) | Warning | 3ddd8315 joins 20 Mar 2021; 200b4005 stops 03 Mar 2024 |
 
@@ -269,16 +269,18 @@ Each numeric column of the file the model uses: range, average, spread, share of
 |---|---|---|---|---|---|---|
 | net_sales | 141,430,717 | 1,143,153,819 | 239,894,250 | 110,709,933 | 0% | 0% |
 | spend_google_display_video | 1,423 | 614,702 | 132,294 | 125,490 | 0% | 0% |
+| spend_google_pmax | 0.0000 | 9,677,805 | 2,191,446 | 2,585,814 | 40% | 0% |
 | spend_google_search | 506,520 | 4,425,500 | 1,210,812 | 576,532 | 0% | 0% |
-| spend_google_shopping_pmax | 4,626,201 | 22,985,962 | 8,628,412 | 3,426,853 | 0% | 0% |
+| spend_google_shopping | 2,738,097 | 17,372,381 | 6,436,966 | 2,449,712 | 0% | 0% |
 | spend_meta_facebook | 1,308,493 | 8,546,511 | 3,294,040 | 1,066,980 | 0% | 0% |
 | spend_meta_instagram | 0.0000 | 6,735,064 | 2,076,092 | 1,450,888 | 5% | 0% |
 | spend_outdoor | 0.0000 | 2,250,360 | 481,410 | 748,842 | 70% | 0% |
 | spend_sampling | 0.0000 | 1,003,751 | 72,741 | 236,229 | 91% | 0% |
 | spend_tv | 0.0000 | 6,495,295 | 1,643,748 | 2,029,015 | 57% | 0% |
 | impressions_google_display_video | 8,547 | 6,520,453 | 544,956 | 826,514 | 0% | 0% |
+| impressions_google_pmax | 0.0000 | 9,983,834 | 3,053,685 | 3,233,958 | 40% | 0% |
 | impressions_google_search | 57,133 | 2,057,064 | 328,992 | 287,067 | 0% | 0% |
-| impressions_google_shopping_pmax | 10,683,046 | 41,209,037 | 16,547,205 | 4,166,499 | 0% | 0% |
+| impressions_google_shopping | 3,791,695 | 41,209,037 | 13,493,520 | 5,357,933 | 0% | 0% |
 | impressions_meta_facebook | 1,163,209 | 8,510,343 | 3,931,647 | 1,548,300 | 0% | 0% |
 | impressions_meta_instagram | 0.0000 | 7,342,008 | 2,476,599 | 1,849,346 | 5% | 0% |
 | impressions_outdoor | 0.0000 | 48,711,342 | 9,681,774 | 15,064,805 | 70% | 0% |
@@ -311,7 +313,7 @@ A clean rebuild (`make dataset`) gives the same checksums: the build is reproduc
 |---|---|
 | tables/dim_zone.csv | `0e98a436e56043189fccff4c09e66b32` |
 | tables/dim_week.csv | `ba62afe057272e96dc619f069b4a6927` |
-| tables/dim_channel.csv | `6db063fe8d9330ff7ab0b0758148cadf` |
+| tables/dim_channel.csv | `609559d113593ba9d195e548f4733caf` |
 | tables/dim_outlet.csv | `a67e81fdb1bae430599aa9b1211ecaad` |
 | tables/dim_festival.csv | `c45af3741a79c4306206523c89ab6114` |
 | tables/fact_weekly_sales.csv | `33012380489e3c73424af7dd04e95154` |
@@ -321,4 +323,4 @@ A clean rebuild (`make dataset`) gives the same checksums: the build is reproduc
 | tables/fact_competitor.csv | `635db3cb26464d4b152a579037023eda` |
 | tables/fact_outlet_sales.csv | `04326c2f5474ec5b9bc2ce617e2825ac` |
 | tables/fact_macro_monthly.csv | `3796435d579706255d876fc81edd841b` |
-| weekly_modelling_dataset.csv | `c7af0c5c6e2ea8da6e6622795b6f9e5b` |
+| weekly_modelling_dataset.csv | `fc02df27c645f6c9322d12f2cd3fc434` |

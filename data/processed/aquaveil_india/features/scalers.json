@@ -2,7 +2,8 @@
   "fitted_on": "train weeks (170): 2020-11-23 to 2024-02-19",
   "target_mean": 234707202.87458825,
   "spend_max": {
-    "google_shopping_pmax": 22985962.4,
+    "google_shopping": 17372380.91,
+    "google_pmax": 7635268.24,
     "meta_facebook": 8546510.6,
     "meta_instagram": 6735064.3,
     "google_search": 4425499.74,

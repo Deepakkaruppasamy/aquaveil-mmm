@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATASET = os.environ.get("DATA_BRAND", "aquaveil_india")
 P = ROOT / "data" / "processed" / DATASET
 OUT = ROOT / "docs" / "data" / "india_dataset_mape.csv"
-ONLINE = ["google_search", "google_shopping_pmax", "google_display_video", "meta_facebook", "meta_instagram"]
+ONLINE = ["google_search", "google_shopping", "google_pmax", "google_display_video", "meta_facebook", "meta_instagram"]
 GRID = list(itertools.product([0.2, 0.4, 0.6], [0.5, 1, 2], [0.1, 1, 3, 10]))
 HOLDOUT = 12
 

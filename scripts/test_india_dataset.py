@@ -23,7 +23,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DATASET = os.environ.get("DATA_BRAND", "aquaveil_india")
 P = ROOT / "data" / "processed" / DATASET
 OUT = ROOT / "docs" / "data" / "india_dataset_mape.csv"
-ONLINE = ["google_search", "google_shopping", "google_pmax", "google_display_video", "meta_facebook", "meta_instagram"]
+# Shopping and PMax are summed in this quick test (see src/features/evaluate_features.py)
+ONLINE = ["google_search", "google_shopping_pmax", "google_display_video", "meta_facebook", "meta_instagram"]
 GRID = list(itertools.product([0.2, 0.4, 0.6], [0.5, 1, 2], [0.1, 1, 3, 10]))
 HOLDOUT = 12
 
@@ -37,6 +38,7 @@ def adstock(x, decay):
 
 def main() -> None:
     m = pd.read_csv(P / "weekly_modelling_dataset.csv")
+    m["spend_google_shopping_pmax"] = m["spend_google_shopping"] + m["spend_google_pmax"]
     weeks = pd.read_csv(P / "tables" / "dim_week.csv", parse_dates=["week_start_date"])
     fest = pd.read_csv(P / "tables" / "dim_festival.csv")
     m = m.merge(weeks[["week_id", "week_start_date", "week_of_year"]], on="week_id").sort_values("week_id")

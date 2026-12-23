@@ -1,3 +1,3 @@
 dataset,festival_features,weeks,channels,validation_mape,holdout_mape
-aquaveil_india,india_festivals,182,6,16.1,9.9
-aquaveil_india,plus_december,182,6,13.7,10.0
+aquaveil_india,india_festivals,182,5,13.5,5.8
+aquaveil_india,plus_december,182,5,9.8,6.5

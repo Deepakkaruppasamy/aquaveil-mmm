@@ -74,7 +74,7 @@ def main() -> None:
     hd = ppc["y"].transpose("sample", ...).to_numpy() if "sample" in ppc["y"].dims else draws(ppc["y"], "date")
     hd = hd * (scale if hd.mean() < 10 else 1.0)
     raw = hd.mean(axis=0)                                    # model forecast before the level correction
-    shift = level_shift(mmm, y[tr])
+    shift = level_shift(mmm, X[tr], y[tr])
     hd = hd + shift
     h_mean, lo, hi = hd.mean(axis=0), np.percentile(hd, 5, axis=0), np.percentile(hd, 95, axis=0)
     hold_mape = mape(h_mean, actual[ho])

@@ -1,7 +1,7 @@
 """Phase 5: fit the Bayesian media mix model (PyMC-Marketing) on the 170 training weeks.
 
 Usage (after make features): make train
-Output: models/mmm_aquaveil_india.nc (posterior; not in Git), docs/model/priors.csv
+Output: models/mmm_aquaveil_india.nc (posterior; stored in Git with Git LFS), docs/model/priors.csv
 """
 import sys
 import time
@@ -13,9 +13,9 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from mmm_config import (ADSTOCK_BETA, CALIBRATE, CHANNELS, CONTROL_SIGMA, CONTROLS, CP_RANGE, CP_SIGMA,  # noqa: E402
-                        DATASET, DOCS, FEATURES, L_MAX, LABEL, LEVEL_CORRECTION_WEEKS, LIFT, META, MODEL_DIR, OFFLINE,
-                        ROI_PRIOR, SAMPLER,
-                        SYNTHETIC_SHRINK, TIME_VARYING_INTERCEPT, TREND_CHANGEPOINTS)
+                        DATASET, DOCS, EVENTS, FEATURES, L_MAX, LABEL, LEVEL_CORRECTION_WEEKS, LEVEL_SKIP_FESTIVE,
+                        LEVEL_STAT, LIFT, META, MODEL_DIR, OFFLINE, ROI_PRIOR, SAMPLER, SYNTHETIC_SHRINK,
+                        TIME_VARYING_INTERCEPT, TREND_CHANGEPOINTS)
 
 warnings.filterwarnings("ignore")
 from pymc_marketing.mmm import MMM, GeometricAdstock, LogisticSaturation  # noqa: E402
@@ -56,13 +56,14 @@ def control_columns(k: int = TREND_CHANGEPOINTS) -> list[str]:
     return CONTROLS + changepoint_columns(k)
 
 
-def channel_sigma(X_train: pd.DataFrame, y_train: pd.Series, roi_prior: float = ROI_PRIOR) -> np.ndarray:
+def channel_sigma(X_train: pd.DataFrame, y_train: pd.Series, roi_prior: float = ROI_PRIOR,
+                  synthetic_shrink: float = SYNTHETIC_SHRINK) -> np.ndarray:
     """ROI-based prior for each channel's effect size (saturation_beta, on the target scaled by its maximum).
     A channel returning `roi_prior` rupees per rupee at its average weekly spend, with the logistic saturation at
     about half its maximum, has beta = roi × mean spend ÷ (0.5 × max sales). HalfNormal(sigma) puts most weight
     below ~2 sigma, so very high ROI needs strong evidence. Synthetic channels are shrunk further."""
     beta = roi_prior * X_train[CHANNELS].mean() / (0.5 * float(np.abs(y_train).max()))
-    beta[OFFLINE] *= SYNTHETIC_SHRINK
+    beta[OFFLINE] *= synthetic_shrink
     return beta.to_numpy()
 
 
@@ -80,11 +81,13 @@ def lift_calibration(X_train: pd.DataFrame) -> pd.DataFrame:
 
 def build(X_train: pd.DataFrame, y_train: pd.Series | None = None, calibrate: bool = CALIBRATE,
           tvi: bool = TIME_VARYING_INTERCEPT, roi_prior: float = ROI_PRIOR, k: int = TREND_CHANGEPOINTS,
-          cp_sigma: float = CP_SIGMA) -> tuple[MMM, pd.DataFrame]:
-    """X_train must already have the changepoint columns for k (add_changepoints)."""
-    a = np.array([ADSTOCK_BETA[c][0] for c in CHANNELS])
-    b = np.array([ADSTOCK_BETA[c][1] for c in CHANNELS])
-    sigma = channel_sigma(X_train, y_train, roi_prior)
+          cp_sigma: float = CP_SIGMA, adstock_strength: float = 1.0,
+          synthetic_shrink: float = SYNTHETIC_SHRINK) -> tuple[MMM, pd.DataFrame]:
+    """X_train must already have the changepoint columns for k (add_changepoints). adstock_strength < 1 widens the
+    carry-over priors (same mean, more spread); used by the prior sensitivity check."""
+    a = np.array([ADSTOCK_BETA[c][0] for c in CHANNELS]) * adstock_strength
+    b = np.array([ADSTOCK_BETA[c][1] for c in CHANNELS]) * adstock_strength
+    sigma = channel_sigma(X_train, y_train, roi_prior, synthetic_shrink)
     model_config = {
         "saturation_beta": Prior("HalfNormal", sigma=sigma, dims="channel"),
         "gamma_control": Prior("Normal", mu=0, sigma=np.array([CONTROL_SIGMA[c] for c in CONTROLS] + [cp_sigma] * k),
@@ -102,14 +105,31 @@ def build(X_train: pd.DataFrame, y_train: pd.Series | None = None, calibrate: bo
     return mmm, priors
 
 
-def level_shift(mmm: MMM, y_train: pd.Series, weeks: int = LEVEL_CORRECTION_WEEKS) -> float:
-    """Level correction in ₹ for a forecast: the average of (actual − fitted) over the last `weeks` training weeks
-    (0 when off). Added to every forecast week; channel contributions are not changed."""
+def residual_level(residual: np.ndarray, festive: np.ndarray, weeks: int = LEVEL_CORRECTION_WEEKS,
+                   skip_festive: bool = LEVEL_SKIP_FESTIVE, stat: str = LEVEL_STAT) -> float:
+    """Level correction from training-week misses (actual − fitted, ₹): mean (or median) of the last `weeks` weeks,
+    leaving out festive weeks (sale and Diwali weeks, which the model fits less well) when skip_festive."""
+    if not weeks:
+        return 0.0
+    r = residual[~festive] if skip_festive else residual
+    r = r[-weeks:]
+    return float(np.median(r) if stat == "median" else r.mean())
+
+
+def festive_weeks(X: pd.DataFrame) -> np.ndarray:
+    """True for weeks flagged as Black Friday, Cyber week, November build-up or Diwali."""
+    return (X[EVENTS] != 0).any(axis=1).to_numpy()
+
+
+def level_shift(mmm: MMM, X_train: pd.DataFrame, y_train: pd.Series, weeks: int = LEVEL_CORRECTION_WEEKS,
+                skip_festive: bool = LEVEL_SKIP_FESTIVE) -> float:
+    """Level correction in ₹ for a forecast: the median miss (actual − fitted) over the last `weeks` non-festive
+    training weeks (LEVEL_STAT, LEVEL_SKIP_FESTIVE; 0 when off). Added to every forecast week; channel contributions are not changed."""
     if not weeks:
         return 0.0
     scale = float(mmm.idata["constant_data"].to_dataset()["target_scale"])
     fitted = mmm.idata["posterior"].to_dataset()["mu"].mean(("chain", "draw")).to_numpy() * scale
-    return float((y_train.to_numpy()[-weeks:] - fitted[-weeks:]).mean())
+    return residual_level(y_train.to_numpy() - fitted, festive_weeks(X_train), weeks, skip_festive)
 
 
 def main() -> None:

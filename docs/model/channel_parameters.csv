@@ -1,9 +1,10 @@
 channel,adstock_decay,saturation_lam,effect_beta
-Shopping + PMax,0.147,2.182,0.098
-Facebook,0.401,2.582,0.018
-Instagram,0.5,2.523,0.008
-Search,0.156,2.986,0.005
-Display + Video (YouTube),0.337,2.96,0.001
-TV*,0.339,2.885,0.002
-Outdoor*,0.331,3.13,0.001
-Sampling*,0.332,2.989,0.0
+Shopping,0.148,2.764,0.04
+PMax (campaign),0.151,3.131,0.015
+Facebook,0.4,2.579,0.017
+Instagram,0.499,2.52,0.008
+Search,0.156,2.981,0.005
+Display + Video (YouTube),0.333,3.012,0.001
+TV*,0.353,2.827,0.003
+Outdoor*,0.333,3.112,0.001
+Sampling*,0.33,2.98,0.0

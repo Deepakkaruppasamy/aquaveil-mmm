@@ -9,7 +9,7 @@
 | File | What it is |
 |---|---|
 | [er_diagram_simple.png](er_diagram_simple.png) / [.svg](er_diagram_simple.svg) / [.drawio](er_diagram_simple.drawio) | Final ER diagram ([hosted](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=modern&highlight=0000ff&edit=_blank&layers=1&nav=1&title=er_diagram_simple.drawio&dark=auto#Uhttps%3A%2F%2Fdrive.google.com%2Fuc%3Fid%3D1X0FqIkc6sNgIzmB0KUpZuqgshBc7qtp_%26export%3Ddownload)) |
-| [data_dictionary.csv](data_dictionary.csv) | All 113 columns of the built tables: entity, rows, key, type, source, unit, sensitivity, description |
+| [data_dictionary.csv](data_dictionary.csv) | All 115 columns of the built tables: entity, rows, key, type, source, unit, sensitivity, description |
 | [schema.sql](schema.sql) | Table definitions with primary and foreign keys (SQLite / PostgreSQL) |
 | [er_change_log.md](er_change_log.md) | Every change from the first schema to this design |
 | `src/schema/er_simple.py` | Single source of the diagram (`make er-simple`); `validate_simple_er.py` checks its keys (`make validate-er`); `data_dictionary.py` writes the dictionary and SQL (`make dictionary`) |
@@ -43,7 +43,7 @@
 | FACT_COMPETITOR | Zone × week × competitor | 546 × 7 | Three rivals' ad spend, price and promotions |
 | FACT_OUTLET_SALES | Zone × week × outlet type | 546 × 6 | Share and amount of net sales by outlet type (synthetic split; the three rows add up to the real sales) |
 | FACT_MACRO_MONTHLY | Zone × month | 45 × 10 | Seven macro factors |
-| WEEKLY_MODELLING_DATASET | Zone × week (view) | 182 × 38 | Everything the model needs, one row per zone and week |
+| WEEKLY_MODELLING_DATASET | Zone × week (view) | 182 × 40 | Everything the model needs, one row per zone and week |
 
 Every table has its own ID as primary key (e.g. `sales_id`, `media_id`, `price_promotion_id`). Full column list: [data_dictionary.csv](data_dictionary.csv).
 
@@ -113,7 +113,7 @@ These reveal a brand's revenue, margins, budgets and retail reach. Competitor, f
 | Columns | Built from |
 |---|---|
 | model_row_id, zone_id, week_id, net_sales (target) | Keys and FACT_WEEKLY_SALES |
-| spend\_ and impressions\_ for 8 model groups | FACT_MEDIA summed by DIM_CHANNEL.model_group: google_search, google_shopping_pmax, google_display_video, meta_facebook, meta_instagram, tv, outdoor, sampling |
+| spend\_ and impressions\_ for 9 model groups | FACT_MEDIA summed by DIM_CHANNEL.model_group: google_search, google_shopping, google_pmax (campaign type), google_display_video, meta_facebook, meta_instagram, tv, outdoor, sampling |
 | avg_unit_value, discount_rate | FACT_PRICE_PROMOTION (product mix kept apart from price and promotion) |
 | distribution_pct, stockout_days | FACT_DISTRIBUTION (weighted distribution) |
 | competitor_ad_spend | FACT_COMPETITOR, sum of the three rivals |

@@ -1,7 +1,7 @@
 channel_id,channel_name,media_type,channel_group,model_group
 1,GOOGLE_PAID_SEARCH,Online,search,google_search
-2,GOOGLE_SHOPPING,Online,shopping,google_shopping_pmax
-3,GOOGLE_PMAX,Online,cross_network,google_shopping_pmax
+2,GOOGLE_SHOPPING,Online,shopping,google_shopping
+3,GOOGLE_PMAX,Online,cross_network,google_pmax
 4,GOOGLE_DISPLAY,Online,display,google_display_video
 5,GOOGLE_VIDEO,Online,video,google_display_video
 6,META_FACEBOOK,Online,social,meta_facebook

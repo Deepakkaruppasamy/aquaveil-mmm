@@ -24,9 +24,21 @@ def test_rel_removes_level():
     assert np.allclose(r.iloc[:20], 1.0) and np.allclose(r.iloc[-20:], 1.0)   # same value as its neighbours = 1
 
 
-def test_channel_setup_matches_model():
+def test_channel_setup():
     assert len(E.CHANNELS) == 8 and len(E.ONLINE) == 5
     assert E.SPEND == [f"spend_{c}" for c in E.CHANNELS]
+    assert not any("pmax" in c for c in E.CHANNELS) and E.PMAX_SPEND in E.ALL_SPEND     # PMax only in the totals
+
+
+def test_agency_claims_pmax_separate_and_not_negative():
+    n = 40
+    m = pd.DataFrame({f"spend_{c}": np.r_[np.ones(n // 2), np.full(n // 2, 2.0)] for c in E.CLAIMS})
+    m["spend_tv"] = np.r_[np.ones(10), np.zeros(n - 10)]                 # TV runs only in the low-sales weeks
+    m["net_sales"] = np.r_[np.full(n // 2, 10.0), np.full(n // 2, 20.0)]
+    t = E.agency_claims(m)
+    assert {"Shopping", E.PMAX} <= set(t.index) and len(t) == 9
+    assert t.loc["TV*", "sales_difference_%"] < 0 and t.loc["TV*", "claimed_share_of_sales_%"] == 0
+    assert np.isclose(t["share_of_spend_%"].sum(), 100)
 
 
 def test_ten_insights_numbered_in_order():

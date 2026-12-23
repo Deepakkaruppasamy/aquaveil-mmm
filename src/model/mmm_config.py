@@ -1,6 +1,6 @@
 """Phase 5 model settings: inputs and priors for the Bayesian MMM (PyMC-Marketing).
 
-Inputs are the 27 features with role "model" or "use-case control" in
+Inputs are the 28 features with role "model" or "use-case control" in
 docs/features/feature_dictionary.csv. Priors come from the EDA (docs/eda/eda_findings.md).
 """
 from pathlib import Path
@@ -13,15 +13,16 @@ MODEL_DIR = ROOT / "models"
 DOCS = ROOT / "docs" / "model"
 
 SEED = 20261217
-SAMPLER = {"chains": 4, "draws": 1000, "tune": 1500, "target_accept": 0.95, "cores": 2, "random_seed": SEED}
+SAMPLER = {"chains": 4, "draws": 1000, "tune": 1500, "target_accept": 0.99, "cores": 2, "random_seed": SEED}
 L_MAX = 8   # carry-over is cut after 8 weeks (EDA: effects fade within 2-3 weeks)
 
-# Media channels (raw weekly spend in rupees; the MMM scales them itself)
-ONLINE = ["google_shopping_pmax", "meta_facebook", "meta_instagram", "google_search", "google_display_video"]
+# Media inputs (raw weekly spend in rupees; the MMM scales them itself). google_pmax is a campaign type that runs
+# across many channels, not a channel; it is an input of its own because it has its own spend.
+ONLINE = ["google_shopping", "google_pmax", "meta_facebook", "meta_instagram", "google_search", "google_display_video"]
 OFFLINE = ["tv", "outdoor", "sampling"]          # synthetic
 CHANNELS = ONLINE + OFFLINE
 META = ["meta_facebook", "meta_instagram"]     # the lift test measured Meta (Facebook + Instagram)
-LABEL = {"google_shopping_pmax": "Shopping + PMax", "meta_facebook": "Facebook", "meta_instagram": "Instagram",
+LABEL = {"google_shopping": "Shopping", "google_pmax": "PMax (campaign)", "meta_facebook": "Facebook", "meta_instagram": "Instagram",
          "google_search": "Search", "google_display_video": "Display + Video (YouTube)",
          "tv": "TV*", "outdoor": "Outdoor*", "sampling": "Sampling*"}
 
@@ -34,9 +35,10 @@ USE_CASE_CONTROLS = ["z_distribution_pct", "z_stockout_days", "z_competitor_ad_s
 CONTROLS = CALENDAR + EVENTS + PROMOS + PRICE + USE_CASE_CONTROLS
 
 # Adstock decay prior (Beta a, b) per channel; mean = a / (a + b). EDA insight 3 (lagged correlation):
-# Shopping + PMax and Search act in the same week, Facebook ~1 more week, Instagram ~2 more weeks.
+# Shopping, PMax and Search act in the same week, Facebook ~1 more week, Instagram ~2 more weeks.
 ADSTOCK_BETA = {
-    "google_shopping_pmax": (1.5, 8.0),   # mean 0.16
+    "google_shopping": (1.5, 8.0),        # mean 0.16
+    "google_pmax": (1.5, 8.0),            # mean 0.16
     "google_search": (1.5, 8.0),          # mean 0.16
     "meta_facebook": (4.0, 6.0),          # mean 0.40
     "meta_instagram": (5.0, 5.0),         # mean 0.50
@@ -66,7 +68,12 @@ TREND_CHANGEPOINTS = 0
 CP_SIGMA = 0.3
 CP_RANGE = 0.8
 
-# Level correction (forecast only): shift a forecast by the model's average miss over the last LEVEL_CORRECTION_WEEKS
-# training weeks, so a recent change in the sales level is carried forward (like a naive forecast does). It changes
-# only the forecast, not the channel contributions or ROI. 0 = off. Chosen on validation windows: make select-model.
+# Level correction (forecast only): shift a forecast by the model's typical (median) miss over the last
+# LEVEL_CORRECTION_WEEKS non-festive training weeks, so a recent change in the sales level is carried forward (like a
+# naive forecast does). It changes only the forecast, not the channel contributions or ROI. 0 = off.
+# Chosen on 5 validation windows: make select-model (step 4).
 LEVEL_CORRECTION_WEEKS = 8
+# Leave festive weeks (Black Friday, Cyber week, November build-up, Diwali) out of the level correction: the model fits
+# them less well, and their misses pushed the forecast after the festive season too high (Jan-Mar 2023 window).
+LEVEL_SKIP_FESTIVE = True
+LEVEL_STAT = "median"   # median of the misses: one odd week cannot move the correction much

@@ -29,7 +29,7 @@ The raw and processed files of the final dataset (`aquaveil_india`, about 37 MB)
 python scripts/download_external.py   # FRED exchange rates and Indian series, COVID index
 python scripts/india_reference_data.py # Indian holidays, PLFS, RBI, PPAC tables (official releases)
 make dataset                      # dataset aquaveil_india (15 brands, zone India, INR)
-make check-data                   # 134 data-quality checks -> docs/data/data_quality_report_aquaveil_india.md
+make check-data                   # 135 data-quality checks -> docs/data/data_quality_report_aquaveil_india.md
 make lift                         # Meta lift evidence -> data/processed/lift_evidence.csv
 ```
 
@@ -72,7 +72,8 @@ One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. 
 | model_group | Channels | Why |
 |---|---|---|
 | google_search | GOOGLE_PAID_SEARCH | – |
-| google_shopping_pmax | GOOGLE_SHOPPING, GOOGLE_PMAX | Google moved Smart Shopping campaigns into Performance Max in 2022: shopping spend stops as PMAX starts |
+| google_shopping | GOOGLE_SHOPPING | Runs in all 182 weeks |
+| google_pmax | GOOGLE_PMAX | A **campaign type** that runs across many channels, not a channel, so it is its own input. Runs from April 2022 (109 weeks); 11 of the 15 brands moved most of their shopping spend to it, 4 kept Shopping |
 | google_display_video | GOOGLE_DISPLAY, GOOGLE_VIDEO | Under 1% of spend each |
 | meta_facebook | META_FACEBOOK, META_OTHER | META_OTHER is about 0% of spend |
 | meta_instagram | META_INSTAGRAM | – |
@@ -84,7 +85,7 @@ One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. 
 
 ## Data validation
 
-`make check-data` (`src/data/validate_data.py`) runs **134 checks in 11 data-quality dimensions** and writes the [quality report](../docs/data/data_quality_report_aquaveil_india.md). A **Fail** check stops the build (exit code 1); a **Warning** is only flagged and explained in the report.
+`make check-data` (`src/data/validate_data.py`) runs **135 checks in 11 data-quality dimensions** and writes the [quality report](../docs/data/data_quality_report_aquaveil_india.md). A **Fail** check stops the build (exit code 1); a **Warning** is only flagged and explained in the report.
 
 | Dimension | What it checks | Checks |
 |---|---|---|
@@ -100,7 +101,7 @@ One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. 
 | Privacy | No personal columns or values; weekly totals only | 3 |
 | Outliers and anomalies | Sales and spend peaks, big weekly jumps, idle channels, brands joining or leaving (warnings) | 5 |
 
-Result: **129 passed, 5 warnings, 0 failed.** The warnings are expected (late-November and December sale peaks, campaign bursts, TikTok without spend, two brands joining or leaving) and are explained in the report. The report also has a data profile of the modelling dataset and MD5 checksums of every file (a clean rebuild gives the same checksums).
+Result: **129 passed, 6 warnings, 0 failed.** The warnings are expected (TV with a festive campaign, late-November and December sale peaks, campaign bursts, TikTok without spend, two brands joining or leaving) and are explained in the report. The report also has a data profile of the modelling dataset and MD5 checksums of every file (a clean rebuild gives the same checksums).
 
 ## Known limits
 
@@ -108,4 +109,4 @@ Result: **129 passed, 5 warnings, 0 failed.** The warnings are expected (late-No
 - Sales by outlet type are a generated split of the real total; the model uses total sales.
 - One zone (India) built from 15 brands of different products and countries; ROI per channel is an average across them. Indian festivals and macro factors did not shape these sales. The design supports more zones: they only add rows.
 - Price and product mix: `avg_selling_price` moved almost entirely with the product mix (correlation 0.99 with the average item value). It is split into `discount_rate` (price and promotion driver, a percentage that does not depend on which products sell) and `avg_unit_value` (gross_sales ÷ units, a product-mix control); the modelling dataset uses these two. Shelf-price changes inside `avg_unit_value` cannot be separated from mix without product-level data.
-- Online channels grew together over time (e.g. Shopping + PMAX vs trend 0.55); the model needs priors and the lift evidence to separate them.
+- Online channels grew together over time (e.g. PMAX vs trend 0.88); the model needs priors and the lift evidence to separate them.

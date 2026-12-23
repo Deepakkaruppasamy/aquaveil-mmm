@@ -7,7 +7,7 @@ DATA_BRAND ?= aquaveil_india
 export DATA_BRAND
 
 .PHONY: data schema er er-simple validate validate-er dictionary tables external synthetic dataset lift check-data \
-        features evaluate-features check-features test train evaluate-model select-model backtest
+        features evaluate-features check-features test train evaluate-model select-model backtest recovery sensitivity
 
 data:      ## Download the Conjura dataset into data/raw/
 	bash scripts/download_data.sh
@@ -47,7 +47,7 @@ dataset: tables external synthetic  ## Build all ER tables and the weekly modell
 lift:       ## Measure the Meta lift evidence from brand f7e5ba (data/processed/lift_evidence.csv)
 	cd src/data && $(PY) build_lift_evidence.py
 
-check-data: ## Run 134 data-quality checks (11 dimensions); fails on any error; write docs/data/data_quality_report_$(DATA_BRAND).md
+check-data: ## Run 135 data-quality checks (11 dimensions); fails on any error; write docs/data/data_quality_report_$(DATA_BRAND).md
 	cd src/data && $(PY) validate_data.py
 
 eda:        ## Phase 4 EDA without a notebook: 10 charts (docs/eda/figures) and tables (docs/eda/tables)
@@ -65,14 +65,20 @@ check-features: ## Check the features (leakage, scaling, encoding, VIF) -> docs/
 test:       ## Unit tests (pytest)
 	$(PY) -m pytest -q tests
 
-train:      ## Phase 5: fit the Bayesian MMM on the training weeks -> models/mmm_<dataset>.nc (not in Git)
+train:      ## Phase 5: fit the Bayesian MMM on the training weeks -> models/mmm_<dataset>.nc (Git LFS)
 	$(PY) src/model/train_mmm.py
 
 evaluate-model: ## Check the model against the success criteria -> docs/model/model_evaluation.md
 	$(PY) src/model/evaluate_mmm.py
 
-select-model: ## Choose trend, level correction and ROI prior on 3 validation windows (~25 min) -> docs/model/model_selection.csv
+select-model: ## Choose trend, ROI prior (3 windows) and level correction (5 windows) on validation data (~35 min) -> docs/model/model_selection.csv
 	$(PY) src/model/select_model.py
 
 backtest:   ## Rolling backtest of the final model setup: 5 windows of 12 weeks vs naive forecasts (~5 min)
 	$(PY) src/model/backtest_mmm.py
+
+recovery:   ## Parameter recovery test: can the model find known ROIs in fake sales? (~3 min)
+	$(PY) src/model/recovery_test.py
+
+sensitivity: ## Prior sensitivity: refit with one assumption changed at a time (~5 min)
+	$(PY) src/model/sensitivity.py

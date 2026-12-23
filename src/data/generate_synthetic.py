@@ -18,14 +18,58 @@ synthetic drivers cannot copy real sales and get credit for them in the model
 (checked by validate_data.py). Scales are anchored to the brand's real
 online spend and prices so the numbers are plausible. Real sales are NOT
 changed. The seed is fixed, so every run gives the same data.
+Exception, by choice: with TV_SCHEDULE = "realistic", TV follows a brand-like plan with one
+festive campaign a year (October-November), campaign budgets, noise and off-air weeks. TV then
+does follow the season, so its link with sales is an assumption and not a finding.
+TV_SCHEDULE=random gives the earlier data.
 Assumptions: docs/data/synthetic_data_assumptions.md
 """
+import os
+
 import numpy as np
 import pandas as pd
 
 from common import EXTERNAL, INTERIM, ROOT, SEED, SYNTHETIC, write
 
 rng = np.random.default_rng(SEED)
+
+TV_SCHEDULE = os.environ.get("TV_SCHEDULE", "realistic")   # "realistic" or "random"
+
+
+def realistic_tv(spend: np.ndarray, level: float, dates: pd.Series, zone_id: int) -> tuple:
+    """Turn the random on/off TV bursts into a brand-like TV plan. Returns (spend, cost factor).
+
+    1. One festive campaign a year: starts in the first three weeks of October, lasts 7-9 weeks.
+    2. The random bursts stay in the other months.
+    3. Every campaign has its own budget (sd 20%), starts strong and tapers (125% -> 75%).
+    4. Festive campaigns are 40% bigger; ad rates are 20% higher in the festive campaign.
+    5. Weekly noise (AR(1), sd 15%) and 8% of campaign weeks off air (never the first week).
+    6. The average spend of an on-air week stays at `level`.
+    The rules were fixed before looking at the result. Own random stream, so the other tables do not change.
+    """
+    g = np.random.default_rng([SEED, zone_id, 12])
+    n, dates = len(spend), pd.Series(pd.to_datetime(dates)).reset_index(drop=True)
+    festive = np.zeros(n, dtype=bool)
+    for year in range(dates.min().year, dates.max().year + 1):
+        october = pd.Timestamp(year, 10, 1)
+        first_monday = october + pd.Timedelta(days=(7 - october.weekday()) % 7)
+        start = first_monday + pd.Timedelta(weeks=int(g.integers(0, 3)))
+        end = start + pd.Timedelta(weeks=int(g.integers(7, 10)))
+        festive |= ((dates >= start) & (dates < end)).to_numpy()
+    on = festive | ((spend > 0) & ~dates.dt.month.isin([10, 11]).to_numpy())
+    campaign = np.cumsum(on & ~np.r_[False, on[:-1]]) * on          # 1, 2, 3 ... for each run of on-air weeks
+    plan, noise = np.zeros(n), np.zeros(n)
+    for t in range(n):
+        noise[t] = (0.5 * noise[t - 1] if t else 0.0) + g.normal(0, 0.13)     # sd of the series is about 0.15
+    for c in range(1, campaign.max() + 1):
+        weeks = np.flatnonzero(campaign == c)
+        taper = np.linspace(1.25, 0.75, len(weeks)) if len(weeks) > 1 else np.ones(1)
+        plan[weeks] = np.exp(g.normal(0, 0.20)) * taper
+        off = g.random(len(weeks)) < 0.08
+        off[0] = False
+        plan[weeks[off]] = 0.0
+    plan *= np.where(festive, 1.4, 1.0) * np.exp(noise)
+    return level * plan / plan[plan > 0].mean(), np.where(festive, 1.2, 1.0)
 
 
 def ar1(n: int, phi: float, sd: float) -> np.ndarray:
@@ -133,7 +177,10 @@ def zone_synthetic(zone_id: int, weeks: pd.DataFrame, sales: pd.DataFrame, media
         spend = independent(np.where(on, level, 0.0),
                             lambda: np.where(flights(n, *patterns[name], force_on=none),
                                              share * base_spend * np.exp(ar1(n, 0.6, 0.12)), 0.0), refs)
-        cost = unit_cost * (1 + rng.normal(0, 0.05, n))          # cost per impression varies a little
+        rate = 1.0
+        if name == "TV" and TV_SCHEDULE == "realistic":
+            spend, rate = realistic_tv(spend, share * base_spend, weeks["week_start_date"], zone_id)
+        cost = unit_cost * rate * (1 + rng.normal(0, 0.05, n))          # cost per impression varies a little
         rows.append(pd.DataFrame({"zone_id": zone_id, "week_id": weeks["week_id"].to_numpy(), "channel_id": cid[name],
                                   "spend": spend.round(2), "impressions": np.round(spend / cost).astype(int)}))
     offline = pd.concat(rows, ignore_index=True)

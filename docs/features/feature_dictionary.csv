@@ -4,7 +4,8 @@ week_start_date,id,id,-,Monday of the week
 split,id,id,-,"train (first 170 weeks) or holdout (last 12 weeks, MAPE test)"
 net_sales,target,raw,-,"Weekly net sales, INR"
 y_scaled,target,target,÷ train mean,Net sales ÷ training-week mean (model target)
-spend_google_shopping_pmax,media,raw,-,"Weekly spend, INR"
+spend_google_shopping,media,raw,-,"Weekly spend, INR"
+spend_google_pmax,media,raw,-,"Weekly spend, INR"
 spend_meta_facebook,media,raw,-,"Weekly spend, INR"
 spend_meta_instagram,media,raw,-,"Weekly spend, INR"
 spend_google_search,media,raw,-,"Weekly spend, INR"
@@ -12,7 +13,8 @@ spend_google_display_video,media,raw,-,"Weekly spend, INR"
 spend_tv,media,raw,-,"Weekly spend, INR"
 spend_outdoor,media,raw,-,"Weekly spend, INR"
 spend_sampling,media,raw,-,"Weekly spend, INR"
-x_google_shopping_pmax,media,model,÷ train max,Spend ÷ training-week maximum (0–1 in training); adstock and saturation applied in the model
+x_google_shopping,media,model,÷ train max,Spend ÷ training-week maximum (0–1 in training); adstock and saturation applied in the model
+x_google_pmax,media,model,÷ train max,Spend ÷ training-week maximum (0–1 in training); adstock and saturation applied in the model
 x_meta_facebook,media,model,÷ train max,Spend ÷ training-week maximum (0–1 in training); adstock and saturation applied in the model
 x_meta_instagram,media,model,÷ train max,Spend ÷ training-week maximum (0–1 in training); adstock and saturation applied in the model
 x_google_search,media,model,÷ train max,Spend ÷ training-week maximum (0–1 in training); adstock and saturation applied in the model
@@ -27,8 +29,8 @@ season_sin_2,calendar,model,none (−1 to 1),Yearly season wave 2 (sine/cosine o
 season_cos_2,calendar,model,none (−1 to 1),Yearly season wave 2 (sine/cosine of week of year)
 season_sin_3,calendar,model,none (−1 to 1),Yearly season wave 3 (sine/cosine of week of year)
 season_cos_3,calendar,model,none (−1 to 1),Yearly season wave 3 (sine/cosine of week of year)
-black_friday_week,event,model,0/1,Week containing Black Friday (≈ 2.8× normal sales)
-cyber_week,event,model,0/1,Week after Black Friday week (≈ 1.8×)
+black_friday_week,event,model,0/1,Week containing Black Friday (≈ 2.7× normal sales)
+cyber_week,event,model,0/1,Week after Black Friday week (≈ 1.5×)
 nov_buildup,event,model,0/1,Two weeks before Black Friday week (≈ 1.2×)
 diwali_week,event,model,0/1,Diwali week (+11%)
 christmas_week,event,reference,0/1,Christmas week; worsened the validation MAPE

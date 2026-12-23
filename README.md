@@ -14,13 +14,15 @@ See the [project brief](docs/project_brief.md), the [data-sourcing note](docs/da
 
 ## Progress
 
+Every phase runs as plain Python scripts (`src/`) or as notebooks in VS Code or Google Colab: see [Three ways to run the project](#three-ways-to-run-the-project).
+
 | # | Objective | Status | Output |
 |---|---|---|---|
 | 1 | Schema and data design | Done | [Final ER diagram](docs/schema/er_diagram_simple.png) ([draw.io](docs/schema/er_diagram_simple.drawio), [hosted](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=modern&highlight=0000ff&edit=_blank&layers=1&nav=1&title=er_diagram_simple.drawio&dark=auto#Uhttps%3A%2F%2Fdrive.google.com%2Fuc%3Fid%3D1X0FqIkc6sNgIzmB0KUpZuqgshBc7qtp_%26export%3Ddownload)), [design doc](docs/schema/schema_and_data_design.md), [data dictionary](docs/schema/data_dictionary.csv), [SQL](docs/schema/schema.sql), [change log](docs/schema/er_change_log.md) |
 | 2 | Data sourcing | Done | [Data-sourcing note](docs/data_sourcing_note.md), [data README](data/README.md), [synthetic data assumptions](docs/data/synthetic_data_assumptions.md), [brand and zone choice](docs/data/brand_and_zone_choice.md), [dataset (Google Drive)](https://drive.google.com/drive/folders/1JM67wYaawPvdN8RCBeOW728bROsBfqU3?usp=sharing) |
-| 3 | Data validation and quality | Done | [Quality report: 134 checks in 11 quality dimensions, 0 failed](docs/data/data_quality_report_aquaveil_india.md) |
-| 4 | EDA and feature engineering | Done | [EDA notebook](notebooks/01_eda.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb)) · [EDA findings](docs/eda/eda_findings.md) · [Feature notebook](notebooks/02_feature_engineering.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/02_feature_engineering.ipynb)) · [Feature engineering](docs/features/feature_engineering.md): 27 model inputs, 21 checks passed, screening MAPE 9.1% validation / 8.0% holdout |
-| 5 | Bayesian MMM | Done | [Model notebook](notebooks/03_mmm.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/03_mmm.ipynb)) · [Model card](docs/model/model_card.md) · [Evaluation](docs/model/model_evaluation.md): 10 of 10 criteria passed, holdout MAPE 7.0% (accuracy 92.6%), rolling backtest 11.4%, Meta ROI 1.99 vs lift test 1.86 · [Model selection](docs/model/model_selection.md) · [Improvements](docs/model/model_improvements.md) |
+| 3 | Data validation and quality | Done | [Quality report: 135 checks in 11 quality dimensions, 0 failed](docs/data/data_quality_report_aquaveil_india.md) · script: [`src/data/validate_data.py`](src/data/validate_data.py) |
+| 4 | EDA and feature engineering | Done | Scripts: [`src/eda/run_eda.py`](src/eda/run_eda.py), [`src/features/`](src/features/) · [EDA notebook](notebooks/01_eda.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb)) · [EDA findings](docs/eda/eda_findings.md) · [Feature notebook](notebooks/02_feature_engineering.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/02_feature_engineering.ipynb)) · [Feature engineering](docs/features/feature_engineering.md): 28 model inputs, 23 checks (2 warnings, 0 failed), screening MAPE 9.2% validation / 8.0% holdout |
+| 5 | Bayesian MMM | Done | Scripts: [`src/model/`](src/model/) · [Model notebook](notebooks/03_mmm.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/03_mmm.ipynb)) · [Model card](docs/model/model_card.md) · [Evaluation](docs/model/model_evaluation.md): 10 of 10 criteria passed, 9 media inputs (8 channels and PMax, a campaign type), holdout MAPE 9.0% (accuracy 90.6%), rolling backtest 10.1%, Meta ROI 1.98 vs lift test 1.86 · ROIs checked with a recovery test and prior sensitivity · [Model selection](docs/model/model_selection.md) · [Improvements](docs/model/model_improvements.md) |
 | 6 | Planner, API, dashboard, Docker | To do | |
 | 7 | Business readout | To do | |
 
@@ -50,7 +52,7 @@ Dataset **aquaveil_india**: 15 Conjura brands combined into one zone, **India**,
 | fact_competitor | 546 × 7 | Synthetic (3 fictional rivals) |
 | fact_outlet_sales | 546 × 6 | Synthetic split of the real net sales by outlet type |
 | fact_macro_monthly | 45 × 10 | OECD, MoSPI PLFS, RBI, PPAC, Oxford COVID tracker; synthetic retail sales and early petrol |
-| **weekly_modelling_dataset** | **182 × 38** | Join of all tables; no empty cells |
+| **weekly_modelling_dataset** | **182 × 40** | Join of all tables; no empty cells |
 | lift_evidence | 1 × 17 | Meta switch-on of brand f7e5ba: iROAS 1.86 (90% range −1.28 to 4.99) |
 
 ## Repository layout
@@ -68,7 +70,7 @@ aquaveil-mmm/
 ├── scripts/         data downloads, brand and zone screening test
 ├── notebooks/       01_eda.ipynb, 02_feature_engineering.ipynb, 03_mmm.ipynb (run in VS Code or Google Colab)
 ├── .vscode/         VS Code settings and recommended extensions
-├── models/          fitted models (not in Git)
+├── models/          fitted MMM (mmm_aquaveil_india.nc, stored with Git LFS; see models/README.md)
 ├── api/             FastAPI service (coming)
 ├── dashboard/       Streamlit planner (coming)
 ├── tests/           unit tests (pytest)
@@ -89,17 +91,19 @@ python scripts/download_external.py   # download exchange rates, Indian macro se
 python scripts/india_reference_data.py # write Indian holiday, PLFS, RBI and PPAC tables
 make dataset                   # build all ER tables and the weekly modelling dataset (aquaveil_india)
 make lift                      # measure the Meta lift evidence
-make check-data                # run the 134 data checks (11 quality dimensions) and write the quality report
+make check-data                # run the 135 data checks (11 quality dimensions) and write the quality report
 make er-simple validate-er     # render the final ER diagram and check its keys
 make dictionary                # data dictionary and SQL for the final ER
 make eda                       # Phase 4 EDA as a script: 10 insights, 10 charts and 11 tables (same as the EDA notebook)
 make features                  # Phase 4: model-ready features (data/processed/aquaveil_india/features/)
 make evaluate-features         # forecast test of each feature group
 make check-features            # 21 feature checks (leakage, scaling, encoding, VIF)
-make train                     # Phase 5: fit the Bayesian MMM (models/, not in Git)
+make train                     # Phase 5: fit the Bayesian MMM (models/mmm_aquaveil_india.nc, stored with Git LFS)
 make evaluate-model            # 10 model checks: convergence, holdout MAPE, contributions, lift test
-make select-model              # compare model settings on 3 validation windows (about 25 minutes)
+make select-model              # compare model settings on validation windows (about 35 minutes)
 make backtest                  # rolling backtest: 5 windows of 12 weeks vs naive forecasts
+make recovery                  # parameter recovery test: does the model find known ROIs?
+make sensitivity               # prior sensitivity: how much do ROIs depend on the assumptions?
 make test                      # unit tests
 python scripts/test_india_dataset.py  # forecast test of the built dataset
 python scripts/test_brand_zones.py    # brand and zone screening test

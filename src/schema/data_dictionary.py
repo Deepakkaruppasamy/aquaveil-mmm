@@ -35,7 +35,7 @@ FILES = {"DIM_ZONE": "tables/dim_zone.csv", "DIM_WEEK": "tables/dim_week.csv", "
 REF = {"zone_id": "DIM_ZONE", "week_id": "DIM_WEEK", "channel_id": "DIM_CHANNEL", "outlet_id": "DIM_OUTLET"}
 SOURCE = {"D": "Conjura (15 brands, converted to INR)", "E": "Derived", "J": "Public data (India)", "S": "Synthetic",
           "D/S": "Conjura (online) / synthetic (offline)", "J/S": "Public data / synthetic for missing months"}
-MODEL_GROUPS = ["google_search", "google_shopping_pmax", "google_display_video", "meta_facebook", "meta_instagram",
+MODEL_GROUPS = ["google_search", "google_shopping", "google_pmax", "google_display_video", "meta_facebook", "meta_instagram",
                 "tv", "outdoor", "sampling"]
 
 # column -> (unit, description); keys are "TABLE.column" or "column" for the same meaning everywhere

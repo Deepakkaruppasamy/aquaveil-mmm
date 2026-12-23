@@ -1,17 +1,19 @@
 scenario,channel,synthetic,true_roi,estimated_roi,low_90,high_90,inside_90,error_%
-A: like the fitted model,Shopping + PMax,False,4.821,3.414,0.423,7.747,True,-29.193
-A: like the fitted model,Facebook,False,2.733,2.795,0.193,7.135,True,2.285
-A: like the fitted model,Instagram,False,1.54,1.438,0.097,4.001,True,-6.594
-A: like the fitted model,Search,False,1.871,1.579,0.091,4.736,True,-15.58
-A: like the fitted model,Display + Video (YouTube),False,1.363,1.247,0.091,3.613,True,-8.521
-A: like the fitted model,TV*,True,0.639,0.657,0.045,1.872,True,2.773
-A: like the fitted model,Outdoor*,True,0.679,0.587,0.046,1.557,True,-13.581
-A: like the fitted model,Sampling*,True,0.218,0.193,0.011,0.541,True,-11.542
-B: different ROIs,Shopping + PMax,False,2.411,1.935,0.17,5.201,True,-19.742
-B: different ROIs,Facebook,False,4.099,2.182,0.145,5.814,True,-46.761
-B: different ROIs,Instagram,False,3.08,1.643,0.086,4.512,True,-46.641
-B: different ROIs,Search,False,4.676,1.809,0.072,5.21,True,-61.324
-B: different ROIs,Display + Video (YouTube),False,1.363,1.239,0.073,3.605,True,-9.051
-B: different ROIs,TV*,True,0.639,0.749,0.045,1.965,True,17.168
-B: different ROIs,Outdoor*,True,0.679,0.596,0.046,1.67,True,-12.184
-B: different ROIs,Sampling*,True,0.218,0.198,0.011,0.552,True,-9.403
+A: like the fitted model,Shopping,False,3.273,3.304,0.212,8.438,True,0.965
+A: like the fitted model,PMax (campaign),False,2.818,1.313,0.073,3.443,True,-53.388
+A: like the fitted model,Facebook,False,2.737,2.833,0.169,7.459,True,3.496
+A: like the fitted model,Instagram,False,1.512,1.463,0.086,3.895,True,-3.221
+A: like the fitted model,Search,False,1.867,1.563,0.095,4.499,True,-16.28
+A: like the fitted model,Display + Video (YouTube),False,1.41,1.21,0.062,3.556,True,-14.13
+A: like the fitted model,TV*,True,0.643,0.641,0.048,1.749,True,-0.377
+A: like the fitted model,Outdoor*,True,0.686,0.592,0.035,1.517,True,-13.756
+A: like the fitted model,Sampling*,True,0.214,0.194,0.009,0.533,True,-9.186
+B: different ROIs,Shopping,False,1.636,1.635,0.107,4.686,True,-0.07
+B: different ROIs,PMax (campaign),False,1.409,1.208,0.105,3.163,True,-14.232
+B: different ROIs,Facebook,False,4.105,2.169,0.139,5.936,True,-47.158
+B: different ROIs,Instagram,False,3.024,1.719,0.129,4.674,True,-43.155
+B: different ROIs,Search,False,4.667,1.806,0.116,5.304,True,-61.301
+B: different ROIs,Display + Video (YouTube),False,1.41,1.234,0.048,3.503,True,-12.457
+B: different ROIs,TV*,True,0.643,0.751,0.051,1.986,True,16.768
+B: different ROIs,Outdoor*,True,0.686,0.601,0.045,1.578,True,-12.437
+B: different ROIs,Sampling*,True,0.214,0.2,0.014,0.559,True,-6.586

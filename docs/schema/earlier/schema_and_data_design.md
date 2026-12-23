@@ -276,9 +276,9 @@ The mentor asked for **more macro factors** and **fewer repeated attributes**. O
 
 After the mentor asked for a simpler diagram, the ER diagram was redrawn to follow Objective 1 word for word. It lists every attribute the use case needs. Attributes the Conjura dataset lacks were first marked **M** (missing); on 12 December 2026 they were filled with labelled synthetic data and are now marked **S**, so the gaps stay visible on the diagram itself. The detailed 16-table schema above stays as the physical design the code uses.
 
-![Simple ER diagram](er_diagram_simple.png)
+![Simple ER diagram](../er_diagram_simple.png)
 
-Editable version: [er_diagram_simple.drawio](er_diagram_simple.drawio) (open in diagrams.net). Regenerate with `make er-simple`; check keys with `make validate-er`.
+Editable version: [er_diagram_simple.drawio](../er_diagram_simple.drawio) (open in diagrams.net). Regenerate with `make er-simple`; check keys with `make validate-er`.
 
 | Objective 1 item | Entity |
 |---|---|
@@ -294,7 +294,7 @@ Editable version: [er_diagram_simple.drawio](er_diagram_simple.drawio) (open in 
 
 **Source codes:** D = direct from Conjura · E = easy derivation (keys, formulas) · J = joined public data · S = synthetic (generated; real sales unchanged) · D/S = direct for online channels, synthetic for offline channels. Red ■ = commercially sensitive.
 
-**Missing in Conjura, generated as synthetic data (S)** (see [synthetic data assumptions](../data/synthetic_data_assumptions.md)):
+**Missing in Conjura, generated as synthetic data (S)** (see [synthetic data assumptions](../../data/synthetic_data_assumptions.md)):
 
 | Entity | Synthetic attributes |
 |---|---|

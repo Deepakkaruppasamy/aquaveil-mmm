@@ -47,7 +47,7 @@ dataset: tables external synthetic  ## Build all ER tables and the weekly modell
 lift:       ## Measure the Meta lift evidence from brand f7e5ba (data/processed/lift_evidence.csv)
 	cd src/data && $(PY) build_lift_evidence.py
 
-check-data: ## Run 134 data-quality checks (11 dimensions); fails on any error; write docs/data/data_quality_report_$(DATA_BRAND).md
+check-data: ## Run 135 data-quality checks (11 dimensions); fails on any error; write docs/data/data_quality_report_$(DATA_BRAND).md
 	cd src/data && $(PY) validate_data.py
 
 eda:        ## Phase 4 EDA without a notebook: 10 charts (docs/eda/figures) and tables (docs/eda/tables)

@@ -18,8 +18,8 @@ See the [project brief](docs/project_brief.md), the [data-sourcing note](docs/da
 |---|---|---|---|
 | 1 | Schema and data design | Done | [Final ER diagram](docs/schema/er_diagram_simple.png) ([draw.io](docs/schema/er_diagram_simple.drawio), [hosted](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=modern&highlight=0000ff&edit=_blank&layers=1&nav=1&title=er_diagram_simple.drawio&dark=auto#Uhttps%3A%2F%2Fdrive.google.com%2Fuc%3Fid%3D1X0FqIkc6sNgIzmB0KUpZuqgshBc7qtp_%26export%3Ddownload)), [design doc](docs/schema/schema_and_data_design.md), [data dictionary](docs/schema/data_dictionary.csv), [SQL](docs/schema/schema.sql), [change log](docs/schema/er_change_log.md) |
 | 2 | Data sourcing | Done | [Data-sourcing note](docs/data_sourcing_note.md), [data README](data/README.md), [synthetic data assumptions](docs/data/synthetic_data_assumptions.md), [brand and zone choice](docs/data/brand_and_zone_choice.md), [dataset (Google Drive)](https://drive.google.com/drive/folders/1JM67wYaawPvdN8RCBeOW728bROsBfqU3?usp=sharing) |
-| 3 | Data validation and quality | Done | [Quality report: 134 checks in 11 quality dimensions, 0 failed](docs/data/data_quality_report_aquaveil_india.md) |
-| 4 | EDA and feature engineering | Done | [EDA notebook](notebooks/01_eda.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb)) · [EDA findings](docs/eda/eda_findings.md) · [Feature notebook](notebooks/02_feature_engineering.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/02_feature_engineering.ipynb)) · [Feature engineering](docs/features/feature_engineering.md): 27 model inputs, 21 checks passed, screening MAPE 9.1% validation / 8.0% holdout |
+| 3 | Data validation and quality | Done | [Quality report: 135 checks in 11 quality dimensions, 0 failed](docs/data/data_quality_report_aquaveil_india.md) |
+| 4 | EDA and feature engineering | Done | [EDA notebook](notebooks/01_eda.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb)) · [EDA findings](docs/eda/eda_findings.md) · [Feature notebook](notebooks/02_feature_engineering.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/02_feature_engineering.ipynb)) · [Feature engineering](docs/features/feature_engineering.md): 27 model inputs, 21 checks passed, screening MAPE 9.6% validation / 7.8% holdout |
 | 5 | Bayesian MMM | Done | [Model notebook](notebooks/03_mmm.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/03_mmm.ipynb)) · [Model card](docs/model/model_card.md) · [Evaluation](docs/model/model_evaluation.md): 10 of 10 criteria passed, holdout MAPE 7.0% (accuracy 92.6%), rolling backtest 11.4%, Meta ROI 1.99 vs lift test 1.86 · [Model selection](docs/model/model_selection.md) · [Improvements](docs/model/model_improvements.md) |
 | 6 | Planner, API, dashboard, Docker | To do | |
 | 7 | Business readout | To do | |
@@ -89,7 +89,7 @@ python scripts/download_external.py   # download exchange rates, Indian macro se
 python scripts/india_reference_data.py # write Indian holiday, PLFS, RBI and PPAC tables
 make dataset                   # build all ER tables and the weekly modelling dataset (aquaveil_india)
 make lift                      # measure the Meta lift evidence
-make check-data                # run the 134 data checks (11 quality dimensions) and write the quality report
+make check-data                # run the 135 data checks (11 quality dimensions) and write the quality report
 make er-simple validate-er     # render the final ER diagram and check its keys
 make dictionary                # data dictionary and SQL for the final ER
 make eda                       # Phase 4 EDA as a script: 10 insights, 10 charts and 11 tables (same as the EDA notebook)

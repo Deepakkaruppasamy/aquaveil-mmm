@@ -101,11 +101,6 @@ def load():
     m["date"], m["year"] = m["week_start_date"], m["week_start_date"].dt.year
     # Sales relative to its own 13-week neighbourhood: removes growth so weekly ups and downs can be compared
     m["sales_index"] = m["net_sales"] / m["net_sales"].rolling(13, center=True, min_periods=5).median()
-    # Shopping and PMax separately; the model uses their sum, spend_google_shopping_pmax
-    media = pd.read_csv(TABLES / "fact_media.csv").merge(pd.read_csv(TABLES / "dim_channel.csv"), on="channel_id")
-    for name in ["GOOGLE_SHOPPING", "GOOGLE_PMAX"]:
-        weekly = media[media["channel_name"] == name].groupby("week_id")["spend"].sum()
-        m[f"spend_{name.lower()}"] = m["week_id"].map(weekly).fillna(0.0)
     festivals = pd.read_csv(TABLES / "dim_festival.csv")
     price = pd.read_csv(TABLES / "fact_price_promotion.csv")
     return m, festivals, price
@@ -453,7 +448,7 @@ INSIGHTS = [   # numbered by importance for the use case and the model (docs/eda
     ("04_saturation", "Spend rises when demand is already high", "sale-week flags"),
     ("05_budget_split", "Shopping money moved to PMax; others change slowly", "current plan for the planner"),
     ("06_weekly_sales", "+18% a year growth", "trend input"),
-    ("07_channel_correlation", "The channels can be separated", "all 8 channels kept; lift test for Facebook"),
+    ("07_channel_correlation", "The channels can be separated", "all channels kept, PMax as its own input; lift test for Facebook"),
     ("08_festivals", "No festival clearly lifts sales on its own", "Diwali flag only as a control"),
     ("09_discount", "Large discounts +17%, but +3% without Nov–Dec", "discount rate input"),
     ("10_holdout", "The MAPE test weeks have no sale peak", "explains the test result"),

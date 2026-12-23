@@ -5,7 +5,7 @@ parameters, using the real spend and control data of the 170 training weeks. The
 sales from scratch, with the same priors, and its ROI estimates are compared with the true ROIs.
 
   Scenario A "like the fitted model": the true parameters are the fitted model's posterior means.
-  Scenario B "different ROIs": the same, but channel effects are changed (Shopping + PMax x0.5, Facebook x1.5,
+  Scenario B "different ROIs": the same, but channel effects are changed (Shopping and PMax x0.5, Facebook x1.5,
              Instagram x2, Search x2.5), so the truth is far from what the priors and the real data suggest.
 
 The lift calibration is switched off here (the Meta lift test describes the real data, not the fake data), so the
@@ -27,7 +27,7 @@ from train_mmm import MODEL_FILE, build, load  # noqa: E402
 warnings.filterwarnings("ignore")
 FAST = {"chains": 4, "draws": 500, "tune": 1000, "target_accept": 0.95, "cores": 2, "random_seed": 1}
 SCENARIOS = {"A: like the fitted model": {},
-             "B: different ROIs": {"google_shopping_pmax": 0.5, "meta_facebook": 1.5, "meta_instagram": 2.0,
+             "B: different ROIs": {"google_shopping": 0.5, "google_pmax": 0.5, "meta_facebook": 1.5, "meta_instagram": 2.0,
                                    "google_search": 2.5}}
 
 

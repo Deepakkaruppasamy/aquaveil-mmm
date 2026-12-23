@@ -25,14 +25,14 @@ def test_inputs_match_the_feature_dictionary():
     d = pd.read_csv(DICTIONARY)
     inputs = set(d.loc[d["role"].isin(["model", "use-case control"]), "column"])
     model = {f"x_{c}" for c in C.CHANNELS} | set(C.CONTROLS)
-    assert model == inputs                       # the 27 Phase 4 inputs, no more, no less
-    assert len(C.CHANNELS) == 8 and len(C.CONTROLS) == 19
+    assert model == inputs                       # the 28 Phase 4 inputs, no more, no less
+    assert len(C.CHANNELS) == 9 and len(C.CONTROLS) == 19
 
 
 def test_every_channel_has_an_adstock_prior_and_label():
     assert set(C.ADSTOCK_BETA) == set(C.CHANNELS) == set(C.LABEL)
     means = {c: a / (a + b) for c, (a, b) in C.ADSTOCK_BETA.items()}
-    assert means["google_shopping_pmax"] < means["meta_facebook"] < means["meta_instagram"]   # EDA carry-over order
+    assert means["google_shopping"] == means["google_pmax"] < means["meta_facebook"] < means["meta_instagram"]   # EDA carry-over order
 
 
 def test_roi_prior_scales_with_spend_and_shrinks_synthetic_channels():

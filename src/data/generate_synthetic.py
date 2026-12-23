@@ -18,14 +18,30 @@ synthetic drivers cannot copy real sales and get credit for them in the model
 (checked by validate_data.py). Scales are anchored to the brand's real
 online spend and prices so the numbers are plausible. Real sales are NOT
 changed. The seed is fixed, so every run gives the same data.
+Exception, by choice: with TV_SCHEDULE = "festive", TV is also on air in every October and
+November week, as many Indian brands plan it. TV then does follow the season, so its link
+with sales is an assumption and not a finding. TV_SCHEDULE=random gives the earlier data.
 Assumptions: docs/data/synthetic_data_assumptions.md
 """
+import os
+
 import numpy as np
 import pandas as pd
 
 from common import EXTERNAL, INTERIM, ROOT, SEED, SYNTHETIC, write
 
 rng = np.random.default_rng(SEED)
+
+TV_SCHEDULE = os.environ.get("TV_SCHEDULE", "festive")   # "festive" or "random"
+FESTIVE_MONTHS = (10, 11)                                # October and November
+
+
+def add_festive_weeks(spend: np.ndarray, level: float, months: np.ndarray, zone_id: int) -> np.ndarray:
+    """Put TV on air in every festive week. Weeks already on air and all other months do not change.
+    Own random stream, so the other synthetic tables stay the same."""
+    g = np.random.default_rng([SEED, zone_id, 11])
+    extra = level * np.exp(g.normal(0, 0.12, len(spend)))
+    return np.where(np.isin(months, FESTIVE_MONTHS) & (spend == 0), extra, spend)
 
 
 def ar1(n: int, phi: float, sd: float) -> np.ndarray:
@@ -133,6 +149,8 @@ def zone_synthetic(zone_id: int, weeks: pd.DataFrame, sales: pd.DataFrame, media
         spend = independent(np.where(on, level, 0.0),
                             lambda: np.where(flights(n, *patterns[name], force_on=none),
                                              share * base_spend * np.exp(ar1(n, 0.6, 0.12)), 0.0), refs)
+        if name == "TV" and TV_SCHEDULE == "festive":
+            spend = add_festive_weeks(spend, share * base_spend, weeks["month_of_year"].to_numpy(), zone_id)
         cost = unit_cost * (1 + rng.normal(0, 0.05, n))          # cost per impression varies a little
         rows.append(pd.DataFrame({"zone_id": zone_id, "week_id": weeks["week_id"].to_numpy(), "channel_id": cid[name],
                                   "spend": spend.round(2), "impressions": np.round(spend / cost).astype(int)}))

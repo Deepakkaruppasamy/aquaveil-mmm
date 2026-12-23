@@ -224,8 +224,8 @@ Generated data stays in its planned ranges and does not copy the patterns of the
 | Check | Result | Detail |
 |---|---|---|
 | Synthetic drivers other than TV unrelated to sales, trend, festivals and season (all |r| < 0.3) | Pass | largest |r| = 0.24 (retail_sales vs trend) |
-| TV is not tied to the season | Warning | TV is on air in 29 of 29 October–November weeks; |r| with net sales 0.14, largest 0.30 (season_sin_1) |
-| Offline channels run in bursts (some weeks on, some off) | Pass | OUTDOOR 30% of weeks, SAMPLING 9% of weeks, TV 50% of weeks |
+| TV is not tied to the season | Warning | TV is on air in 79% of October–November weeks and 36% of other weeks; |r| with net sales 0.07, largest 0.30 (season_sin_1) |
+| Offline channels run in bursts (some weeks on, some off) | Pass | OUTDOOR 30% of weeks, SAMPLING 9% of weeks, TV 43% of weeks |
 | Outlet shares in their planned ranges (kirana 75–92%, supermarket 9–16%, quick-commerce 0–8%) | Pass | KIRANA 80.5%–88.0%, SUPERMARKET 10.9%–14.4%, QUICK_COMMERCE 0.9%–5.7% |
 
 ## 10. Privacy
@@ -255,7 +255,7 @@ Unusual weeks are flagged for review; they do not fail the build.
 | Warning | Why it is acceptable |
 |---|---|
 | Every channel in DIM_CHANNEL has media data | TikTok is in the Conjura channel list but none of the 15 brands spent on it. Kept so the channel list stays complete; the model has no TikTok column. |
-| TV is not tied to the season | By choice: synthetic TV is on air in every October and November week (festive schedule). Its link with sales is therefore an assumption, not a finding. TV_SCHEDULE=random gives the earlier schedule. |
+| TV is not tied to the season | By choice: synthetic TV has a big festive campaign every October–November (realistic schedule). Its link with sales is therefore an assumption, not a finding. TV_SCHEDULE=random gives the earlier schedule. |
 | Weekly net sales without unusual weeks | Real sales peaks: the brands' late-November (Black Friday / Cyber Week) and December shopping weeks. They are real demand, not errors; the model handles them with the December shopping-weeks feature and the season terms. |
 | No week-on-week change in net sales above 50% | The same late-November sale weeks rising from the week before, and the drop after Christmas. |
 | Online spend per model group without unusual weeks | Real campaign bursts (mostly around the November–December sales). Carry-over and saturation in the model are meant for exactly this; no value is removed. |
@@ -275,7 +275,7 @@ Each numeric column of the file the model uses: range, average, spread, share of
 | spend_meta_instagram | 0.0000 | 6,735,064 | 2,076,092 | 1,450,888 | 5% | 0% |
 | spend_outdoor | 0.0000 | 2,250,360 | 481,410 | 748,842 | 70% | 0% |
 | spend_sampling | 0.0000 | 1,003,751 | 72,741 | 236,229 | 91% | 0% |
-| spend_tv | 0.0000 | 5,498,127 | 1,913,810 | 1,960,841 | 50% | 0% |
+| spend_tv | 0.0000 | 6,495,295 | 1,643,748 | 2,029,015 | 57% | 0% |
 | impressions_google_display_video | 8,547 | 6,520,453 | 544,956 | 826,514 | 0% | 0% |
 | impressions_google_search | 57,133 | 2,057,064 | 328,992 | 287,067 | 0% | 0% |
 | impressions_google_shopping_pmax | 10,683,046 | 41,209,037 | 16,547,205 | 4,166,499 | 0% | 0% |
@@ -283,7 +283,7 @@ Each numeric column of the file the model uses: range, average, spread, share of
 | impressions_meta_instagram | 0.0000 | 7,342,008 | 2,476,599 | 1,849,346 | 5% | 0% |
 | impressions_outdoor | 0.0000 | 48,711,342 | 9,681,774 | 15,064,805 | 70% | 0% |
 | impressions_sampling | 0.0000 | 68,160 | 4,891 | 15,903 | 91% | 0% |
-| impressions_tv | 0.0000 | 27,486,502 | 9,616,416 | 9,895,802 | 50% | 0% |
+| impressions_tv | 0.0000 | 31,837,630 | 7,802,453 | 9,638,132 | 57% | 0% |
 | avg_unit_value | 3,635 | 13,198 | 6,955 | 1,808 | 0% | 0% |
 | discount_rate | 0.0342 | 0.2629 | 0.0813 | 0.0271 | 0% | 0% |
 | distribution_pct | 78 | 86 | 82 | 1.2939 | 0% | 0% |
@@ -315,10 +315,10 @@ A clean rebuild (`make dataset`) gives the same checksums: the build is reproduc
 | tables/dim_outlet.csv | `a67e81fdb1bae430599aa9b1211ecaad` |
 | tables/dim_festival.csv | `c45af3741a79c4306206523c89ab6114` |
 | tables/fact_weekly_sales.csv | `33012380489e3c73424af7dd04e95154` |
-| tables/fact_media.csv | `ea5d610a0e2c9cdd1cb2da29d92a5272` |
+| tables/fact_media.csv | `8fecfdca31531f37a66af1ff6edc8c5b` |
 | tables/fact_price_promotion.csv | `7c984197b0db2957f83f1998e0d4c97e` |
 | tables/fact_distribution.csv | `92ba66069d70826c5c0fba758e31754e` |
 | tables/fact_competitor.csv | `635db3cb26464d4b152a579037023eda` |
 | tables/fact_outlet_sales.csv | `04326c2f5474ec5b9bc2ce617e2825ac` |
 | tables/fact_macro_monthly.csv | `3796435d579706255d876fc81edd841b` |
-| weekly_modelling_dataset.csv | `e3f25532bc2313a913923d175eb11cc1` |
+| weekly_modelling_dataset.csv | `c7af0c5c6e2ea8da6e6622795b6f9e5b` |

@@ -150,7 +150,7 @@ def q1_agency_claims(m):
     ax.set_ylabel("%")
     chart_title(ax, "Agency Claims", f"Each channel claims the same seasonal lift: claims add up to {total:.0f}% of all sales")
     pmax_share = tab.loc[PMAX, "share_of_spend_%"]
-    ax.text(0, -0.34, "* synthetic data.  TV is placed in the festive season (every October and November) by our choice, so it claims the season's sales.\n"
+    ax.text(0, -0.34, "* synthetic data.  TV has a big festive campaign every October–November by our choice, so it claims some of the season's sales.\n"
             f"Not shown: Google PMax ({pmax_share:.0f}% of ad spend), a campaign type that runs across many channels.",
             transform=ax.transAxes, fontsize=8, color=INK2)
     ax.legend(fontsize=8)
@@ -256,7 +256,7 @@ def q5_budget_split(m):
     split = pd.DataFrame({str(y): shares(m[m["year"] == y]) for y in [2021, 2022, 2023]})
     split["2024 (Jan–May)"] = shares(m[m["year"] == 2024])   # data ends in May 2024
     split.index = [CHANNELS[c.replace("spend_", "")][0] for c in split.index]
-    split.loc[PMAX] = 100 - split.sum()   # the rest of the ad spend: a campaign type, shown apart from the channels
+    split.loc[PMAX] = (100 - split.sum()).clip(lower=0)   # the rest of the ad spend: a campaign type, shown apart from the channels
     table(split.round(1), "05_budget_split", "Share of ad spend by channel (%)")
     last52 = m.iloc[-52:][ALL_SPEND].sum()   # current plan for the planner: the last full year of weeks
     print(f"Last 52 weeks: total ₹{last52.sum()/CR:.1f} crore, online ₹{(last52[[f'spend_{c}' for c in ONLINE]].sum() + last52[PMAX_SPEND])/CR:.1f} "
@@ -447,7 +447,7 @@ def q10_holdout(m):
 
 
 INSIGHTS = [   # numbered by importance for the use case and the model (docs/eda/eda_findings.md)
-    ("01_agency_claims", "Agency-style claims add up to 79% of sales", "estimate all channels together"),
+    ("01_agency_claims", "Agency-style claims add up to 74% of sales", "estimate all channels together"),
     ("02_season", "Black Friday ~2.7x, Cyber Week ~1.5x", "Black Friday, Cyber Week, November build-up flags"),
     ("03_carry_over", "How long each channel's effect lasts", "adstock priors per channel"),
     ("04_saturation", "Spend rises when demand is already high", "sale-week flags"),

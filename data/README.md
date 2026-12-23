@@ -29,7 +29,7 @@ The raw and processed files of the final dataset (`aquaveil_india`, about 37 MB)
 python scripts/download_external.py   # FRED exchange rates and Indian series, COVID index
 python scripts/india_reference_data.py # Indian holidays, PLFS, RBI, PPAC tables (official releases)
 make dataset                      # dataset aquaveil_india (15 brands, zone India, INR)
-make check-data                   # 134 data-quality checks -> docs/data/data_quality_report_aquaveil_india.md
+make check-data                   # 135 data-quality checks -> docs/data/data_quality_report_aquaveil_india.md
 make lift                         # Meta lift evidence -> data/processed/lift_evidence.csv
 ```
 
@@ -84,7 +84,7 @@ One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. 
 
 ## Data validation
 
-`make check-data` (`src/data/validate_data.py`) runs **134 checks in 11 data-quality dimensions** and writes the [quality report](../docs/data/data_quality_report_aquaveil_india.md). A **Fail** check stops the build (exit code 1); a **Warning** is only flagged and explained in the report.
+`make check-data` (`src/data/validate_data.py`) runs **135 checks in 11 data-quality dimensions** and writes the [quality report](../docs/data/data_quality_report_aquaveil_india.md). A **Fail** check stops the build (exit code 1); a **Warning** is only flagged and explained in the report.
 
 | Dimension | What it checks | Checks |
 |---|---|---|
@@ -100,7 +100,7 @@ One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. 
 | Privacy | No personal columns or values; weekly totals only | 3 |
 | Outliers and anomalies | Sales and spend peaks, big weekly jumps, idle channels, brands joining or leaving (warnings) | 5 |
 
-Result: **129 passed, 5 warnings, 0 failed.** The warnings are expected (late-November and December sale peaks, campaign bursts, TikTok without spend, two brands joining or leaving) and are explained in the report. The report also has a data profile of the modelling dataset and MD5 checksums of every file (a clean rebuild gives the same checksums).
+Result: **129 passed, 6 warnings, 0 failed.** The warnings are expected (TV placed in the festive season, late-November and December sale peaks, campaign bursts, TikTok without spend, two brands joining or leaving) and are explained in the report. The report also has a data profile of the modelling dataset and MD5 checksums of every file (a clean rebuild gives the same checksums).
 
 ## Known limits
 

@@ -4,7 +4,8 @@ week_start_date,id,id,-,Monday of the week
 split,id,id,-,"train (first 170 weeks) or holdout (last 12 weeks, MAPE test)"
 net_sales,target,raw,-,"Weekly net sales, INR"
 y_scaled,target,target,÷ train mean,Net sales ÷ training-week mean (model target)
-spend_google_shopping_pmax,media,raw,-,"Weekly spend, INR"
+spend_google_shopping,media,raw,-,"Weekly spend, INR"
+spend_google_pmax,media,raw,-,"Weekly spend, INR"
 spend_meta_facebook,media,raw,-,"Weekly spend, INR"
 spend_meta_instagram,media,raw,-,"Weekly spend, INR"
 spend_google_search,media,raw,-,"Weekly spend, INR"
@@ -12,7 +13,8 @@ spend_google_display_video,media,raw,-,"Weekly spend, INR"
 spend_tv,media,raw,-,"Weekly spend, INR"
 spend_outdoor,media,raw,-,"Weekly spend, INR"
 spend_sampling,media,raw,-,"Weekly spend, INR"
-x_google_shopping_pmax,media,model,÷ train max,Spend ÷ training-week maximum (0–1 in training); adstock and saturation applied in the model
+x_google_shopping,media,model,÷ train max,Spend ÷ training-week maximum (0–1 in training); adstock and saturation applied in the model
+x_google_pmax,media,model,÷ train max,Spend ÷ training-week maximum (0–1 in training); adstock and saturation applied in the model
 x_meta_facebook,media,model,÷ train max,Spend ÷ training-week maximum (0–1 in training); adstock and saturation applied in the model
 x_meta_instagram,media,model,÷ train max,Spend ÷ training-week maximum (0–1 in training); adstock and saturation applied in the model
 x_google_search,media,model,÷ train max,Spend ÷ training-week maximum (0–1 in training); adstock and saturation applied in the model

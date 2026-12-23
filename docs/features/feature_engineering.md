@@ -8,7 +8,7 @@ Notebook: [`notebooks/02_feature_engineering.ipynb`](../../notebooks/02_feature_
 make features            # build features  -> data/processed/aquaveil_india/features/
 make evaluate-features   # test each feature group -> feature_selection_mape.csv
 make check-features      # 23 checks (leakage, scaling, encoding, VIF) -> feature_checks.md
-make test                # 9 unit tests (pytest)
+make test                # 25 unit tests (pytest), 9 of them for the features
 ```
 
 | File | What it holds |
@@ -80,7 +80,7 @@ Largest VIF among the media inputs: 9.4 (PMax), below 10. The trend is slightly 
 
 ## 4. Checks
 
-`make check-features`: **23 checks: 21 passed, 2 warnings, 0 failed** (warnings: VIF of the trend; quick test with two inputs) — structure, encoding, event dates, scaling from training weeks only, leakage (changing the holdout does not change the scalers; no input computed from the week's own sales; no input constant in training; largest |r| with the target 0.82), VIF and the MAPE target. Details: [feature_checks.md](feature_checks.md). `make test`: 9 unit tests (Black Friday dates, adstock, saturation, scaling).
+`make check-features`: **23 checks: 21 passed, 2 warnings, 0 failed** (warnings: VIF of the trend; quick test with two inputs) — structure, encoding, event dates, scaling from training weeks only, leakage (changing the holdout does not change the scalers; no input computed from the week's own sales; no input constant in training; largest |r| with the target 0.76), VIF and the MAPE target. Details: [feature_checks.md](feature_checks.md). `make test`: 25 unit tests, 9 of them for the features (Black Friday dates, adstock, saturation, scaling).
 
 ## 5. Limits
 

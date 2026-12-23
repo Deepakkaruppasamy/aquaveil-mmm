@@ -123,4 +123,4 @@ These reveal a brand's revenue, margins, budgets and retail reach. Competitor, f
 
 Sales by outlet type are not in the modelling dataset: the model uses total weekly sales.
 
-Quality: 134 checks in 11 data-quality dimensions; 129 passed, 5 warnings (reviewed), 0 failed ([report](../data/data_quality_report_aquaveil_india.md)).
+Quality: 135 checks in 11 data-quality dimensions; 129 passed, 6 warnings (reviewed), 0 failed ([report](../data/data_quality_report_aquaveil_india.md)).

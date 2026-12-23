@@ -25,7 +25,7 @@ Insights 1–4 shape the model most: they separate real ad effects from the seas
 
 ## Dataset readiness check for feature engineering
 
-Checked on the built dataset (134 data checks pass, rebuild reproducible):
+Checked on the built dataset (135 data checks, 0 failed, 6 warnings; rebuild reproducible):
 
 | # | Check | Result | Action in feature engineering |
 |---|---|---|---|

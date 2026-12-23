@@ -4,6 +4,10 @@ Same method as scripts/test_india_dataset.py: log sales, ridge regression, media
 (adstock) and saturation; settings chosen on two earlier 12-week windows inside the training
 weeks, then the last 12 weeks (holdout) forecast once. Groups are added one at a time.
 
+Shopping and PMax are summed here, although they are two inputs of the Bayesian model: most brands moved their money
+from Shopping to PMax, and a ridge regression without priors cannot separate the two (last row of the table: the
+same use-case set with two inputs). The test only chooses the other features.
+
 Usage (after make features): make evaluate-features -> docs/features/feature_selection_mape.csv
 """
 import itertools
@@ -22,6 +26,7 @@ REPORT = ROOT / "docs" / "features" / "feature_selection_mape.csv"
 GRID = list(itertools.product([0.2, 0.4, 0.6], [0.5, 1, 2], [0.1, 1, 3, 10]))
 ONLINE = ["google_shopping_pmax", "meta_facebook", "meta_instagram", "google_search", "google_display_video"]
 OFFLINE = ["tv", "outdoor", "sampling"]
+SEPARATE = ["google_shopping", "google_pmax"]     # the two inputs behind google_shopping_pmax
 SEASON = ["season_sin_1", "season_cos_1", "season_sin_2", "season_cos_2"]   # third wave is a tested step
 
 # Cumulative steps: (name, extra columns, media channels)
@@ -91,6 +96,8 @@ def evaluate(f: pd.DataFrame, extra: list, channels: list) -> tuple:
 
 def main() -> None:
     f = pd.read_csv(OUT / "features.csv")
+    total = f[[f"spend_{c}" for c in SEPARATE]].sum(axis=1)
+    f["x_google_shopping_pmax"] = total / total[f["split"] == "train"].max()
     rows, extra = [], []
     for name, cols, ch in STEPS:
         extra = extra + cols
@@ -102,6 +109,8 @@ def main() -> None:
     rows.append(["6 selected set: 4 + Diwali week + promotion type", *evaluate(f, final, ONLINE)])
     rows.append(["7 use-case set: 6 + distribution, stock-outs, competitors, offline media",
                  *evaluate(f, final + USE_CASE_CONTROLS, ONLINE + OFFLINE)])
+    rows.append(["8 use-case set with Shopping and PMax as two inputs",
+                 *evaluate(f, final + USE_CASE_CONTROLS, SEPARATE + ONLINE[1:] + OFFLINE)])
     table = pd.DataFrame(rows, columns=["features", "validation_mape", "holdout_mape", "train_fit_mape",
                                         "black_friday_week_error", "decay", "half", "ridge"])
     REPORT.parent.mkdir(parents=True, exist_ok=True)

@@ -141,23 +141,25 @@ CREATE TABLE fact_macro_monthly (
   FOREIGN KEY (zone_id) REFERENCES dim_zone(zone_id)
 );
 
--- WEEKLY_MODELLING_DATASET: Zone × week (view built from the tables above, not stored twice); 182 rows × 38 columns
+-- WEEKLY_MODELLING_DATASET: Zone × week (view built from the tables above, not stored twice); 182 rows × 40 columns
 CREATE TABLE weekly_modelling_dataset (
   model_row_id INTEGER PRIMARY KEY,
   zone_id INTEGER NOT NULL,
   week_id INTEGER NOT NULL,
   net_sales NUMERIC,
   spend_google_display_video NUMERIC,
+  spend_google_pmax NUMERIC,
   spend_google_search NUMERIC,
-  spend_google_shopping_pmax NUMERIC,
+  spend_google_shopping NUMERIC,
   spend_meta_facebook NUMERIC,
   spend_meta_instagram NUMERIC,
   spend_outdoor NUMERIC,
   spend_sampling NUMERIC,
   spend_tv NUMERIC,
   impressions_google_display_video INTEGER,
+  impressions_google_pmax INTEGER,
   impressions_google_search INTEGER,
-  impressions_google_shopping_pmax INTEGER,
+  impressions_google_shopping INTEGER,
   impressions_meta_facebook INTEGER,
   impressions_meta_instagram INTEGER,
   impressions_outdoor INTEGER,

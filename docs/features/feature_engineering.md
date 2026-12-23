@@ -57,13 +57,13 @@ Log sales, ridge regression, adstock and saturation; settings chosen on two earl
 | 5d + promotion type (one-hot) | 7.9% | 8.5% | 7.4% | **Keep** |
 | 5e + COVID stringency | 10.1% | 7.3% | 12.7% | Drop (reference) |
 | 5f + distribution, stock-outs, competitors | 9.1% | 8.3% | 14.6% | Use-case control |
-| 5g + offline media (TV, outdoor, sampling) | 9.9% | 7.2% | 14.0% | Use-case control |
+| 5g + offline media (TV, outdoor, sampling) | 10.0% | 7.0% | 13.6% | Use-case control |
 | **6 Selected set** (4 + Diwali + promotion type) | **7.9%** | **8.5%** | **7.3%** | Best forecast |
-| **7 Use-case set** (6 + distribution, stock-outs, competitors, offline media) | **9.1%** | **8.0%** | **7.0%** | **Input to Phase 5** |
+| **7 Use-case set** (6 + distribution, stock-outs, competitors, offline media) | **9.6%** | **7.8%** | **7.1%** | **Input to Phase 5** |
 
 The Black Friday flags matter most: the error on the peak week falls from 49.5% to 7%. Both final sets meet MAPE ≤ 10% on the validation and holdout weeks. The **use-case set** goes to the Bayesian model because the use case asks the model to account for distribution, competitor activity and all six channels; their effects get weak priors so they cannot take credit without evidence.
 
-The earlier screening test (Phase 3, festival flags + December weeks) gave 9.8% validation and 6.5% holdout; the new features lower the validation MAPE to 7.9–9.1% while the holdout stays under 10%.
+The earlier screening test (Phase 3, festival flags + December weeks) gave 9.8% validation and 6.5% holdout; the new features lower the validation MAPE to 7.9–9.6% while the holdout stays under 10%.
 
 ## 3. Inputs for the Bayesian model (27)
 
@@ -83,7 +83,7 @@ Largest VIF among them: 7.7 (Shopping + PMax), all below 10.
 
 ## 5. Limits
 
-- 7.9–9.1% is a **screening** MAPE with ridge regression; the real test is the Bayesian model in Phase 5.
+- 7.9–9.6% is a **screening** MAPE with ridge regression; the real test is the Bayesian model in Phase 5.
 - Offline channels, distribution, stock-outs, competitors and promotion type are synthetic; their effects are assumptions.
 - One shared adstock and saturation setting is used in the screening test; the Bayesian model learns them per channel.
 - The holdout has no sale weeks, so the MAPE test checks normal weeks; peak-week accuracy is reported separately (Black Friday week error 7%).

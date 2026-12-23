@@ -7,10 +7,11 @@ with each channel's spend).
 import numpy as np
 
 # Prior ranges for the weekly adstock decay (share of this week's effect carried into next week)
-# EDA: Shopping + PMax and Search act in the same week; Facebook about one more week; Instagram
+# EDA: Shopping, PMax and Search act in the same week; Facebook about one more week; Instagram
 # about two. Small and synthetic channels get a wide, neutral range.
 DECAY_PRIOR = {
-    "google_shopping_pmax": (0.0, 0.3),
+    "google_shopping": (0.0, 0.3),
+    "google_pmax": (0.0, 0.3),          # campaign type across many channels
     "google_search": (0.0, 0.3),
     "meta_facebook": (0.2, 0.6),
     "meta_instagram": (0.3, 0.7),

@@ -64,12 +64,12 @@ OUTLETS = {
     "QUICK_COMMERCE": "E-commerce",
 }
 
-# Channels grouped for the model: Google moved Smart Shopping into Performance Max in 2022
-# (most brands moved their shopping spend to PMAX), display and video are too sparse on their own,
+# Media inputs of the model. PMAX (Performance Max) is a campaign type that runs across many channels, not a channel;
+# it has its own spend, so it is a separate input next to Shopping. Display and video are too sparse on their own,
 # and META_OTHER is about 0% of spend.
 MODEL_GROUP = {
-    "GOOGLE_PAID_SEARCH": "google_search", "GOOGLE_SHOPPING": "google_shopping_pmax",
-    "GOOGLE_PMAX": "google_shopping_pmax", "GOOGLE_DISPLAY": "google_display_video",
+    "GOOGLE_PAID_SEARCH": "google_search", "GOOGLE_SHOPPING": "google_shopping",
+    "GOOGLE_PMAX": "google_pmax", "GOOGLE_DISPLAY": "google_display_video",
     "GOOGLE_VIDEO": "google_display_video", "META_FACEBOOK": "meta_facebook", "META_OTHER": "meta_facebook",
     "META_INSTAGRAM": "meta_instagram", "TIKTOK": "tiktok", "TV": "tv", "OUTDOOR": "outdoor",
     "SAMPLING": "sampling",

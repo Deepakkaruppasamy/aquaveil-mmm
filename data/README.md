@@ -100,7 +100,7 @@ One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. 
 | Privacy | No personal columns or values; weekly totals only | 3 |
 | Outliers and anomalies | Sales and spend peaks, big weekly jumps, idle channels, brands joining or leaving (warnings) | 5 |
 
-Result: **129 passed, 6 warnings, 0 failed.** The warnings are expected (TV placed in the festive season, late-November and December sale peaks, campaign bursts, TikTok without spend, two brands joining or leaving) and are explained in the report. The report also has a data profile of the modelling dataset and MD5 checksums of every file (a clean rebuild gives the same checksums).
+Result: **129 passed, 6 warnings, 0 failed.** The warnings are expected (TV with a festive campaign, late-November and December sale peaks, campaign bursts, TikTok without spend, two brands joining or leaving) and are explained in the report. The report also has a data profile of the modelling dataset and MD5 checksums of every file (a clean rebuild gives the same checksums).
 
 ## Known limits
 

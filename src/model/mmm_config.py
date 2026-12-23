@@ -13,7 +13,7 @@ MODEL_DIR = ROOT / "models"
 DOCS = ROOT / "docs" / "model"
 
 SEED = 20261217
-SAMPLER = {"chains": 4, "draws": 1000, "tune": 1500, "target_accept": 0.95, "cores": 2, "random_seed": SEED}
+SAMPLER = {"chains": 4, "draws": 1000, "tune": 1500, "target_accept": 0.99, "cores": 2, "random_seed": SEED}
 L_MAX = 8   # carry-over is cut after 8 weeks (EDA: effects fade within 2-3 weeks)
 
 # Media channels (raw weekly spend in rupees; the MMM scales them itself)

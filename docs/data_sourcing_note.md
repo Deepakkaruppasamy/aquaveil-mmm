@@ -43,7 +43,7 @@ No public dataset has weekly sales *and* media spend for an Indian FMCG brand, b
 |---|---|---|
 | Sales by zone | Conjura, 15 brands summed, zone India | Real (converted to INR) |
 | Media spend and impressions, online | Conjura: 8 active online channels in 5 model groups | Real (converted to INR) |
-| Media spend and impressions, offline (TV, outdoor, sampling) | Generated: random campaign bursts, AR(1) noise, assumed Indian costs | Synthetic |
+| Media spend and impressions, offline (TV, outdoor, sampling) | Generated: random campaign bursts (TV also with a festive campaign every October–November), AR(1) noise, assumed Indian costs | Synthetic |
 | Price and promotions | Conjura: discount rate, selling price, unit value; generated list price and promotion type | Real + synthetic |
 | Distribution and stock-outs | Generated: stable level, noise, rare listing changes, supply shocks | Synthetic |
 | Competitor activity | Generated: three fictional rivals | Synthetic |

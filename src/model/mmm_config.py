@@ -33,7 +33,7 @@ PRICE = ["z_discount_rate"]
 USE_CASE_CONTROLS = ["z_distribution_pct", "z_stockout_days", "z_competitor_ad_spend"]   # synthetic
 CONTROLS = CALENDAR + EVENTS + PROMOS + PRICE + USE_CASE_CONTROLS
 
-# Adstock decay prior (Beta a, b) per channel; mean = a / (a + b). EDA insight 7 (lagged correlation):
+# Adstock decay prior (Beta a, b) per channel; mean = a / (a + b). EDA insight 3 (lagged correlation):
 # Shopping + PMax and Search act in the same week, Facebook ~1 more week, Instagram ~2 more weeks.
 ADSTOCK_BETA = {
     "google_shopping_pmax": (1.5, 8.0),   # mean 0.16

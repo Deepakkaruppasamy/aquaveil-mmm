@@ -5,12 +5,22 @@ The Conjura dataset has no offline media, distribution, competitor, list price, 
 ## Rules
 
 1. **Real sales are never changed.** `net_sales`, `orders`, `units`, `gross_sales` and all online media stay exactly as Conjura recorded them.
-2. **Synthetic drivers cannot copy real sales.** Campaign timing is random; nothing follows the real sales trend, the retail season, festivals or real high-demand weeks. Any part of the distribution series that lines up with the trend or the yearly season by chance is removed, and any synthetic series whose |correlation| with net sales, trend, festival weeks or the season terms reaches 0.25 is drawn again. `validate_data.py` fails at 0.3 (largest now: 0.24, generated retail sales vs trend). Each zone gets its own series. The outlet split is not a model driver (it only divides real sales) and follows the real rise of quick-commerce, so it is not part of this check; its own checks are that the shares add up to 1 and the outlet sales to the real total.
+2. **Synthetic drivers cannot copy real sales, except TV (rule 7).** Campaign timing is random; nothing follows the real sales trend, the retail season, festivals or real high-demand weeks. Any part of the distribution series that lines up with the trend or the yearly season by chance is removed, and any synthetic series whose |correlation| with net sales, trend, festival weeks or the season terms reaches 0.25 is drawn again. `validate_data.py` fails at 0.3 (largest now: 0.24, generated retail sales vs trend). Each zone gets its own series. The outlet split is not a model driver (it only divides real sales) and follows the real rise of quick-commerce, so it is not part of this check; its own checks are that the shares add up to 1 and the outlet sales to the real total.
    *Why:* a first version followed the retail season and a growth trend; synthetic distribution then correlated 0.74 with real sales, and synthetic TV 0.29. The model would have credited made-up data with real sales.
 3. **Kept separate.** Generated files are in `data/synthetic/`; real tables in `data/interim/`. `data/processed/tables/` combines both. Offline rows in `fact_media` are recognised through `dim_channel.media_type = Offline`.
 4. **Repeatable.** Fixed random seed `20261212`: every run gives the same numbers.
 5. **Anchored to real scales.** Spend levels come from the real average weekly online spend (₹1.53 crore); prices from the real prices; petrol from official PPAC figures. All money is in rupees.
 6. **Results reported both ways:** with real data only, and with synthetic data added. The model is expected to find little or no effect for synthetic drivers; any effect it reports for them is not a measured result.
+
+7. **Exception: TV follows a realistic brand plan (choice made on 23 December 2026).** The rules were fixed before looking at the result, and the plan was generated once:
+   - **Festive campaign:** one a year, starting in the first three weeks of October and lasting 7–9 weeks. The random bursts stay in the other months.
+   - **Campaign budgets:** each campaign has its own size (sd 20%), starts strong and tapers (125% → 75%); festive campaigns are 40% bigger.
+   - **Noise:** week-to-week noise (AR(1), sd about 15%) and 8% of campaign weeks off air.
+   - **Ad rates:** 20% higher in the festive campaign (₹240 instead of ₹200 per 1,000 impressions).
+   - **Level:** an on-air week still costs 25% of the average weekly online spend on average (₹38 lakh; from ₹19 to ₹65 lakh).
+   - **What it changes:** TV is on air in 78 of 182 weeks (before: 71), 79% of October–November weeks and 36% of the others; TV spend ₹27 → ₹30 crore. In the agency-claims view TV goes from −1.2% to +2.3% of sales.
+   - **What it means:** the +2.3% comes from the sale season, not from TV. Outside October and November, TV weeks sell slightly less than weeks without TV (₹21.4 against ₹22.2 crore). No TV result may be presented as a finding.
+   - **Earlier versions:** random TV weeks (−1.2%; `TV_SCHEDULE=random make synthetic`) and, for a short time on 23 December, TV in every October and November week (+6.9%), replaced because a real plan is not that regular. The data check "TV is not tied to the season" shows a warning.
 
 ## How each series is built
 
@@ -18,7 +28,7 @@ Each weekly series combines a **stable level**, **week-to-week memory** (AR(1) n
 
 | Data | Attributes | Pattern | Anchor / assumption |
 |---|---|---|---|
-| TV | spend, impressions | Bursts of 4–6 weeks on, 6–10 weeks off, at random times | When on: 25% of the average weekly online spend; assumed ₹200 per 1,000 impressions (±5%) |
+| TV | spend, impressions | A festive campaign every October–November and random bursts of 4–6 weeks in the other months, with campaign budgets, noise and off-air weeks (rule 7) | When on: 25% of the average weekly online spend; assumed ₹200 per 1,000 impressions (±5%) |
 | Outdoor | spend, impressions | Campaigns of 4–5 weeks, 8–12 weeks apart, at random times | 10% of average online spend; assumed ₹50 per 1,000 impressions |
 | Sampling | spend, impressions (= samples handed out) | Pushes of 2–3 weeks, 20–30 weeks apart | 5% of average online spend; assumed ₹15 per sample |
 | Distribution | numeric_distribution_pct, weighted_distribution_pct | Stable around 75%, small wobble, rare listing gains or losses | Weighted = numeric + about 7 points, at most 98% |

@@ -142,8 +142,8 @@ DICTIONARY = (
     + [("trend", "calendar", "model", "0–1", "Week number ÷ 181: growth not explained by ads")]
     + [(f"season_{f}_{k}", "calendar", "model", "none (−1 to 1)", f"Yearly season wave {k} (sine/cosine of week of year)")
        for k in (1, 2, 3) for f in ("sin", "cos")]
-    + [("black_friday_week", "event", "model", "0/1", "Week containing Black Friday (≈ 2.8× normal sales)"),
-       ("cyber_week", "event", "model", "0/1", "Week after Black Friday week (≈ 1.8×)"),
+    + [("black_friday_week", "event", "model", "0/1", "Week containing Black Friday (≈ 2.7× normal sales)"),
+       ("cyber_week", "event", "model", "0/1", "Week after Black Friday week (≈ 1.5×)"),
        ("nov_buildup", "event", "model", "0/1", "Two weeks before Black Friday week (≈ 1.2×)"),
        ("diwali_week", "event", "model", "0/1", "Diwali week (+11%)"),
        ("christmas_week", "event", "reference", "0/1", "Christmas week; worsened the validation MAPE"),

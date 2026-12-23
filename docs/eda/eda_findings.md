@@ -1,28 +1,27 @@
 # EDA findings (Phase 4)
 
-Notebook: [`notebooks/01_eda.ipynb`](../../notebooks/01_eda.ipynb), runs in VS Code or [Google Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb) ([setup](../../README.md#running-the-notebooks)). Data: `aquaveil_india` (15 Conjura brands, zone India, INR, 182 weeks, 23 Nov 2020 – 19 May 2024). Channels marked * and the outlet split are synthetic.
+Notebook: [`notebooks/01_eda.ipynb`](../../notebooks/01_eda.ipynb), runs in VS Code or [Google Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb) ([setup](../../README.md#running-the-notebooks)). Script (no notebook): [`src/eda/run_eda.py`](../../src/eda/run_eda.py), run with `make eda` or `python src/eda/run_eda.py`; it makes the same 10 charts and saves the tables to [`tables/`](tables/). Data: `aquaveil_india` (15 Conjura brands, zone India, INR, 182 weeks, 23 Nov 2020 – 19 May 2024). Channels marked * and the outlet split are synthetic.
 
-## Insights for the use case
+## The 10 insights for the use case and the model
 
-| # | Question | Finding | Decision |
-|---|---|---|---|
-| 1 | How big is the business? | Average weekly sales ₹19 cr (2021) → ₹31 cr (2024), about +18% a year. Ad spend stays about **7% of sales** every year. | Keep a **trend** term. |
-| 2 | How is the budget split; does it copy last year? | Shopping + PMax about **half** every year (47% → 52%), Facebook about a fifth; only Instagram moved (4% → 15%). Last 52 weeks: **₹112 cr** (₹101 cr online). | **Current plan** for the planner = last-52-weeks split. |
-| 3 | Why do agency claims add up? | Crediting each channel with the sales of its high-spend weeks, the channels together claim **84% of all sales**; Display + Video claims 16% with 1% of spend. | Estimate all channels **together** with season, trend and price controls. |
-| 4 | Which channels can be measured? | Shopping + PMax, Facebook, Instagram, Search spend every week and vary 30–70%. Display + Video ≈ 1% of spend. TV, outdoor, sampling are synthetic. | Keep **8 channel groups**; priors and wide uncertainty for small and synthetic ones. |
-| 5 | More spend → more sales? | Sales are flat across the lower four spend quintiles and jump only in the top one, the sale weeks. | **Sale-week flags**; saturation from priors. |
-| 6 | When is money spent vs sales? | November: **17% of sales, 15% of spend**; Aug–Oct get more spend than sales (pre-season build-up). | Planner can test timing as well as split. |
-| 7 | How long do ads work? | Shopping + PMax and Search: same week (0.67, 0.48). Facebook: +1 week (0.58 → 0.31). Instagram: +2 weeks (0.32 → 0.24 → 0.18). | **Adstock per channel**, different decay priors. |
-| 8 | Do channels move together? | Strongest pair Shopping + PMax – Facebook (0.73); every **VIF ≤ 3**. | No merging; watch Shopping vs Facebook; anchor Facebook with the lift test. |
-| 9 | How strong is the season? | Black Friday week ≈ **2.8×** the weeks around it, Cyber Week ≈ **1.8×**, November build-up ≈ 1.2×, early July ≈ 1.17×; other weeks −6% to +10%. Nov–Dec: 26% of sales in 17% of weeks. | **Black Friday and Cyber Week flags** (from dates, not week numbers: 2020 has 53 weeks). |
-| 10 | Which festivals matter? | **Diwali +11%**. Guru Nanak's Birthday (+40%) always falls in the November sale run-up. Christmas week −17% (after the peak). Most others within ±6%. | **Diwali flag**; drop the general festival flag. |
-| 11 | Price and promotions? | Discount rate rises with sales (r = 0.27). Seasonal-sale weeks +72%, but all 8 are in November. | Keep **discount rate**; test promotion one-hot (likely collinear with the sale flags). |
-| 12 | Distribution, stock-outs, competitors? | All synthetic; correlations ≈ 0. | Optional controls with weak priors. |
-| 13 | Macro factors? | CPI, confidence, interest rate, unemployment, COVID move with time (r 0.84–0.99 with trend; VIF up to 74). | **Drop** the trend-like ones; test **COVID** only. |
-| 14 | Outlet mix? | Kirana 87% → 82%, supermarket 12% → 13%, quick-commerce **1% → 5%** (synthetic split). | Readout story for retail media; **not a model input**. |
-| 15 | Is the MAPE test period like training? | Last 12 weeks (26 Feb – 19 May 2024): no sale peak, no promotions; brand 200b4005 stops in week 2. | **Brand-step features** (22 Mar 2021, 4 Mar 2024). |
+Numbered by importance (1 = most important); the script, notebook, charts and tables use the same numbers.
 
-Figures: [`docs/eda/figures/`](figures/).
+| # | Question | Finding | Decision for the model or the planner | Chart |
+|---|---|---|---|---|
+| 1 | **Agency Claims:** why do agency ROI claims add up to more than the real effect? | Crediting each channel with the sales of its high-spend weeks, the channels together claim **74% of all sales**; Display + Video claims 16% with 1% of spend. **PMax** (12% of spend) is a campaign type that runs across many channels, so it is in the table but not in the chart or the total. TV (synthetic) claims 2%, but only because we gave it a big festive campaign every October–November; outside those months TV weeks sell slightly less than weeks without TV. With the earlier random TV weeks the claim was 0. | Estimate all channels **together**, with season, trend and price controls. | [01](figures/01_agency_claims.png) |
+| 2 | **Seasonality:** how strong is the year-end season? | Black Friday week ≈ **2.7×** a normal week, Cyber Week ≈ **1.5×**, November build-up ≈ 1.2×, week before Christmas ≈ 0.8×; New Year is normal (1.1×). Nov–Dec: 26% of sales in 17% of weeks. | **Black Friday, Cyber Week and November build-up flags** (from dates, not week numbers: 2020 has 53 weeks). | [02](figures/02_season.png) |
+| 3 | **Carry-over (Adstock):** how long does an ad keep working? | Shopping and Search: same week (0.67, 0.48). Facebook: +1 week (0.58 → 0.31). Instagram: +2 weeks (0.32 → 0.24 → 0.18). | **Adstock per channel**, with different decay priors. | [03](figures/03_carry_over.png) |
+| 4 | **Saturation (Spend vs Sales):** does more spend mean more sales? | In the four lower spend groups sales stay between ₹18 and ₹25 crore a week; in the top 20% of spend weeks they **jump** to ₹32–36 crore. Nov–Dec are 17% of all weeks but **half or more** of the top-spend weeks for Shopping (25 of 37), Search (21) and Facebook (19). | **Sale-week flags**; saturation from priors. | [04](figures/04_saturation.png) |
+| 5 | **Budget Split:** how is the budget split; does it copy last year? | **Shopping falls from 47% (2021) to 20%** (Jan–May 2024) because most of its money moved to PMax (grey part, 35% in 2024); together they stay at about half. Facebook about a fifth; Instagram grew from 4% to 15%. Last 52 weeks: **₹112 crore** (₹101 crore online). | **Current plan** for the planner = last-52-weeks split. | [05](figures/05_budget_split.png) |
+| 6 | **Sales Growth:** how big is the business, and how fast is it growing? | Sales ₹997 crore (2021) → ₹1,177 crore (2022, **+18%**) → ₹1,411 crore (2023, **+20%**). Ad spend stays about 7% of sales. | Keep a **trend** term, so growth is not credited to ads. | [06](figures/06_weekly_sales.png) |
+| 7 | **Channel Correlation:** can the channels be separated? | Strongest pair Shopping – Search (0.64); every **VIF ≤ 2.4**. With Shopping and PMax joined, as in the model: Shopping + PMax – Facebook 0.73, VIF ≤ 3. | Keep all 8 channel groups; anchor Facebook with the **lift test**. | [07](figures/07_channel_correlation.png) |
+| 8 | **Festivals:** which festivals matter? | **No festival clearly lifts sales on its own.** Diwali averages +11%, but mostly because of 2023 (+29%), when it fell just before the November sale; it was +7% in 2021 and −2% in 2022. Guru Nanak's Birthday (+40%) always falls in the November sale run-up. Christmas week −17% (after the peak). Most others within ±6%. | Drop the general festival flag; **Diwali flag** only as a control (it improved the validation forecast). | [08](figures/08_festivals.png) |
+| 9 | **Price and Promotions:** do price and promotions move sales? | Weeks with a **large discount (8%+ off) sell 17% more** than a normal week; small and medium discounts about normal (r = 0.27). **Without Nov–Dec it is only +3%**, which can be chance: most of it is the November sale. **Offer names are synthetic labels** (in the table, not in the chart): "seasonal sale" was given only to Nov–Dec weeks, so its +72% is the sale season, and the offers must not be compared. | Keep **discount rate**; promotion type as one-hot (it marks the deep-discount weeks; kept after the feature test). | [09](figures/09_discount.png) |
+| 10 | **Test Period (Holdout):** is the MAPE test period like training? | Last 12 weeks (26 Feb – 19 May 2024): no sale peak and no deep-discount weeks; brand 200b4005 stops in week 2. | Explains the test result; peak weeks are checked separately. | [10](figures/10_holdout.png) |
+
+**Google PMax** is a campaign type that runs across many channels, so it is shown as its own part in the budget split (insight 5) and left out of the other channel charts. It is always in the total ad spend. The model still uses Shopping and PMax together.
+
+Insights 1–4 shape the model most: they separate real ad effects from the season and the sale weeks. Insights 5–7 set up the planner and show that the channels can be separated; 8–10 cover the other drivers named in the use case and the test.
 
 ## Dataset readiness check for feature engineering
 

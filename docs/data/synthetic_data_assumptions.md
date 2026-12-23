@@ -12,10 +12,15 @@ The Conjura dataset has no offline media, distribution, competitor, list price, 
 5. **Anchored to real scales.** Spend levels come from the real average weekly online spend (₹1.53 crore); prices from the real prices; petrol from official PPAC figures. All money is in rupees.
 6. **Results reported both ways:** with real data only, and with synthetic data added. The model is expected to find little or no effect for synthetic drivers; any effect it reports for them is not a measured result.
 
-7. **Exception: TV follows the festive season (choice made on 23 December 2026).** TV is on air in **every October and November week**, plus the random bursts in the other months, because many Indian brands plan TV around the festive season. The rule was fixed before looking at the result.
-   - **What it changes:** TV weeks rise from 71 to 91 of 182 and TV spend from ₹27 to ₹35 crore. In the agency-claims view TV goes from −1.2% to +6.9% of sales.
-   - **What it means:** the +6.9% comes from the November sale season, not from TV. Outside October and November, TV weeks sell slightly less than weeks without TV (₹21.4 against ₹22.3 crore). No TV result may be presented as a finding.
-   - **Go back:** `TV_SCHEDULE=random make synthetic` gives the earlier data. The data check "TV is not tied to the season" shows a warning while the festive schedule is used.
+7. **Exception: TV follows a realistic brand plan (choice made on 23 December 2026).** The rules were fixed before looking at the result, and the plan was generated once:
+   - **Festive campaign:** one a year, starting in the first three weeks of October and lasting 7–9 weeks. The random bursts stay in the other months.
+   - **Campaign budgets:** each campaign has its own size (sd 20%), starts strong and tapers (125% → 75%); festive campaigns are 40% bigger.
+   - **Noise:** week-to-week noise (AR(1), sd about 15%) and 8% of campaign weeks off air.
+   - **Ad rates:** 20% higher in the festive campaign (₹240 instead of ₹200 per 1,000 impressions).
+   - **Level:** an on-air week still costs 25% of the average weekly online spend on average (₹38 lakh; from ₹19 to ₹65 lakh).
+   - **What it changes:** TV is on air in 78 of 182 weeks (before: 71), 79% of October–November weeks and 36% of the others; TV spend ₹27 → ₹30 crore. In the agency-claims view TV goes from −1.2% to +2.3% of sales.
+   - **What it means:** the +2.3% comes from the sale season, not from TV. Outside October and November, TV weeks sell slightly less than weeks without TV (₹21.4 against ₹22.2 crore). No TV result may be presented as a finding.
+   - **Earlier versions:** random TV weeks (−1.2%; `TV_SCHEDULE=random make synthetic`) and, for a short time on 23 December, TV in every October and November week (+6.9%), replaced because a real plan is not that regular. The data check "TV is not tied to the season" shows a warning.
 
 ## How each series is built
 
@@ -23,7 +28,7 @@ Each weekly series combines a **stable level**, **week-to-week memory** (AR(1) n
 
 | Data | Attributes | Pattern | Anchor / assumption |
 |---|---|---|---|
-| TV | spend, impressions | Every October and November week (festive season, rule 7); in the other months bursts of 4–6 weeks on, 6–10 weeks off, at random times | When on: 25% of the average weekly online spend; assumed ₹200 per 1,000 impressions (±5%) |
+| TV | spend, impressions | A festive campaign every October–November and random bursts of 4–6 weeks in the other months, with campaign budgets, noise and off-air weeks (rule 7) | When on: 25% of the average weekly online spend; assumed ₹200 per 1,000 impressions (±5%) |
 | Outdoor | spend, impressions | Campaigns of 4–5 weeks, 8–12 weeks apart, at random times | 10% of average online spend; assumed ₹50 per 1,000 impressions |
 | Sampling | spend, impressions (= samples handed out) | Pushes of 2–3 weeks, 20–30 weeks apart | 5% of average online spend; assumed ₹15 per sample |
 | Distribution | numeric_distribution_pct, weighted_distribution_pct | Stable around 75%, small wobble, rare listing gains or losses | Weighted = numeric + about 7 points, at most 98% |

@@ -1,3 +1,3 @@
 scenario,channels_inside_90,real_channels_inside_90,median_abs_error_real_channels_%,true_media_share_%,estimated_media_share_%,media_share_low_90,media_share_high_90
-A: like the fitted model,8 of 8,5 of 5,7.47,23.79,17.11,5.9,36.9
-B: different ROIs,8 of 8,5 of 5,45.71,20.44,11.95,4.61,25.25
+A: like the fitted model,8 of 8,5 of 5,8.52,23.54,17.1,6.56,34.45
+B: different ROIs,8 of 8,5 of 5,46.64,20.28,12.13,4.81,24.98

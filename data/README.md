@@ -72,7 +72,8 @@ One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. 
 | model_group | Channels | Why |
 |---|---|---|
 | google_search | GOOGLE_PAID_SEARCH | – |
-| google_shopping_pmax | GOOGLE_SHOPPING, GOOGLE_PMAX | Google moved Smart Shopping campaigns into Performance Max in 2022: 11 of the 15 brands moved most of their shopping spend to PMAX, 4 kept Shopping. In total Shopping runs in all 182 weeks and PMAX from April 2022 (109 weeks) |
+| google_shopping | GOOGLE_SHOPPING | Runs in all 182 weeks |
+| google_pmax | GOOGLE_PMAX | A **campaign type** that runs across many channels, not a channel, so it is its own input. Runs from April 2022 (109 weeks); 11 of the 15 brands moved most of their shopping spend to it, 4 kept Shopping |
 | google_display_video | GOOGLE_DISPLAY, GOOGLE_VIDEO | Under 1% of spend each |
 | meta_facebook | META_FACEBOOK, META_OTHER | META_OTHER is about 0% of spend |
 | meta_instagram | META_INSTAGRAM | – |
@@ -108,4 +109,4 @@ Result: **129 passed, 6 warnings, 0 failed.** The warnings are expected (TV with
 - Sales by outlet type are a generated split of the real total; the model uses total sales.
 - One zone (India) built from 15 brands of different products and countries; ROI per channel is an average across them. Indian festivals and macro factors did not shape these sales. The design supports more zones: they only add rows.
 - Price and product mix: `avg_selling_price` moved almost entirely with the product mix (correlation 0.99 with the average item value). It is split into `discount_rate` (price and promotion driver, a percentage that does not depend on which products sell) and `avg_unit_value` (gross_sales ÷ units, a product-mix control); the modelling dataset uses these two. Shelf-price changes inside `avg_unit_value` cannot be separated from mix without product-level data.
-- Online channels grew together over time (e.g. Shopping + PMAX vs trend 0.55); the model needs priors and the lift evidence to separate them.
+- Online channels grew together over time (e.g. PMAX vs trend 0.88); the model needs priors and the lift evidence to separate them.

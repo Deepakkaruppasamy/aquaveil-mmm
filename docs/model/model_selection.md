@@ -91,7 +91,7 @@ PMax (Google Performance Max) is a campaign type that runs across many channels,
 | Recovery test, truth like the fitted model | Shopping + PMax 29% too low | Shopping +1%, PMax 53% too low |
 | Order of ROIs under other priors | Always the same | Shopping, PMax and Facebook change places |
 
-**Chosen: two inputs.** The reason is meaning, not accuracy: PMax is a campaign type, so its spend should not be reported as Shopping. The price is a weaker forecast (still within the 10% target on the holdout) and an uncertain PMax ROI. PMax ran in only 97 of the 170 training weeks. A lift test on PMax would help most. Leaving PMax out was not an option: ₹40 crore of spend would be missing and other channels would get its credit.
+**Chosen: two inputs.** The reason is meaning, not accuracy: PMax is a campaign type, so its spend should not be reported as Shopping. The price is a weaker forecast (still within the 10% target on the holdout) and an uncertain PMax ROI. PMax ran in only 97 of the 170 training weeks. A lift test on PMax would help most. Leaving PMax out was not an option: ₹40 crore of spend would be missing, and most of its sales would be counted as baseline sales (tested on 23 Dec: holdout MAPE 9.1%, media share 13%).
 
 ## Final result (`model_evaluation.md`, `backtest_summary.csv`)
 

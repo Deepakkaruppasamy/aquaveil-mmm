@@ -17,12 +17,15 @@ Open http://127.0.0.1:8000. It works offline: the fonts and the 3D library are i
 
 | Page | What it shows | Where the numbers come from |
 |---|---|---|
-| Home | The project in one page. The bottles hold the ad budget, and the plan is poured from one to another | API |
-| Overview | The answer, the four project goals, where the sales come from | API, `data/insights.json` |
-| Sales data | The 10 EDA insights, with the same topics and chart types as `docs/eda/` | `data/insights.json` |
-| Channel results | ROI with 90% ranges, response curves, accuracy, comparison with simple guesses and with the lift test | API |
-| Plan a budget | **The best split for any total from ₹57 to ₹168 crore**, compared with the current split, its uncertainty, the weekly plan (CSV download) | API (`/plan`, `/plan/weekly`, `/budget-curve`) |
-| How it works | The method, real and synthetic data, all data and model checks, limits | `data/insights.json` |
+| Home | The case study as one story. The bottles stay on the screen while you scroll, and their meaning changes: ad spend, claimed sales, real effect, return, recommended split | API, `data/insights.json` |
+| Summary | The six questions of the marketing head, each with its answer | API |
+| What each channel adds | What made the sales of any week (base, season, sale weeks, festivals, price, shops, competitors, ads), sales with and without ads | API, `docs/model/weekly_contributions.csv` |
+| Return on ₹1 | ROI with 90% ranges, and the lift test | API (`/channels`) |
+| Carry-over and saturation | How long an ad works, how full each channel is, response curves with a spend slider | API (`/behaviour`, `/response-curves`) |
+| Plan next year | **The best split for any total from ₹57 to ₹168 crore**, 100 possible results, the weekly plan (CSV download) | API (`/plan`, `/plan/weekly`, `/budget-curve`) |
+| Can we trust it? | The four goals, accuracy, simple guesses, tests of the plan, all checks, limits | API, `data/insights.json` |
+| Sales data (EDA) | The 10 EDA insights, with the same topics and chart types as `docs/eda/` | `data/insights.json` |
+| How it was built | The seven objectives, the method, real and synthetic data, data checks | `data/insights.json` |
 
 ## Files
 
@@ -33,6 +36,7 @@ Open http://127.0.0.1:8000. It works offline: the fonts and the 3D library are i
 | `js/pages/` | One file for each page |
 | `js/charts.js` | The flat charts (SVG) |
 | `js/bottles.js`, `js/towers.js` | The 3D bottles and the 3D tower charts (three.js) |
+| `js/parts.js` | The 100 bubbles, the week explorer and the carry-over drops |
 | `js/lib.js`, `js/bubbles.js` | Numbers, API calls, small movements |
 | `js/config.js` | Address of the API, if the dashboard is hosted somewhere else |
 | `data/insights.json` | Written by `python src/dashboard/export_data.py` (`make dashboard-data`). Run it again after a change in the data, the EDA or the model |

@@ -108,6 +108,7 @@ make sensitivity               # prior sensitivity: how much do ROIs depend on t
 make export-model              # Phase 6: save the small response file the planner and the API use
 make plan                      # best plan at the current budget and other budgets, with charts
 make stress-test               # is the plan still good if the model is a little wrong? (about 10 minutes)
+make contributions             # what made the sales of each week (base, season, price, ads ...), from the fitted model
 make dashboard-data            # write the EDA numbers and checks for the dashboard
 make api                       # start the dashboard (http://127.0.0.1:8000) and the API (http://127.0.0.1:8000/docs)
 make test                      # unit tests

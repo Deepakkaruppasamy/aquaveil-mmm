@@ -66,7 +66,7 @@ check-features: ## Check the features (leakage, scaling, encoding, VIF) -> docs/
 test:       ## Unit tests (pytest)
 	$(PY) -m pytest -q tests
 
-train:      ## Phase 5: fit the Bayesian MMM on the training weeks -> models/mmm_<dataset>.nc (Git LFS)
+train:      ## Phase 5: fit the Bayesian MMM on the training weeks -> models/mmm_<dataset>.nc (about 75 MB, in Git)
 	$(PY) src/model/train_mmm.py
 
 evaluate-model: ## Check the model against the success criteria -> docs/model/model_evaluation.md

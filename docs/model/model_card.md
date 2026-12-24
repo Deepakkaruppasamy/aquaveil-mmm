@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Model** | Bayesian media mix model, PyMC-Marketing 1.6 (`MMM`), file `models/mmm_aquaveil_india.nc` (built by `make train`; in Git with Git LFS, about 150 MB) |
+| **Model** | Bayesian media mix model, PyMC-Marketing 1.6 (`MMM`), file `models/mmm_aquaveil_india.nc` (built by `make train`; in Git, about 75 MB with lossless compression) |
 | **Purpose** | Estimate how much each advertising channel adds to Aquaveil's weekly net sales, its ROI and its diminishing returns, so the spend planner (Phase 6) can suggest a better budget split |
 | **Owner** | Deepak K, Kongu Engineering College (mentors: Madhav, Susilasha) |
 | **Date** | 23 Dec 2026 (refitted with the realistic synthetic TV plan and with PMax as an input of its own; first version 17 Dec 2026) |

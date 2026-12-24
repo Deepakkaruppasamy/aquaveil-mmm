@@ -1,6 +1,6 @@
 # API (Phase 6)
 
-A FastAPI service with the results of the media mix model and the spend planner. It uses only `models/response_aquaveil_india.npz` and the tables in `docs/model/`, so it does not need PyMC or the 150 MB model file.
+A FastAPI service with the results of the media mix model and the spend planner. It uses only `models/response_aquaveil_india.npz` and the tables in `docs/model/`, so it does not need PyMC or the full model file (75 MB).
 
 ## Run it
 

@@ -2,7 +2,7 @@
 
 `make export-model` (export_response.py) saves the posterior draws the planner needs (carry-over, saturation and effect
 size of each media input) with the spend and sales history to models/response_aquaveil_india.npz (under 1 MB, in Git).
-The planner and the API then need only NumPy and pandas, not PyMC and not the 150 MB model file.
+The planner and the API then need only NumPy and pandas, not PyMC and not the full model file (75 MB).
 
 Formula for each draw and media input (the same as PyMC-Marketing's MMM):
     x       = weekly spend / channel_scale

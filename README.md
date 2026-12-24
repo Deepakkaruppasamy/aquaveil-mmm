@@ -71,7 +71,7 @@ aquaveil-mmm/
 ├── notebooks/       01_eda.ipynb, 02_feature_engineering.ipynb, 03_mmm.ipynb (run in VS Code or Google Colab)
 ├── .vscode/         VS Code settings and recommended extensions
 ├── src/planner/     spend planner: small response file, best plan, what-if, report
-├── models/          fitted MMM (mmm_aquaveil_india.nc, stored with Git LFS) and the small response file for the planner
+├── models/          fitted MMM (mmm_aquaveil_india.nc, about 75 MB) and the small response file for the planner
 ├── api/             FastAPI service (see api/README.md)
 ├── dashboard/       Streamlit planner (coming)
 ├── tests/           unit tests (pytest)
@@ -99,7 +99,7 @@ make eda                       # Phase 4 EDA as a script: 10 insights, 10 charts
 make features                  # Phase 4: model-ready features (data/processed/aquaveil_india/features/)
 make evaluate-features         # forecast test of each feature group
 make check-features            # 23 feature checks (leakage, scaling, encoding, VIF)
-make train                     # Phase 5: fit the Bayesian MMM (models/mmm_aquaveil_india.nc, stored with Git LFS)
+make train                     # Phase 5: fit the Bayesian MMM (models/mmm_aquaveil_india.nc)
 make evaluate-model            # 10 model checks: convergence, holdout MAPE, contributions, lift test
 make select-model              # compare model settings on validation windows (about 35 minutes)
 make backtest                  # rolling backtest: 5 windows of 12 weeks vs naive forecasts
@@ -133,7 +133,7 @@ Every phase is a set of plain Python scripts. Run them from the repository folde
 | 4 Features | `python src/features/build_features.py` | `make features` | `data/processed/aquaveil_india/features/`, `docs/features/` |
 | | `python src/features/evaluate_features.py` | `make evaluate-features` | `docs/features/feature_selection_mape.csv` |
 | | `python src/features/check_features.py` | `make check-features` | `docs/features/feature_checks.md` |
-| 5 Model | `python src/model/train_mmm.py` | `make train` | `models/mmm_aquaveil_india.nc` (stored with Git LFS) |
+| 5 Model | `python src/model/train_mmm.py` | `make train` | `models/mmm_aquaveil_india.nc` |
 | | `python src/model/evaluate_mmm.py` | `make evaluate-model` | `docs/model/model_evaluation.md` |
 | | `python src/model/backtest_mmm.py` | `make backtest` | `docs/model/backtest.csv` |
 | | `python src/model/recovery_test.py` | `make recovery` | `docs/model/recovery_test.csv` |

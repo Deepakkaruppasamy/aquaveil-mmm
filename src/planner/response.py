@@ -86,8 +86,8 @@ class ResponseModel:
         The carry-over is calculated once: multiplying spend multiplies the carried spend by the same number."""
         after = np.zeros((self.meta["l_max"] - 1, spend.shape[1]))
         z = (self.lam[:, None, :] * self._carried(np.vstack([spend, after]))).astype("float32")
-        beta = self.beta[:, None, :].astype("float32")
-        return np.stack([(beta * np.tanh(z * np.float32(m / 2))).sum(1, dtype=float).mean(0) for m in multipliers]) * self.target_scale
+        size = (self.beta * self.target_scale).astype("float32")
+        return np.stack([(np.tanh(z * np.float32(m / 2)).sum(1) * size).mean(0, dtype=float) for m in multipliers])
 
     def weekly_curve(self, weekly_spend: np.ndarray) -> np.ndarray:
         """Response curve: sales a week at a constant weekly spend, rupees. weekly_spend (points, media) ->

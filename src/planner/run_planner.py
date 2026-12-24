@@ -1,7 +1,7 @@
-"""Phase 6: write the planner report: the best plan at the current budget, other settings and other budgets.
+"""Phase 6: write the planner report: the best plan at the current budget and at other budgets.
 
 Usage: make plan   (python src/planner/run_planner.py)
-Output: docs/planner/planner_report.md, 4 CSV tables and 3 charts (docs/planner/figures/)
+Output: docs/planner/planner_report.md, 3 CSV tables and 3 charts (docs/planner/figures/)
 """
 import sys
 from pathlib import Path
@@ -90,25 +90,30 @@ def budget_chart(c: pd.DataFrame, budget: float) -> None:
     plt.close(fig)
 
 
+def stress_lines() -> list[str]:
+    """Report section with the results of stress_test.py, when they exist."""
+    if not (OUT / "stress_known_truth.csv").exists():
+        return []
+    a, b = pd.read_csv(OUT / "stress_assumptions.csv"), pd.read_csv(OUT / "stress_known_truth.csv")
+    ta = pd.DataFrame({"Model fitted with": a["assumption"], "Gain of the recommended plan": a["gain_cr"].map("{:+.0f} crore".format),
+                       "Chance it is better": a["chance_better_%"].map("{:.0f}%".format)})
+    t = b["true_gain_cr"]
+    return ["", "## Is the plan still good if the model is a little wrong?", "", "From `src/planner/stress_test.py` (`make stress-test`).", "",
+            "**Test 1: other starting assumptions.** The same plan, judged by models fitted with other assumptions:", "", md(ta), "",
+            f"**Test 2: known truth.** {len(b)} sets of fake sales with media effects that we know. Each time a new model is fitted and the planner makes its plan from that model:", "",
+            "| | Result |", "|---|---|", f"| Really better than the current plan | {(t > 0).sum()} of {len(b)} |", f"| True gain, average | {t.mean():+.0f} crore |",
+            f"| Gain the planner expected, average | {b['expected_cr'].mean():+.0f} crore |", f"| Worst case | {t.min():+.0f} crore |",
+            f"| Best possible gain with perfect knowledge, average | {b['best_possible_cr'].mean():+.0f} crore |", "",
+            "The test assumes that the model's structure is right, so it cannot prove the gain in the real market. Only a lift test can."]
+
+
 def main() -> None:
     FIG.mkdir(parents=True, exist_ok=True)
     p = Planner()
     best = p.recommend()
     t, tot = best.table(), best.totals()
     curve = p.budget_curve()
-    settings = {"Recommended (each input ±50%)": {}, "Careful (each input ±25%)": {"max_change": 0.25},
-                "PMax kept at its current spend": {"fixed": ["google_pmax"]},
-                "TV, Outdoor and Sampling may change too*": {"include_synthetic": True}}
-    rows = []
-    for name, kw in settings.items():
-        q = p.recommend(**kw)
-        z, w = q.totals(), q.table().set_index("media")["change_%"]
-        rows.append({"setting": name, **{p.r.labels[i]: round(w[m]) + 0 for i, m in enumerate(p.r.media)},
-                     "gain_cr": round(z["gain_cr"]["mean"], 1), "gain_low_90_cr": round(z["gain_cr"]["low_90"], 1),
-                     "gain_high_90_cr": round(z["gain_cr"]["high_90"], 1), "chance_better_%": round(z["chance_plan_is_better"] * 100)})
-    options = pd.DataFrame(rows)
     t.round(2).to_csv(OUT / "recommended_plan.csv", index=False)
-    options.to_csv(OUT / "plan_settings.csv", index=False)
     curve.round(2).to_csv(OUT / "budget_curve.csv", index=False)
     p.weekly_plan(best).to_csv(OUT / "weekly_plan.csv", index=False)
     spend_chart(t)
@@ -120,9 +125,6 @@ def main() -> None:
                          "Change": t["change_%"].map(lambda v: "same" if abs(v) < 0.5 else f"{v:+.0f}%"),
                          "Sales now (₹ crore)": t["current_sales_cr"].map("{:.0f}".format),
                          "Sales in the plan (₹ crore, 90% range)": [f"{r.plan_sales_cr:.0f} ({r.plan_sales_low_90_cr:.0f} to {r.plan_sales_high_90_cr:.0f})" for r in t.itertuples()]})
-    opt = pd.DataFrame({"Setting": options["setting"], **{c: options[c].map(lambda v: "same" if v == 0 else f"{v:+.0f}%") for c in p.r.labels},
-                        "Gain (₹ crore, 90% range)": [f"{r.gain_cr:+.0f} ({r.gain_low_90_cr:+.0f} to {r.gain_high_90_cr:+.0f})" for r in options.itertuples()],
-                        "Chance it is better": options["chance_better_%"].map("{:.0f}%".format)})
     bud = pd.DataFrame({"Budget (₹ crore)": curve["budget_cr"].map("{:.0f}".format), "Current split: sales from ads": curve["current_split_sales_cr"].map("{:.0f}".format),
                         "Recommended: sales from ads": [f"{r.plan_sales_cr:.0f} ({r.plan_low_90_cr:.0f} to {r.plan_high_90_cr:.0f})" for r in curve.itertuples()],
                         "Extra sales for the next ₹1": curve["extra_sales_per_extra_rupee"].map("₹{:.1f}".format)})
@@ -136,7 +138,8 @@ def main() -> None:
              f"| Chance that the recommended plan is better | {tot['chance_plan_is_better'] * 100:.0f}% |", "",
              md(show), "", "![Spend plan](figures/01_spend_plan.png)", "", "![Gain and uncertainty](figures/02_gain.png)", ""]
     lines += [f"- {n}" for n in best.notes]
-    lines += ["", "## Other settings", "", md(opt), "", "## Other budgets", "", md(bud), "", "![Budget curve](figures/03_budget_curve.png)", "",
+    lines += stress_lines()
+    lines += ["", "## Other budgets", "", md(bud), "", "![Budget curve](figures/03_budget_curve.png)", "",
               "## How to use it", "",
               f"- **The gain is not certain.** The 90% range goes from {tot['gain_cr']['low_90']:+.0f} to {tot['gain_cr']['high_90']:+.0f} crore, so the plan can also sell less than the current one. "
               "Move in steps, and check each step with a lift test.",
@@ -145,8 +148,9 @@ def main() -> None:
               "- **TV, Outdoor and Sampling** are synthetic. Do not use their results for a real budget.",
               "- **Limits of the plan:** the timing of each input stays as in the last 52 weeks (so Diwali moves by some days), budgets are limited to 50–150% of the current one, and prices, promotions and competitors are assumed to stay the same.",
               "", "## Files", "", "| File | What it has |", "|---|---|", "| `recommended_plan.csv` | Spend and sales of each media input, current and recommended |",
-              "| `weekly_plan.csv` | The recommended plan week by week, in rupees |", "| `plan_settings.csv` | The plan with other settings |",
-              "| `budget_curve.csv` | Sales for budgets from 50% to 150% of the current one |"]
+              "| `weekly_plan.csv` | The recommended plan week by week, in rupees |",
+              "| `budget_curve.csv` | Sales for budgets from 50% to 150% of the current one |",
+              "| `stress_assumptions.csv`, `stress_known_truth.csv` | Results of the two tests |"]
     (OUT / "planner_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"budget ₹{tot['budget_cr']:.1f} crore: gain {span(tot['gain_cr'], True, 1)} crore, "
           f"{tot['chance_plan_is_better'] * 100:.0f}% chance of being better; report: docs/planner/planner_report.md")

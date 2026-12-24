@@ -8,8 +8,8 @@ How a plan works
   reliable near spend levels seen in the data.
 - The synthetic channels (TV, Outdoor, Sampling) keep their current share unless `include_synthetic=True`: their
   effects are assumptions, not evidence.
-- The best plan has the highest average extra sales over all 4,000 draws of the model. Each response curve only gets
-  flatter, so giving each next rupee to the input with the highest extra sales finds the best plan.
+- The best plan has the highest average sales over all 4,000 draws of the model. Each response curve only gets flatter,
+  so giving each next rupee to the input with the highest extra sales finds the best plan.
 - Both plans are then calculated in every draw, so the gain has a 90% range and a chance of being above zero.
 
 Sales are net sales in rupees, not profit.
@@ -76,7 +76,7 @@ class Plan:
                 "plan_sales_cr": summary(self.plan_sales.sum(1) / CR),
                 "gain_cr": summary(g),
                 "gain_%_of_current_media_sales": float(g.mean() / (self.current_sales.sum(1).mean() / CR) * 100),
-                "chance_plan_is_better": float((g > 0).mean())}
+                "chance_plan_is_better": float((g > 1e-4).mean())}       # more than ₹1,000
 
 
 class Planner:
@@ -88,7 +88,7 @@ class Planner:
         self.seen_max = self.r.spend[: self.r.n_train].max(0)
         # average sales of each media input at each multiplier of its last-52-weeks spend
         self.grid = np.arange(0, TOP + STEP / 2, STEP)
-        self.mean_sales = self.r.mean_sales_at(self.pattern, self.grid)                                # (grid, media)
+        self.mean_sales = self.r.mean_sales_at(self.pattern, self.grid)                         # (grid, media)
 
     # ---- inputs ---------------------------------------------------------------------------------------------------
     def _scale(self, budget: float | None) -> float:

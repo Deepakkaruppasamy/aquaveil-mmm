@@ -11,7 +11,7 @@ pip install -r api/requirements.txt
 python -m uvicorn api.main:app --reload     # or: make api
 ```
 
-Open http://127.0.0.1:8000/docs to try every endpoint in the browser.
+Open http://127.0.0.1:8000 for the dashboard, or http://127.0.0.1:8000/docs to try every endpoint in the browser.
 
 ## Endpoints
 

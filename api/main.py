@@ -1,11 +1,13 @@
 """Phase 6 API: the Aquaveil media mix model and the spend planner as a web service (FastAPI).
 
 Run:   make api   (uvicorn api.main:app --reload)
-Docs:  http://127.0.0.1:8000/docs  (try every endpoint in the browser)
+Open:  http://127.0.0.1:8000       (the dashboard)
+       http://127.0.0.1:8000/docs  (try every endpoint in the browser)
 
 It uses only models/response_aquaveil_india.npz and the result tables in docs/model/, so it starts in seconds and does
 not need PyMC. Money goes in and out in ₹ crore for 52 weeks unless a name says otherwise.
 """
+import mimetypes
 import os
 import sys
 from functools import lru_cache
@@ -15,7 +17,8 @@ from typing import Literal
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,11 +70,6 @@ def answer(plan: Plan) -> dict:
 @app.exception_handler(PlanError)
 def plan_error(_: Request, error: PlanError) -> JSONResponse:
     return JSONResponse(status_code=422, content={"detail": str(error)})
-
-
-@app.get("/", include_in_schema=False)
-def home() -> RedirectResponse:
-    return RedirectResponse("/docs")
 
 
 @app.get("/health", tags=["service"])
@@ -161,3 +159,15 @@ def budget_curve(max_change_pct: float = MAX_CHANGE * 100, include_synthetic: bo
     if not 0 <= max_change_pct <= 100:
         raise HTTPException(422, "max_change_pct must be between 0 and 100")
     return {"points": list(_budget_curve(max_change_pct, include_synthetic)), "note": NOTE}
+
+
+# The dashboard: the files in dashboard/ are served at the same address. It stays last, so the endpoints above win.
+class Dashboard(StaticFiles):
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"      # after an update, browsers ask for the new files
+        return response
+
+
+mimetypes.add_type("text/javascript", ".js")   # some Windows computers call .js files plain text, and then browsers refuse them
+app.mount("/", Dashboard(directory=ROOT / "dashboard", html=True), name="dashboard")

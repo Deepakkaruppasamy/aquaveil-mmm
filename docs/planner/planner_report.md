@@ -32,14 +32,32 @@ The current plan is the spend of the last 52 weeks (22 May 2023 – 19 May 2024)
 - TV, Outdoor and Sampling keep their share of the budget, because their data is synthetic.
 - Some weeks are above the largest weekly spend the model learnt from: Shopping (2 weeks), Facebook (1 week), TV* (1 week). The result is less sure there.
 
-## Other settings
+## Is the plan still good if the model is a little wrong?
 
-| Setting | Shopping | PMax (campaign) | Facebook | Instagram | Search | Display + Video (YouTube) | TV* | Outdoor* | Sampling* | Gain (₹ crore, 90% range) | Chance it is better |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Recommended (each input ±50%) | +50% | -29% | +14% | -50% | -22% | -50% | same | same | same | +14 (-20 to +55) | 70% |
-| Careful (each input ±25%) | +25% | -25% | +22% | -25% | -12% | -25% | same | same | same | +10 (-11 to +33) | 74% |
-| PMax kept at its current spend | +43% | same | -6% | -50% | -50% | -50% | same | same | same | +11 (-18 to +46) | 68% |
-| TV, Outdoor and Sampling may change too* | +50% | -22% | +28% | -50% | -2% | -50% | -50% | -50% | -50% | +20 (-14 to +61) | 80% |
+From `src/planner/stress_test.py` (`make stress-test`).
+
+**Test 1: other starting assumptions.** The same plan, judged by models fitted with other assumptions:
+
+| Model fitted with | Gain of the recommended plan | Chance it is better |
+|---|---|---|
+| same as the final model | +14 crore | 71% |
+| ROI prior 2.0 | +8 crore | 68% |
+| ROI prior 5.0 | +16 crore | 66% |
+| wide adstock priors | +14 crore | 71% |
+| no lift calibration | +15 crore | 73% |
+| synthetic not shrunk | +13 crore | 70% |
+
+**Test 2: known truth.** 12 sets of fake sales with media effects that we know. Each time a new model is fitted and the planner makes its plan from that model:
+
+| | Result |
+|---|---|
+| Really better than the current plan | 10 of 12 |
+| True gain, average | +16 crore |
+| Gain the planner expected, average | +15 crore |
+| Worst case | -22 crore |
+| Best possible gain with perfect knowledge, average | +29 crore |
+
+The test assumes that the model's structure is right, so it cannot prove the gain in the real market. Only a lift test can.
 
 ## Other budgets
 
@@ -73,5 +91,5 @@ The current plan is the spend of the last 52 weeks (22 May 2023 – 19 May 2024)
 |---|---|
 | `recommended_plan.csv` | Spend and sales of each media input, current and recommended |
 | `weekly_plan.csv` | The recommended plan week by week, in rupees |
-| `plan_settings.csv` | The plan with other settings |
 | `budget_curve.csv` | Sales for budgets from 50% to 150% of the current one |
+| `stress_assumptions.csv`, `stress_known_truth.csv` | Results of the two tests |

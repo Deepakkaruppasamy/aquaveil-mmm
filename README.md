@@ -23,7 +23,7 @@ Every phase runs as plain Python scripts (`src/`) or as notebooks in VS Code or 
 | 3 | Data validation and quality | Done | [Quality report: 135 checks in 11 quality dimensions, 0 failed](docs/data/data_quality_report_aquaveil_india.md) · script: [`src/data/validate_data.py`](src/data/validate_data.py) |
 | 4 | EDA and feature engineering | Done | Scripts: [`src/eda/run_eda.py`](src/eda/run_eda.py), [`src/features/`](src/features/) · [EDA notebook](notebooks/01_eda.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb)) · [EDA findings](docs/eda/eda_findings.md) · [Feature notebook](notebooks/02_feature_engineering.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/02_feature_engineering.ipynb)) · [Feature engineering](docs/features/feature_engineering.md): 28 model inputs, 23 checks (2 warnings, 0 failed), screening MAPE 9.2% validation / 8.0% holdout |
 | 5 | Bayesian MMM | Done | Scripts: [`src/model/`](src/model/) · [Model notebook](notebooks/03_mmm.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/03_mmm.ipynb)) · [Model card](docs/model/model_card.md) · [Evaluation](docs/model/model_evaluation.md): 10 of 10 criteria passed, 9 media inputs (8 channels and PMax, a campaign type), holdout MAPE 9.0% (accuracy 90.6%), rolling backtest 10.1%, Meta ROI 1.98 vs lift test 1.86 · ROIs checked with a recovery test and prior sensitivity · [Model selection](docs/model/model_selection.md) · [Improvements](docs/model/model_improvements.md) |
-| 6 | Planner, API, dashboard, Docker | In progress: planner and API done | Scripts: [`src/planner/`](src/planner/) · [Planner report](docs/planner/planner_report.md): recommended plan against the current plan at the same budget, with 90% ranges · [API](api/README.md) |
+| 6 | Planner, API, dashboard, Docker | In progress: planner, API and dashboard done, Docker to do | [Dashboard](dashboard/README.md) · Scripts: [`src/planner/`](src/planner/) · [Planner report](docs/planner/planner_report.md): recommended plan against the current plan at the same budget, with 90% ranges and two stress tests · [API](api/README.md) |
 | 7 | Business readout | To do | |
 
 ## ER diagram
@@ -73,7 +73,7 @@ aquaveil-mmm/
 ├── src/planner/     spend planner: small response file, best plan, what-if, report
 ├── models/          fitted MMM (mmm_aquaveil_india.nc, about 75 MB) and the small response file for the planner
 ├── api/             FastAPI service (see api/README.md)
-├── dashboard/       Streamlit planner (coming)
+├── dashboard/       the website: results, 10 insights and the budget planner (see dashboard/README.md)
 ├── tests/           unit tests (pytest)
 ├── deck/            weekly progress slides
 ├── Makefile
@@ -106,8 +106,10 @@ make backtest                  # rolling backtest: 5 windows of 12 weeks vs naiv
 make recovery                  # parameter recovery test: does the model find known ROIs?
 make sensitivity               # prior sensitivity: how much do ROIs depend on the assumptions?
 make export-model              # Phase 6: save the small response file the planner and the API use
-make plan                      # best plan at the current budget, other settings and budgets, with charts
-make api                       # start the API on http://127.0.0.1:8000/docs
+make plan                      # best plan at the current budget and other budgets, with charts
+make stress-test               # is the plan still good if the model is a little wrong? (about 10 minutes)
+make dashboard-data            # write the EDA numbers and checks for the dashboard
+make api                       # start the dashboard (http://127.0.0.1:8000) and the API (http://127.0.0.1:8000/docs)
 make test                      # unit tests
 python scripts/test_india_dataset.py  # forecast test of the built dataset
 python scripts/test_brand_zones.py    # brand and zone screening test
@@ -141,7 +143,8 @@ Every phase is a set of plain Python scripts. Run them from the repository folde
 | | `python src/model/select_model.py` (about 35 minutes) | `make select-model` | `docs/model/model_selection.csv` |
 | 6 Planner | `python src/planner/export_response.py` (only after training the model again) | `make export-model` | `models/response_aquaveil_india.npz` |
 | | `python src/planner/run_planner.py` | `make plan` | `docs/planner/` |
-| 6 API | `python -m uvicorn api.main:app --reload` | `make api` | http://127.0.0.1:8000/docs |
+| | `python src/planner/stress_test.py` (about 10 minutes) | `make stress-test` | `docs/planner/stress_*.csv` |
+| 6 Dashboard and API | `python -m uvicorn api.main:app --reload` | `make api` | http://127.0.0.1:8000 (dashboard), http://127.0.0.1:8000/docs (API) |
 | Tests | `python -m pytest -q tests` | `make test` | pass / fail in the terminal |
 
 Run them in this order: each phase uses the output of the one before it. Phase 2 first needs the raw data downloads (`make data` and the two `python scripts/...` download lines in [Quick start](#quick-start)).

@@ -67,7 +67,7 @@ def test_no_other_allowed_plan_is_better(p):
 def test_no_change_allowed_gives_the_current_plan(p):
     plan = p.recommend(max_change=0)
     np.testing.assert_allclose(plan.gain, 0, atol=1)
-    assert plan.totals()["chance_plan_is_better"] <= 1
+    assert plan.totals()["chance_plan_is_better"] == 0
 
 
 def test_simulating_the_recommended_plan_gives_the_same_result(p):

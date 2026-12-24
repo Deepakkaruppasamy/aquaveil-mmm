@@ -6,7 +6,7 @@ export async function show(root, { done, alive }) {
   root.innerHTML = `<section class="hero"><div>
       <h1>Pour the ad budget where it sells more</h1>
       <p class="lead">Aquaveil sells detergents, dishwash and cleaners across India. This planner shows what each ad channel adds to sales, and the best way to split any budget.</p>
-      <div class="caps"><a class="cap big" href="#/planner">Plan a budget</a><a class="cap big plain" href="#/overview">See the results</a></div>
+      <div class="caps"><a class="cap big" href="#planner">Plan a budget</a><a class="cap big plain" href="#overview">See the results</a></div>
     </div><div><div class="hero-stage"></div></div></section>`;
   const [plan, model, channels, d] = await Promise.all([api("/plan", {}), api("/model"), api("/channels"), insights()]);
   if (!alive()) return;
@@ -32,19 +32,19 @@ export async function show(root, { done, alive }) {
         <div class="pegged" style="--ground2:var(--lavender)"><span>Meta sales per ₹1</span><b>₹${num(+lift[1], 2)}</b><p>A real test, with ads switched on in one country only, measured ₹${num(+lift[2], 2)}.</p></div>
       </div></section>
     <section class="band" style="--ground:var(--mint)"><div class="step"><div><span class="n">Step 1: collect</span><h2>${d.facts.weeks} weeks of real sales and online ads</h2>
-      <p>The sales, discounts and online ad spend come from ${d.facts.brands} real brands, joined into one Indian brand. TV, Outdoor and Sampling were not in that data, so they are made up and always drawn with stripes.</p><a class="cap" href="#/sales">See the sales data</a></div><div class="board"><div class="chart" id="h1"></div></div></div></section>
+      <p>The sales, discounts and online ad spend come from ${d.facts.brands} real brands, joined into one Indian brand. TV, Outdoor and Sampling were not in that data, so they are made up and always drawn with stripes.</p><a class="cap" href="#sales">See the sales data</a></div><div class="board"><div class="chart" id="h1"></div></div></div></section>
     <section class="band" style="--ground:var(--petal)"><div class="step"><div><span class="n">Step 2: question</span><h2>The channels claim ${num(claims, 0)}% of all sales</h2>
-      <p>Every channel advertises in the big November sale, so every channel takes the credit for it. The model looks at all of them together and finds about ${num(+media[1], 0)}% (between ${num(+media[2], 0)}% and ${num(+media[3], 0)}%).</p><a class="cap" href="#/sales">See all 10 insights</a></div><div class="board"><div class="chart" id="h2"></div></div></div></section>
+      <p>Every channel advertises in the big November sale, so every channel takes the credit for it. The model looks at all of them together and finds about ${num(+media[1], 0)}% (between ${num(+media[2], 0)}% and ${num(+media[3], 0)}%).</p><a class="cap" href="#sales">See all 10 insights</a></div><div class="board"><div class="chart" id="h2"></div></div></div></section>
     <section class="band" style="--ground:var(--lavender)"><div class="step"><div><span class="n">Step 3: measure</span><h2>What ₹1 of ads brings back</h2>
-      <p>The dot is the best estimate and the bar is where the true value is with 90% probability. Long bars mean the data cannot tell exactly, and the planner knows that.</p><a class="cap" href="#/channels">See the channel results</a></div><div class="board"><div class="chart" id="h3"></div></div></div></section>
+      <p>The dot is the best estimate and the bar is where the true value is with 90% probability. Long bars mean the data cannot tell exactly, and the planner knows that.</p><a class="cap" href="#channels">See the channel results</a></div><div class="board"><div class="chart" id="h3"></div></div></div></section>
     <section class="band" style="--ground:var(--pale)"><div class="step"><div><span class="n">Step 4: check</span><h2>${num(model.test_mape_pct)}% off on weeks it had never seen</h2>
-      <p>The last ${d.holdout_weeks} weeks were kept away from the model. Then its forecast was compared with the real sales. ${d.model_checks.length} of ${d.model_checks.length} checks passed.</p><a class="cap" href="#/how">See every check</a></div><div class="board"><div class="chart" id="h4"></div></div></div></section>
+      <p>The last ${d.holdout_weeks} weeks were kept away from the model. Then its forecast was compared with the real sales. ${d.model_checks.length} of ${d.model_checks.length} checks passed.</p><a class="cap" href="#how">See every check</a></div><div class="board"><div class="chart" id="h4"></div></div></div></section>
     <section class="band" style="--ground:var(--water)"><div class="step"><div><span class="n">Step 5: plan</span><h2>One best plan for every budget</h2>
-      <p>Choose a total and watch the money move. The planner compares its split with the current one at the same total, and says how sure it is.</p><a class="cap big" href="#/planner">Plan a budget</a></div><div class="board"><div class="chart" id="h5"></div></div></div></section>
+      <p>Choose a total and watch the money move. The planner compares its split with the current one at the same total, and says how sure it is.</p><a class="cap big" href="#planner">Plan a budget</a></div><div class="board"><div class="chart" id="h5"></div></div></div></section>
     <section class="band" style="--ground:#fff"><h2>How the parts connect</h2><ol class="flow">
       <li><h3>Data</h3><p>12 tables, one row for each week. ${d.quality.checks} checks, ${d.quality.failed} failed.</p></li><li><h3>Features</h3><p>19 inputs besides ads: trend, season, festivals, price, competitors, economy.</p></li>
       <li><h3>Model</h3><p>A Bayesian media mix model in PyMC-Marketing with 9 media inputs.</p></li><li><h3>API</h3><p>FastAPI gives the results and makes a plan in under a second.</p></li><li><h3>Dashboard</h3><p>This site asks the API and draws the answers.</p></li></ol></section>
-    <footer class="foot on-ink"><div><p>Aquaveil is a fictional brand. The real sales and online ad data come from the public Conjura MMM dataset (CC BY 4.0). TV, Outdoor and Sampling are synthetic.</p><a class="cap" href="#/overview">Open dashboard</a></div></footer>`);
+    <footer class="foot on-ink"><div><p>Aquaveil is a fictional brand. The real sales and online ad data come from the public Conjura MMM dataset (CC BY 4.0). TV, Outdoor and Sampling are synthetic.</p><a class="cap" href="#overview">Open dashboard</a></div></footer>`);
   $$(".pegged", root).forEach(swing);
 
   const w = d.weekly, ticks = w.date.map((x, i) => [i, x]).filter(([, x]) => /-01-0[1-7]$/.test(x)).map(([i, x]) => [i, x.slice(0, 4)]);

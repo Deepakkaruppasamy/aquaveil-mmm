@@ -21,6 +21,7 @@ Open http://127.0.0.1:8000 for the dashboard, or http://127.0.0.1:8000/docs to t
 | `GET /model` | Accuracy, backtest and the forecast for the 12 test weeks |
 | `GET /channels` | Spend, sales added and ROI of each media input, with 90% ranges |
 | `GET /response-curves/{media}` | Weekly sales at each weekly spend |
+| `GET /behaviour` | Carry-over (how much of an ad's effect comes in each week) and saturation (how close to its limit) of each media input |
 | `GET /history` | Weekly sales and spend, 182 weeks |
 | `GET /current-plan` | Spend of the last 52 weeks and the budgets the planner accepts |
 | `POST /plan` | **The best plan for a budget**, compared with the current plan at the same budget |

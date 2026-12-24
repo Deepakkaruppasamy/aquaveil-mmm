@@ -105,6 +105,17 @@ def test_api_answers(client, p):
     assert now["budget_cr"] == pytest.approx(p.budget / CR, abs=0.01)
 
 
+def test_api_behaviour_and_the_100_results(client):
+    d = client.get("/behaviour").json()["media"]
+    assert len(d) == 9
+    for m in d:
+        assert abs(sum(m["effect_by_week_pct"]) - 100) < 0.5
+        assert m["full_pct_low_90"] <= m["full_pct"] <= m["full_pct_high_90"] <= 100
+    t = client.post("/plan", json={}).json()["totals"]
+    assert len(t["gain_100_cr"]) == 100 and t["gain_100_cr"] == sorted(t["gain_100_cr"])
+    assert abs(sum(g > 0 for g in t["gain_100_cr"]) - t["chance_plan_is_better"] * 100) <= 1.5
+
+
 def test_api_plan_and_simulate(client, p):
     a = client.post("/plan", json={}).json()
     assert a["totals"]["gain_cr"]["mean"] == pytest.approx(p.recommend().gain.mean() / CR, abs=0.001)

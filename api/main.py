@@ -14,6 +14,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -64,7 +65,10 @@ def rounded(x, digits: int = 3):
 
 
 def answer(plan: Plan) -> dict:
-    return {"totals": rounded(plan.totals()), "media": rows(plan.table().rename(columns={"change_%": "change_pct"})), "notes": plan.notes + [NOTE]}
+    totals = rounded(plan.totals())
+    # 100 equally likely results of the gain, from bad to good (the bubbles of the dashboard)
+    totals["gain_100_cr"] = np.percentile(plan.gain / CR, np.arange(0.5, 100)).round(1).tolist()
+    return {"totals": totals, "media": rows(plan.table().rename(columns={"change_%": "change_pct"})), "notes": plan.notes + [NOTE]}
 
 
 @app.exception_handler(PlanError)
@@ -107,6 +111,22 @@ def response_curve(media: Media) -> dict:
     i = p.r.media.index(media)
     return {"media": media, "label": p.r.labels[i], "synthetic": bool(p.r.synthetic[i]), "unit": "₹ lakh a week",
             "current_weekly_spend": round(float(p.last_year[i]) / 52 / 1e5, 2), "curve": rows(d, 2)}
+
+
+@app.get("/behaviour", tags=["model"])
+def behaviour() -> dict:
+    """Carry-over and saturation of each media input: how much of an ad's effect comes in each week, and how close to its
+    limit each input is in an average week of the last 52 weeks. With 90% ranges."""
+    p = planner()
+    r, weights = p.r, p.r.weights()                                                 # (draws, media, 8 weeks)
+    e = np.exp(-r.lam * (p.last_year / 52 / r.channel_scale))
+    full, later = (1 - e) / (1 + e) * 100, (1 - weights[:, :, 0]) * 100
+    band = lambda x, name: {name: x.mean(0), f"{name}_low_90": np.percentile(x, 5, axis=0), f"{name}_high_90": np.percentile(x, 95, axis=0)}
+    table = pd.DataFrame({"media": r.media, "label": r.labels, "synthetic": r.synthetic, **band(later, "after_first_week_pct"), **band(full, "full_pct")})
+    out = rows(table, 1)
+    for i, row in enumerate(out):
+        row["effect_by_week_pct"] = (weights[:, i].mean(0) * 100).round(1).tolist()
+    return {"media": out, "note": NOTE}
 
 
 @app.get("/history", tags=["model"])

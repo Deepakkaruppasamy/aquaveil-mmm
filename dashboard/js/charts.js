@@ -178,3 +178,23 @@ export function pairChart(el, o) {
     return { h, svg: s, hover(px, py) { const i = Math.floor(py / r) + 1, j = Math.floor((px - L) / c); return j >= 0 && j < i && i <= n ? `<b>${esc(o.names[i])} and ${esc(o.names[j])}</b>${num(o.values[i][j], 2)}` : ""; } };
   });
 }
+
+/** Weekly sales in layers: what would have come anyway, and on top what each media input added. */
+export function layerChart(el, o) {
+  mount(el, o.label, (w) => {
+    const small = w < 560, L = small ? 44 : 62, R = 8, T = 14, B = 34, h = small ? 300 : 400, n = o.x.length, X = (i) => L + (i / (n - 1)) * (w - L - R), Y = (v) => h - B - (Math.min(v, o.max) / o.max) * (h - T - B);
+    let s = "", low = Array(n).fill(0);
+    for (const [v, t] of o.ticks) s += `<line class="grid" x1="${L}" x2="${w - R}" y1="${Y(v)}" y2="${Y(v)}"/>${text(L - 8, Y(v), t, { at: "end", cls: "soft", dy: ".32em" })}`;
+    [o.base, ...o.layers].forEach((q, k) => {
+      const up = low.map((v, i) => v + q.values[i]);
+      s += `<path class="mark rise" style="--d:${k * 0.1}s;transform-box:view-box;transform-origin:0 ${Y(0)}px" d="${line(up.map((v, i) => [X(i), Y(v)]))}L${line(low.map((v, i) => [X(i), Y(v)]).toReversed()).slice(1)}Z" fill="${q.color}"/>`;
+      low = up;
+    });
+    for (const y of [2021, 2022, 2023, 2024]) s += text(X(o.x.findIndex((x) => x.startsWith(y))), h - 10, y, { cls: "soft" });
+    s += `<g class="cross" hidden><line stroke="#fff" stroke-width="2" y1="${T}" y2="${h - B}"/></g>`;
+    return { h, svg: s, hover(px, _, svg) {
+      const i = Math.round(Math.min(n - 1, Math.max(0, ((px - L) / (w - L - R)) * (n - 1)))), c = svg.querySelector(".cross"); c.removeAttribute("hidden"); c.firstChild.setAttribute("x1", X(i)); c.firstChild.setAttribute("x2", X(i));
+      return `<b>${esc(o.xName(i))}</b>${[o.base, ...o.layers].map((q) => `<span>${esc(q.name)}<i style="font-style:normal">${esc(o.fmt(q.values[i]))}</i></span>`).join("")}`;
+    }, leave: (svg) => svg.querySelector(".cross")?.setAttribute("hidden", "") };
+  }, legendOf([o.base, ...o.layers].map((q) => ({ ...q, syn: isSyn(q.name) }))));
+}

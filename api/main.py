@@ -39,7 +39,6 @@ class PlanRequest(BaseModel):
     budget_cr: float | None = Field(None, gt=0, allow_inf_nan=False, description="Total budget for 52 weeks, ₹ crore (empty = current budget)")
     max_change_pct: float = Field(MAX_CHANGE * 100, ge=0, le=100, description="Largest change of each media input, %")
     include_synthetic: bool = Field(False, description="Let TV, Outdoor and Sampling change too")
-    goal: Literal["average", "safe"] = Field("average", description="average = highest average sales; safe = best result in the worse half of the outcomes")
     fixed: list[Media] = Field(default_factory=list, description="Media inputs that must keep their share")
 
 
@@ -134,14 +133,14 @@ def current_plan() -> dict:
 @app.post("/plan", tags=["planner"])
 def plan(q: PlanRequest) -> dict:
     """The best plan for a budget, compared with the current plan at the same budget."""
-    return answer(planner().recommend(None if q.budget_cr is None else q.budget_cr * CR, q.max_change_pct / 100, q.include_synthetic, q.fixed, q.goal))
+    return answer(planner().recommend(None if q.budget_cr is None else q.budget_cr * CR, q.max_change_pct / 100, q.include_synthetic, q.fixed))
 
 
 @app.post("/plan/weekly", tags=["planner"])
 def plan_weekly(q: PlanRequest) -> dict:
     """The best plan week by week, in rupees."""
     p = planner()
-    best = p.recommend(None if q.budget_cr is None else q.budget_cr * CR, q.max_change_pct / 100, q.include_synthetic, q.fixed, q.goal)
+    best = p.recommend(None if q.budget_cr is None else q.budget_cr * CR, q.max_change_pct / 100, q.include_synthetic, q.fixed)
     return {"weeks": p.weekly_plan(best).to_dict("records")}
 
 

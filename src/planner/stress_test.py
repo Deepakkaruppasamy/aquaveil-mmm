@@ -1,10 +1,10 @@
 """Phase 6: is the recommended plan still good when the model is a little wrong? Two tests of the planner.
 
 Test 1, other assumptions: the model is fitted again with one starting assumption changed at a time (the 6 settings of
-  src/model/sensitivity.py). The plans made with the final model are then judged by each of these models.
+  src/model/sensitivity.py). The plan made with the final model is then judged by each of these models.
 Test 2, known truth: 12 sets of fake sales are made with the real spend and controls and with true media effects that we
   know (12 random draws of the fitted model). For each set, a new model is fitted from scratch, the planner makes its
-  plans with that model, and we calculate what the plans really bring. The lift test is not used here, because it
+  plan with that model, and we calculate what the plan really brings. The lift test is not used here, because it
   describes the real data. The test assumes that the model's structure is right; it cannot prove that for the real market.
 
 Usage (after make train and make export-model): make stress-test  (about 10 minutes)
@@ -21,7 +21,7 @@ import pandas as pd
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1] / "model")]
 warnings.filterwarnings("ignore")
 from mmm_config import CHANNELS  # noqa: E402
-from planner import CR, GOALS, Planner  # noqa: E402
+from planner import CR, Planner  # noqa: E402
 from recovery_test import channel_response  # noqa: E402
 from response import ResponseModel  # noqa: E402
 from sensitivity import FAST, SETTINGS  # noqa: E402
@@ -47,16 +47,14 @@ def gain(judge: ResponseModel, plan) -> np.ndarray:
 
 
 def other_assumptions(final: ResponseModel, Xt, yt) -> pd.DataFrame:
-    p = Planner(final)
-    plans = {g: p.recommend(goal=g) for g in GOALS}
+    plan = Planner(final).recommend()
     rows = []
     for name, kw in SETTINGS.items():
         mmm, _ = build(Xt, yt, **kw)
         mmm.fit(Xt, yt, progressbar=False, **FAST)
-        judge, row = effects_of(mmm, final), {"assumption": "same as the final model" if name == "base" else name}
-        for g, plan in plans.items():
-            d = gain(judge, plan)
-            row |= {f"{g}_gain_cr": d.mean(), f"{g}_chance_better_%": (d > 0).mean() * 100}
+        d = gain(effects_of(mmm, final), plan)
+        row = {"assumption": "same as the final model" if name == "base" else name, "gain_cr": d.mean(),
+               "chance_better_%": (d > 0).mean() * 100}
         rows.append(row)
         print({k: v if isinstance(v, str) else round(float(v), 1) for k, v in row.items()}, flush=True)
     return pd.DataFrame(rows)
@@ -77,13 +75,10 @@ def known_truth(final: ResponseModel, Xt) -> pd.DataFrame:
         sales = pd.Series((base + channel_response(x, **effect).sum(1) + noise) * final.target_scale, name="y")
         mmm, _ = build(Xt, sales, calibrate=False)
         mmm.fit(Xt, sales, progressbar=False, **FAST)
-        planner = Planner(effects_of(mmm, final))
+        plan = Planner(effects_of(mmm, final)).recommend()
         truth = replace(final, **{a: v[None].astype(float) for a, v in effect.items()})
-        row = {"test": w}
-        for g in GOALS:
-            plan = planner.recommend(goal=g)
-            row |= {f"{g}_expected_cr": plan.gain.mean() / CR, f"{g}_true_gain_cr": float(gain(truth, plan)[0])}
-        row["best_possible_cr"] = float(gain(truth, Planner(truth).recommend())[0])
+        row = {"test": w, "expected_cr": plan.gain.mean() / CR, "true_gain_cr": float(gain(truth, plan)[0]),
+               "best_possible_cr": float(gain(truth, Planner(truth).recommend())[0])}
         rows.append(row)
         print({a: round(float(b), 1) for a, b in row.items()}, flush=True)
     return pd.DataFrame(rows)

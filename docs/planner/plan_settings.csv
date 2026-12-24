@@ -1,6 +1,0 @@
-setting,Shopping,PMax (campaign),Facebook,Instagram,Search,Display + Video (YouTube),TV*,Outdoor*,Sampling*,gain_cr,gain_low_90_cr,gain_high_90_cr,chance_better_%
-Best average (each input ±50%),50,-29,14,-50,-22,-50,0,0,0,14.1,-19.9,55.1,70
-Safer plan,9,-6,12,-19,8,-50,0,0,0,5.4,-3.4,15.0,82
-"Best average, smaller steps (±25%)",25,-25,22,-25,-12,-25,0,0,0,9.7,-11.0,33.0,74
-PMax kept at its current spend,43,0,-6,-50,-50,-50,0,0,0,10.9,-18.3,45.9,68
-"TV, Outdoor and Sampling may change too*",50,-22,28,-50,-2,-50,-50,-50,-50,20.4,-14.3,61.4,80

@@ -8,10 +8,8 @@ How a plan works
   reliable near spend levels seen in the data.
 - The synthetic channels (TV, Outdoor, Sampling) keep their current share unless `include_synthetic=True`: their
   effects are assumptions, not evidence.
-- goal="average" (default): the plan with the highest average sales over all 4,000 draws of the model. Each response
-  curve only gets flatter, so giving each next rupee to the input with the highest extra sales finds the best plan.
-- goal="safe": the plan with the best result in the worse half of the draws. It gains less on average, but it is more
-  often better than the current plan, and it loses less when it is wrong.
+- The best plan has the highest average sales over all 4,000 draws of the model. Each response curve only gets flatter,
+  so giving each next rupee to the input with the highest extra sales finds the best plan.
 - Both plans are then calculated in every draw, so the gain has a 90% range and a chance of being above zero.
 
 Sales are net sales in rupees, not profit.
@@ -31,8 +29,6 @@ MAX_CHANGE = 0.5
 BUDGET_RANGE = (0.5, 1.5)      # allowed total budget, as a share of the current one
 TOP = BUDGET_RANGE[1] * 2      # largest multiplier the response table covers
 STEP = 0.02
-GOALS = ("average", "safe")
-WORSE_HALF = 0.5
 
 
 class PlanError(ValueError):
@@ -90,10 +86,9 @@ class Planner:
         self.last_year = self.pattern.sum(0)
         self.budget = float(self.last_year.sum())
         self.seen_max = self.r.spend[: self.r.n_train].max(0)
-        # sales of each media input at each multiplier of its last-52-weeks spend, in every draw and on average
+        # average sales of each media input at each multiplier of its last-52-weeks spend
         self.grid = np.arange(0, TOP + STEP / 2, STEP)
-        self.sales = self.r.sales_at(self.pattern, self.grid)                                   # (grid, draws, media)
-        self.mean_sales = self.sales.mean(1, dtype=float)                                       # (grid, media)
+        self.mean_sales = self.r.mean_sales_at(self.pattern, self.grid)                         # (grid, media)
 
     # ---- inputs ---------------------------------------------------------------------------------------------------
     def _scale(self, budget: float | None) -> float:
@@ -123,10 +118,8 @@ class Planner:
                     self.r.plan_sales(new), multiplier, above, notes)
 
     def recommend(self, budget: float | None = None, max_change: float = MAX_CHANGE, include_synthetic: bool = False,
-                  fixed: list[str] | None = None, goal: str = "average") -> Plan:
+                  fixed: list[str] | None = None) -> Plan:
         """The best plan for a yearly budget (rupees; default: the current budget)."""
-        if goal not in GOALS:
-            raise PlanError(f"Unknown goal: {goal}. Use one of: {', '.join(GOALS)}.")
         if not 0 <= max_change <= 1:
             raise PlanError("The largest change must be between 0% and 100%.")
         scale = self._scale(budget)
@@ -140,10 +133,7 @@ class Planner:
             notes.append("TV, Outdoor and Sampling may change, but their effects are synthetic assumptions, not evidence.")
         for i in keep:
             low[i] = high[i] = scale
-        best = self._fill(low, high, scale * self.budget)
-        if goal == "safe":
-            best = self._safe(low, high, scale, best)
-        return self.compare(best, scale, notes)
+        return self.compare(self._fill(low, high, scale * self.budget), scale, notes)
 
     def _fill(self, low: np.ndarray, high: np.ndarray, budget: float) -> np.ndarray:
         """Start every media input at its lowest allowed spend, then give the money in small steps, always to the
@@ -163,46 +153,6 @@ class Planner:
             out[i] += take
             left -= take * self.last_year[i]
         return out
-
-    def _safe(self, low: np.ndarray, high: np.ndarray, scale: float, best: np.ndarray) -> np.ndarray:
-        """The plan with the highest average gain in the worse half of the draws. It starts from the current plan and
-        from the best-average plan, and moves money between two inputs at a time, in smaller and smaller steps, as long
-        as that helps."""
-        def sales(i: int, m: float) -> np.ndarray:
-            k = min(int(m / STEP), len(self.grid) - 2)
-            w = np.float32(m / STEP - k)
-            return self.sales[k, :, i] * (1 - w) + self.sales[k + 1, :, i] * w
-
-        half = int(len(self.r.alpha) * WORSE_HALF)
-        score = lambda gain: float(np.partition(gain, half - 1)[:half].mean(dtype=float))
-        free = [i for i in range(len(low)) if high[i] - low[i] > 1e-12]
-        now = [sales(i, scale) for i in range(len(low))]
-        results = []
-        for start in (np.full(len(low), scale), best):
-            m = start.copy()
-            part = [sales(i, m[i]) - now[i] for i in range(len(low))]
-            total = np.sum(part, axis=0)
-            top = score(total)
-            for step in self.budget * scale * np.array([0.04, 0.02, 0.01, 0.005, 0.002, 0.001]):
-                while True:
-                    moves = []
-                    for a in free:
-                        for b in free:
-                            money = min(step, (m[a] - low[a]) * self.last_year[a], (high[b] - m[b]) * self.last_year[b])
-                            if a == b or money < step * 0.01:
-                                continue
-                            ma, mb = m[a] - money / self.last_year[a], m[b] + money / self.last_year[b]
-                            pa, pb = sales(a, ma) - now[a], sales(b, mb) - now[b]
-                            t = total - part[a] - part[b] + pa + pb
-                            moves.append((score(t), a, b, ma, mb, pa, pb, t))
-                    if not moves:
-                        break
-                    new, a, b, ma, mb, pa, pb, t = max(moves, key=lambda v: v[0])
-                    if new <= top + 1e3:                                          # less than ₹1,000 better
-                        break
-                    top, total, m[a], m[b], part[a], part[b] = new, t, ma, mb, pa, pb
-            results.append((top, m))
-        return max(results, key=lambda v: v[0])[1]
 
     def simulate(self, spend: dict[str, float]) -> Plan:
         """What-if: yearly spend per media input in rupees (inputs left out keep their current spend), compared with the

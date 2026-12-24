@@ -81,13 +81,13 @@ class ResponseModel:
         after = np.zeros((self.meta["l_max"] - 1, spend.shape[1]))
         return self.contributions(np.vstack([spend, after])).sum(axis=1)
 
-    def sales_at(self, spend: np.ndarray, multipliers: np.ndarray) -> np.ndarray:
-        """plan_sales when the whole plan is multiplied by each number, (multipliers, draws, media), 32-bit.
+    def mean_sales_at(self, spend: np.ndarray, multipliers: np.ndarray) -> np.ndarray:
+        """Average plan_sales over the draws when the whole plan is multiplied by each number, (multipliers, media).
         The carry-over is calculated once: multiplying spend multiplies the carried spend by the same number."""
         after = np.zeros((self.meta["l_max"] - 1, spend.shape[1]))
         z = (self.lam[:, None, :] * self._carried(np.vstack([spend, after]))).astype("float32")
         size = (self.beta * self.target_scale).astype("float32")
-        return np.stack([np.tanh(z * np.float32(m / 2)).sum(1) * size for m in multipliers])
+        return np.stack([(np.tanh(z * np.float32(m / 2)).sum(1) * size).mean(0, dtype=float) for m in multipliers])
 
     def weekly_curve(self, weekly_spend: np.ndarray) -> np.ndarray:
         """Response curve: sales a week at a constant weekly spend, rupees. weekly_spend (points, media) ->

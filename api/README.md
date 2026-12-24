@@ -39,6 +39,7 @@ curl -X POST http://127.0.0.1:8000/plan -H "Content-Type: application/json" -d '
 ## Good to know
 
 - Money is in ₹ crore for 52 weeks (`/response-curves` in ₹ lakh a week, `/plan/weekly` in rupees). Sales are net sales, not profit.
+- `goal` in `/plan`: `average` (highest average sales) or `safe` (best result in the worse half of the outcomes).
 - A request that cannot be planned gets status 422 with the reason, for example a budget outside 50–150% of the current one.
 - TV, Outdoor and Sampling are synthetic and keep their share unless `include_synthetic` is true.
 - `ALLOWED_ORIGINS` (environment variable, comma separated) limits which websites may call the API; the default allows all. There is no login, so do not add private data.

@@ -51,3 +51,10 @@ def test_all_checks_are_in_the_data_file():
     d = json.loads((SITE / "data" / "insights.json").read_text(encoding="utf-8"))
     assert len(d["model_checks"]) == 10 and all(c["result"] == "Pass" for c in d["model_checks"])
     assert sum(r["checks"] for r in d["quality"]["dimensions"]) == d["quality"]["checks"]
+
+
+def test_the_parts_of_a_week_add_up_to_the_model():
+    w = json.loads((SITE / "data" / "insights.json").read_text(encoding="utf-8"))["week_parts"]
+    parts = [k for k in w if k not in ("week_start_date", "actual", "model")]
+    assert len(parts) == 7 + 9 and len(w["model"]) == 170
+    assert all(abs(sum(w[p][i] for p in parts) - total) < 0.1 for i, total in enumerate(w["model"]))

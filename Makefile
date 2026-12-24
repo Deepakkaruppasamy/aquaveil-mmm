@@ -7,7 +7,7 @@ DATA_BRAND ?= aquaveil_india
 export DATA_BRAND
 
 .PHONY: data schema er er-simple validate validate-er dictionary tables external synthetic dataset lift check-data \
-        features evaluate-features check-features test train evaluate-model select-model backtest recovery sensitivity \
+        features evaluate-features check-features test train evaluate-model select-model backtest recovery sensitivity contributions \
         export-model plan stress-test dashboard-data api
 
 data:      ## Download the Conjura dataset into data/raw/
@@ -83,6 +83,9 @@ recovery:   ## Parameter recovery test: can the model find known ROIs in fake sa
 
 sensitivity: ## Prior sensitivity: refit with one assumption changed at a time (~5 min)
 	$(PY) src/model/sensitivity.py
+
+contributions: ## What made the sales of each week (base, season, sale weeks, price, ads ...) -> docs/model/weekly_contributions.csv
+	$(PY) src/model/export_contributions.py
 
 export-model: ## Phase 6: save the media effects of the fitted model to models/response_<dataset>.npz (used by the planner and API)
 	$(PY) src/planner/export_response.py

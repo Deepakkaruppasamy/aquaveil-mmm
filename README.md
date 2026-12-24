@@ -23,7 +23,7 @@ Every phase runs as plain Python scripts (`src/`) or as notebooks in VS Code or 
 | 3 | Data validation and quality | Done | [Quality report: 135 checks in 11 quality dimensions, 0 failed](docs/data/data_quality_report_aquaveil_india.md) · script: [`src/data/validate_data.py`](src/data/validate_data.py) |
 | 4 | EDA and feature engineering | Done | Scripts: [`src/eda/run_eda.py`](src/eda/run_eda.py), [`src/features/`](src/features/) · [EDA notebook](notebooks/01_eda.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb)) · [EDA findings](docs/eda/eda_findings.md) · [Feature notebook](notebooks/02_feature_engineering.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/02_feature_engineering.ipynb)) · [Feature engineering](docs/features/feature_engineering.md): 28 model inputs, 23 checks (2 warnings, 0 failed), screening MAPE 9.2% validation / 8.0% holdout |
 | 5 | Bayesian MMM | Done | Scripts: [`src/model/`](src/model/) · [Model notebook](notebooks/03_mmm.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/03_mmm.ipynb)) · [Model card](docs/model/model_card.md) · [Evaluation](docs/model/model_evaluation.md): 10 of 10 criteria passed, 9 media inputs (8 channels and PMax, a campaign type), holdout MAPE 9.0% (accuracy 90.6%), rolling backtest 10.1%, Meta ROI 1.98 vs lift test 1.86 · ROIs checked with a recovery test and prior sensitivity · [Model selection](docs/model/model_selection.md) · [Improvements](docs/model/model_improvements.md) |
-| 6 | Planner, API, dashboard, Docker | In progress: planner and API done | Scripts: [`src/planner/`](src/planner/) · [Planner report](docs/planner/planner_report.md): best average plan and safer plan against the current plan at the same budget, with 90% ranges and two stress tests · [API](api/README.md) |
+| 6 | Planner, API, dashboard, Docker | In progress: planner and API done | Scripts: [`src/planner/`](src/planner/) · [Planner report](docs/planner/planner_report.md): recommended plan against the current plan at the same budget, with 90% ranges and two stress tests · [API](api/README.md) |
 | 7 | Business readout | To do | |
 
 ## ER diagram
@@ -106,7 +106,7 @@ make backtest                  # rolling backtest: 5 windows of 12 weeks vs naiv
 make recovery                  # parameter recovery test: does the model find known ROIs?
 make sensitivity               # prior sensitivity: how much do ROIs depend on the assumptions?
 make export-model              # Phase 6: save the small response file the planner and the API use
-make plan                      # best plan at the current budget, other settings and budgets, with charts
+make plan                      # best plan at the current budget and other budgets, with charts
 make stress-test               # is the plan still good if the model is a little wrong? (about 10 minutes)
 make api                       # start the API on http://127.0.0.1:8000/docs
 make test                      # unit tests

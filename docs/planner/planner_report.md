@@ -32,51 +32,32 @@ The current plan is the spend of the last 52 weeks (22 May 2023 – 19 May 2024)
 - TV, Outdoor and Sampling keep their share of the budget, because their data is synthetic.
 - Some weeks are above the largest weekly spend the model learnt from: Shopping (2 weeks), Facebook (1 week), TV* (1 week). The result is less sure there.
 
-## Two plans to choose from
-
-The **best average plan** has the highest average sales. The **safer plan** has the best result in the worse half of the outcomes: it changes less, gains less on average, and loses less when it is wrong.
-
-|  | Best average plan | Safer plan |
-|---|---|---|
-| Average gain | +14 crore | +5 crore |
-| 90% range | -20 to +55 | -3 to +15 |
-| Chance it is better than the current plan | 70% | 82% |
-
 ## Is the plan still good if the model is a little wrong?
 
 From `src/planner/stress_test.py` (`make stress-test`).
 
-**Test 1: other starting assumptions.** The same two plans, judged by models fitted with other assumptions:
+**Test 1: other starting assumptions.** The same plan, judged by models fitted with other assumptions:
 
-| Model fitted with | Best average plan: gain (chance) | Safer plan: gain (chance) |
+| Model fitted with | Gain of the recommended plan | Chance it is better |
 |---|---|---|
-| same as the final model | +14 crore (71%) | +5 crore (83%) |
-| ROI prior 2.0 | +8 crore (68%) | +3 crore (81%) |
-| ROI prior 5.0 | +16 crore (66%) | +7 crore (80%) |
-| wide adstock priors | +14 crore (71%) | +5 crore (83%) |
-| no lift calibration | +15 crore (73%) | +7 crore (87%) |
-| synthetic not shrunk | +13 crore (70%) | +5 crore (82%) |
+| same as the final model | +14 crore | 71% |
+| ROI prior 2.0 | +8 crore | 68% |
+| ROI prior 5.0 | +16 crore | 66% |
+| wide adstock priors | +14 crore | 71% |
+| no lift calibration | +15 crore | 73% |
+| synthetic not shrunk | +13 crore | 70% |
 
-**Test 2: known truth.** 12 sets of fake sales with media effects that we know. Each time a new model is fitted and the planner makes its plans from that model:
+**Test 2: known truth.** 12 sets of fake sales with media effects that we know. Each time a new model is fitted and the planner makes its plan from that model:
 
-|  | Best average plan | Safer plan |
-|---|---|---|
-| Better / same / worse than the current plan | 10 / 0 / 2 | 10 / 1 / 1 |
-| True gain, average | +16 crore | +11 crore |
-| Gain the planner expected, average | +15 crore | +11 crore |
-| Worst case | -22 crore | -7 crore |
+| | Result |
+|---|---|
+| Really better than the current plan | 10 of 12 |
+| True gain, average | +16 crore |
+| Gain the planner expected, average | +15 crore |
+| Worst case | -22 crore |
+| Best possible gain with perfect knowledge, average | +29 crore |
 
-With perfect knowledge, the best possible gain would be +29 crore on average. The test assumes that the model's structure is right, so it cannot prove the gain in the real market. Only a lift test can.
-
-## Other settings
-
-| Setting | Shopping | PMax (campaign) | Facebook | Instagram | Search | Display + Video (YouTube) | TV* | Outdoor* | Sampling* | Gain (₹ crore, 90% range) | Chance it is better |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Best average (each input ±50%) | +50% | -29% | +14% | -50% | -22% | -50% | same | same | same | +14 (-20 to +55) | 70% |
-| Safer plan | +9% | -6% | +12% | -19% | +8% | -50% | same | same | same | +5 (-3 to +15) | 82% |
-| Best average, smaller steps (±25%) | +25% | -25% | +22% | -25% | -12% | -25% | same | same | same | +10 (-11 to +33) | 74% |
-| PMax kept at its current spend | +43% | same | -6% | -50% | -50% | -50% | same | same | same | +11 (-18 to +46) | 68% |
-| TV, Outdoor and Sampling may change too* | +50% | -22% | +28% | -50% | -2% | -50% | -50% | -50% | -50% | +20 (-14 to +61) | 80% |
+The test assumes that the model's structure is right, so it cannot prove the gain in the real market. Only a lift test can.
 
 ## Other budgets
 
@@ -109,8 +90,6 @@ With perfect knowledge, the best possible gain would be +29 crore on average. Th
 | File | What it has |
 |---|---|
 | `recommended_plan.csv` | Spend and sales of each media input, current and recommended |
-| `safer_plan.csv` | The same for the safer plan |
 | `weekly_plan.csv` | The recommended plan week by week, in rupees |
-| `plan_settings.csv` | The plan with other settings |
 | `budget_curve.csv` | Sales for budgets from 50% to 150% of the current one |
 | `stress_assumptions.csv`, `stress_known_truth.csv` | Results of the two tests |

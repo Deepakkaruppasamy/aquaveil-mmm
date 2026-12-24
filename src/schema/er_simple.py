@@ -7,6 +7,8 @@ sensitive fields."
 
 Run: python src/schema/er_simple.py -> docs/schema/er_diagram_simple.{dot,png,svg}
 """
+import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -155,6 +157,35 @@ for p, c, k in RELS:
 L.append('}')
 dot = OUT / "er_diagram_simple.dot"
 dot.write_text("\n".join(L) + "\n", encoding="utf-8")
+
+
+def drawn_backwards():
+    """Lines whose two ends Graphviz swaps (a bug with straight lines and splines=ortho)."""
+    g = json.loads(subprocess.run(["dot", "-Tjson", str(dot)], capture_output=True, check=True).stdout)
+    box = {o["_gvid"]: o for o in g["objects"] if "pos" in o}
+
+    def gap(node, points):
+        x, y = map(float, node["pos"].split(","))
+        w, h = float(node["width"]) * 36, float(node["height"]) * 36
+        return min(max(abs(px - x) - w, 0) + max(abs(py - y) - h, 0) for px, py in points)
+
+    out = set()
+    for e in g["edges"]:
+        head_end = [q for d in e["_hdraw_"] if "points" in d for q in d["points"]]
+        if gap(box[e["head"]], head_end) > gap(box[e["tail"]], head_end):
+            out.add((box[e["tail"]]["name"], box[e["head"]]["name"]))
+    return out
+
+
+# the picture is drawn from a copy in which the ends of these lines are swapped back
+swap = drawn_backwards()
+picture = []
+for line in L:
+    m = re.match(r"  (\w+) -> (\w+) \[", line)
+    if m and m.groups() in swap:
+        line = line.replace("arrowtail", "arrow_t").replace("arrowhead", "arrowtail").replace("arrow_t", "arrowhead")
+    picture.append(line)
 for fmt, extra in (("png", ["-Gdpi=110"]), ("svg", [])):
-    subprocess.run(["dot", f"-T{fmt}", *extra, str(dot), "-o", str(OUT / f"er_diagram_simple.{fmt}")], check=True)
+    subprocess.run(["dot", f"-T{fmt}", *extra, "-o", str(OUT / f"er_diagram_simple.{fmt}")],
+                   input="\n".join(picture).encode("utf-8"), check=True)
 print("written", dot)

@@ -14,7 +14,7 @@ data/synthetic/*
 !data/processed/lift_evidence.csv
 !data/**/.gitkeep
 
-# Model artefacts: the fitted MMM (models/*.nc) is kept in Git with Git LFS (.gitattributes); other model files stay out
+# Model artefacts: the fitted MMM (models/*.nc) and the response file (models/*.npz) are in Git; other model files stay out
 models/*.pkl
 !models/.gitkeep
 

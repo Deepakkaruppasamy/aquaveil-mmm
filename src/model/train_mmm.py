@@ -1,7 +1,7 @@
 """Phase 5: fit the Bayesian media mix model (PyMC-Marketing) on the 170 training weeks.
 
 Usage (after make features): make train
-Output: models/mmm_aquaveil_india.nc (posterior; stored in Git with Git LFS), docs/model/priors.csv
+Output: models/mmm_aquaveil_india.nc (posterior, compressed without loss to about 75 MB so it fits in Git), docs/model/priors.csv
 """
 import sys
 import time
@@ -132,6 +132,19 @@ def level_shift(mmm: MMM, X_train: pd.DataFrame, y_train: pd.Series, weeks: int 
     return residual_level(y_train.to_numpy() - fitted, festive_weeks(X_train), weeks, skip_festive)
 
 
+def save(mmm: MMM, path: Path = MODEL_FILE) -> None:
+    """Save the fitted model with lossless compression: the same values in less than half the size (about 75 MB, below
+    GitHub's 100 MB limit). `MMM.load` opens it as usual."""
+    encoding = {}
+    for group in ("posterior", "posterior_predictive"):
+        ds = mmm.idata[group].to_dataset()
+        encoding["/" + group] = {name: {"zlib": True, "shuffle": True, "complevel": 9,
+                                        "chunksizes": (1, *v.shape[1:3], *(1,) * (v.ndim - 3))}
+                                 for name, v in ds.data_vars.items() if v.ndim >= 3 and v.size > 100_000}
+    path.parent.mkdir(exist_ok=True)
+    mmm.save(str(path), encoding=encoding)
+
+
 def main() -> None:
     f, X, y = load()
     tr = f["split"] == "train"
@@ -141,8 +154,7 @@ def main() -> None:
     t = time.time()
     mmm.fit(X[tr], y[tr], progressbar=False, **SAMPLER)
     mmm.sample_posterior_predictive(X[tr], extend_idata=True, combined=True, progressbar=False)
-    MODEL_DIR.mkdir(exist_ok=True)
-    mmm.save(str(MODEL_FILE))
+    save(mmm)
     print(f"fitted on {int(tr.sum())} weeks in {time.time() - t:.0f} s -> {MODEL_FILE.relative_to(MODEL_DIR.parent)}")
 
 

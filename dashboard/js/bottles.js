@@ -1,7 +1,7 @@
 // The shelf of bottles: one bottle for each media input, filled to its share of the ad budget.
 // When the plan changes, the budget is poured from the bottles that give to the bottles that receive.
 import * as T from "../vendor/three.js";
-import { $$, clamp, cr, esc, icon, roll, still } from "./lib.js";
+import { $$, clamp, esc, icon, roll, still } from "./lib.js";
 
 const WALL = 2.9, FLOOR = 0.1;            // the straight part of a bottle: its height is the scale
 const LIGHT = new T.Vector3(-0.5, 0.8, 0.75).normalize();
@@ -62,16 +62,28 @@ const CAPS = ["screw", "spray", "dome", "pump", "screw", "dome", "spray", "screw
 
 function webgl() { try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; } }
 
+/** A small studio of light panels: it shows in the caps as a shine. */
+function studio(renderer) {
+  const s = new T.Scene(), panel = (c, x, y, z, w, h) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
+  s.add(new T.Mesh(new T.SphereGeometry(20, 16, 12), new T.MeshBasicMaterial({ color: "#8fd8e8", side: T.BackSide })));
+  panel("#ffffff", -7, 7, 6, 7, 5); panel("#ffffff", 8, 3, 5, 2, 8); panel("#dff6fb", 0, 9, -4, 12, 4);
+  const pm = new T.PMREMGenerator(renderer), map = pm.fromScene(s, 0.03).texture; pm.dispose(); return map;
+}
+const crore = (v) => `₹${v.toFixed(1)} cr`;
+
 /**
- * items: [{ name, color, synthetic, value }] in ₹ crore; max = a full bottle.
- * Returns { set(values, quiet), stop() }. Without 3D graphics it draws plain bars.
+ * items: [{ name, color, synthetic, value }]; view: { max: a full bottle, step: one mark on the glass, write: text of a value, rows }.
+ * Returns { set(values, quiet), show(values, view), stop() }. A value of null means: this bottle does not take part.
+ * Without 3D graphics it draws plain bars.
  */
-export function shelf(host, items, max) {
+export function shelf(host, items, view) {
+  let { max, step = 10, write = crore } = view;
   const values = items.map((i) => i.value);
   host.classList.add("scene");
   if (!webgl()) {
-    host.innerHTML = `<div class="flatshelf">${items.map((i) => `<div><i style="--c:${i.color};--h:${i.value / max}"></i><span>${esc(i.name)}<br><b>${cr(i.value)}</b></span></div>`).join("")}</div>`;
-    return { set: (v) => $$(".flatshelf > div", host).forEach((d, k) => { d.firstChild.style.setProperty("--h", v[k] / max); d.querySelector("b").textContent = cr(v[k]); }), stop() {} };
+    host.innerHTML = `<div class="flatshelf">${items.map((i) => `<div><i style="--c:${i.color};--h:${i.value / max}"></i><span>${esc(i.name)}<br><b>${write(i.value)}</b></span></div>`).join("")}</div>`;
+    const set = (v) => $$(".flatshelf > div", host).forEach((d, k) => { d.firstChild.style.setProperty("--h", (v[k] ?? 0) / max); d.querySelector("b").textContent = v[k] == null ? "–" : write(v[k]); });
+    return { set, show(v, to) { ({ max, step = 10, write = crore } = to); set(v); }, stop() {} };
   }
   host.innerHTML = `${items.map((i) => `<div class="price${i.synthetic ? " syn" : ""}">${esc(i.name)}<b></b></div>`).join("")}<button class="cap plain pause" type="button" aria-label="Pause the movement">${icon("pause")}</button>`;
   const tags = $$(".price", host), pause = host.querySelector(".pause"), calm = still();
@@ -80,26 +92,30 @@ export function shelf(host, items, max) {
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
   renderer.domElement.setAttribute("aria-hidden", "true");
   host.prepend(renderer.domElement);
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(24, 1, 0.1, 200);
   const sun = new T.DirectionalLight(0xffffff, 2.6); sun.position.copy(LIGHT).multiplyScalar(10);
-  scene.add(new T.HemisphereLight(0xffffff, 0x9fd8e4, 2.1), sun);
+  scene.environment = studio(renderer); scene.environmentIntensity = 0.75;
+  sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.radius = 5; sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.04;
+  scene.add(new T.HemisphereLight(0xffffff, 0x9fd8e4, 1.1), sun, sun.target);
 
   const geoOut = new T.LatheGeometry(profile(0.62, true), 48), geoIn = new T.LatheGeometry([...profile(0.575, false).map((p) => p.setY(p.y + 0.035)), new T.Vector2(0, WALL + 0.036)], 48);
-  const lemon = new T.MeshStandardMaterial({ color: "#d9f03c", roughness: 0.42 }), white = new T.MeshStandardMaterial({ color: "#ffffff", roughness: 0.38 }), china = new T.MeshStandardMaterial({ color: "#ffffff", roughness: 0.6 });
+  const lemon = new T.MeshPhysicalMaterial({ color: "#d3ea2f", roughness: 0.34, clearcoat: 0.8, clearcoatRoughness: 0.18 }), white = new T.MeshPhysicalMaterial({ color: "#f7fbfc", roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15 }), china = new T.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.4 });
   const dark = document.createElement("canvas"); dark.width = dark.height = 64;
   { const g = dark.getContext("2d"), r = g.createRadialGradient(32, 32, 4, 32, 32, 32); r.addColorStop(0, "rgba(7,54,74,.55)"); r.addColorStop(1, "rgba(7,54,74,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }
   const shade = new T.MeshBasicMaterial({ map: new T.CanvasTexture(dark), transparent: true, depthWrite: false });
   const bottles = items.map((it, i) => {
     const g = new T.Group(), body = new T.Group();
     const liquid = new T.Mesh(geoIn, new T.ShaderMaterial({ ...LIQUID, side: T.DoubleSide, uniforms: { uColor: { value: new T.Color(it.color) }, uLight: { value: LIGHT }, uTilt: { value: new T.Vector2() }, uLevel: { value: FLOOR }, uTime: { value: 0 }, uWave: { value: 0 }, uStripe: { value: it.synthetic ? 1 : 0 } } }));
-    const glass = new T.Mesh(geoOut, new T.ShaderMaterial({ ...GLASS, transparent: true, depthWrite: false, uniforms: { uStep: { value: (10 / max) * (WALL - FLOOR) } } }));
+    const glass = new T.Mesh(geoOut, new T.ShaderMaterial({ ...GLASS, transparent: true, depthWrite: false, uniforms: { uStep: { value: (step / max) * (WALL - FLOOR) } } }));
     glass.renderOrder = 2;
-    body.add(liquid, glass, capOf(CAPS[i % CAPS.length], lemon, white));
+    const cap = capOf(CAPS[i % CAPS.length], lemon, white); cap.traverse((o) => { o.castShadow = true; }); liquid.castShadow = true;
+    body.add(liquid, glass, cap);
     const blot = new T.Mesh(new T.PlaneGeometry(2.1, 1.7), shade); blot.rotation.x = -Math.PI / 2; blot.position.y = 0.012;
     g.add(blot, body); scene.add(g);
-    return { g, body, u: liquid.material.uniforms, color: new T.Color(it.color), level: 0, speed: 0, goal: 0, wait: 0, ax: 0, az: 0, vx: 0, vz: 0, sx: 0, sz: 0, wx: 0, wz: 0, y: 0, vy: 0 };
+    return { g, body, u: liquid.material.uniforms, glass: glass.material.uniforms, color: new T.Color(it.color), level: 0, speed: 0, goal: 0, wait: 0, ax: 0, az: 0, vx: 0, vz: 0, sx: 0, sz: 0, wx: 0, wz: 0, y: 0, vy: 0 };
   });
-  const boards = [0, 1, 2].map(() => { const b = new T.Mesh(new T.BoxGeometry(1, 1.02, 2.1), china); scene.add(b); return b; });
+  const boards = [0, 1, 2].map(() => { const b = new T.Mesh(new T.BoxGeometry(1, 1.02, 2.1), china); b.receiveShadow = true; scene.add(b); return b; });
 
   // drops that carry the budget, and bubbles inside the bottles
   const N = 220, drops = new T.InstancedMesh(new T.SphereGeometry(0.085, 12, 8), new T.MeshStandardMaterial({ roughness: 0.25 }), N), fly = [];
@@ -114,7 +130,7 @@ export function shelf(host, items, max) {
     W = host.clientWidth; H = host.clientHeight;
     if (!W || !H) return;
     renderer.setSize(W, H, false);
-    const rows = W / H > 1.75 ? 1 : W < 480 ? 3 : 2, per = Math.ceil(items.length / rows), gapX = rows === 1 ? 1.66 : rows === 2 ? 1.78 : 2.35, gapY = 5.95;
+    const rows = view.rows ?? (W / H > 1.75 ? 1 : W < 480 ? 3 : 2), per = Math.ceil(items.length / rows), gapX = rows === 1 ? 1.66 : rows === 2 ? 1.78 : 2.35, gapY = 5.95;
     bottles.forEach((b, i) => {
       const r = Math.floor(i / per), n = Math.min(per, items.length - r * per), k = i - r * per;
       b.g.position.set((k - (n - 1) / 2) * gapX, (rows - 1 - r) * gapY, 0);
@@ -132,7 +148,9 @@ export function shelf(host, items, max) {
     });
     // tags must not be wider than the space of a bottle
     const a = at.set(0, 0, 1.1).project(camera).x, space = ((at.set(gapX, 0, 1.1).project(camera).x - a) / 2) * W;
-    tags.forEach((el) => { el.style.maxWidth = `${space - 5}px`; el.style.fontSize = space < 96 ? ".78rem" : ""; el.style.padding = space < 96 ? "1px 3px 0" : ""; el.style.whiteSpace = "normal"; });
+    tags.forEach((el) => { el.style.maxWidth = `${space - 5}px`; el.style.fontSize = space < 66 ? ".68rem" : space < 96 ? ".78rem" : ""; el.classList.toggle("tight", space < 66); el.style.padding = space < 96 ? "1px 3px 0" : ""; el.style.whiteSpace = "normal"; });
+    const half = Math.max(wide, tall) / 2 + 1, c = sun.shadow.camera;
+    sun.target.position.set(0, mid, 0); sun.position.copy(LIGHT).multiplyScalar(18).add(sun.target.position); Object.assign(c, { left: -half, right: half, top: half, bottom: -half, near: 1, far: 40 }); c.updateProjectionMatrix();
     draw();
   };
   const draw = () => renderer.render(scene, camera);
@@ -154,7 +172,7 @@ export function shelf(host, items, max) {
     let n = 0;
     for (let i = fly.length - 1; i >= 0; i--) {
       const p = fly[i]; p.t += dt / p.life;
-      if (p.t >= 1) { p.to.wx += (Math.random() - 0.5) * 0.7; fly.splice(i, 1); continue; }
+      if (p.t >= 1) { if (p.to) p.to.wx += (Math.random() - 0.5) * 0.7; fly.splice(i, 1); continue; }
       if (p.t < 0 || n >= N) continue;
       at.lerpVectors(p.a, p.b, p.t); at.y += p.high * 4 * p.t * (1 - p.t); at.z += Math.sin(p.t * 3.14) * 0.9;
       size.setScalar(p.s); mat.compose(at, one, size); drops.setMatrixAt(n, mat); drops.setColorAt(n, p.color); n++;
@@ -181,7 +199,12 @@ export function shelf(host, items, max) {
     bottles.forEach((b, i) => { const d = to[i] - from[i]; if (d < -0.02) give.push([b, -d]); if (d > 0.02) take.push([b, d]); });
     const out = give.reduce((s, x) => s + x[1], 0), into = take.reduce((s, x) => s + x[1], 0);
     for (const [b] of take) b.wait = give.length ? 0.45 : 0;
-    if (!out || !into) return;
+    const spill = (list, total, make) => { for (const [b, d] of list) { b.wx += 2.5; const n = Math.round(clamp((d / max) * 260, 6, 60)); for (let i = 0; i < n; i++) { const [a, z] = make(b); fly.push({ t: -Math.random() * 0.9, life: 0.55 + Math.random() * 0.3, a, b: z, high: 0.15, s: 0.6 + Math.random() * 0.9, color: b.color, to: list === take ? b : null }); } } };
+    const spread = () => (Math.random() - 0.5) * 0.5;
+    if (into > out * 3) for (const [b] of take) b.wait = 0.4;
+    if (!into || out > into * 3) spill(give, out, (b) => [new T.Vector3(spread(), 0.5, 0.6).add(b.g.position), new T.Vector3(spread() * 2, -5, 2).add(b.g.position)]);          // nothing takes it: it runs out over the shelf
+    else if (!out || into > out * 3) spill(take, into, (b) => [new T.Vector3(spread(), WALL + 5, 0).add(b.g.position), new T.Vector3(spread() * 0.4, WALL + 0.7, 0).add(b.g.position)]);   // it comes from above
+    if (!out || !into || out > into * 3 || into > out * 3) return;
     for (const [b, d] of give) {
       b.vz += (Math.random() - 0.5) * 1.6; b.wx += 3;
       for (const [c, e] of take) {
@@ -191,14 +214,16 @@ export function shelf(host, items, max) {
     }
   };
   const set = (next, quiet = false) => {
-    if (!quiet && !calm) pour(values, next);
-    next.forEach((v, i) => {
+    if (!quiet && !calm) pour(values.map((v) => v ?? 0), next.map((v) => v ?? 0));
+    next.forEach((raw, i) => {
+      const v = raw ?? 0, tag = tags[i].querySelector("b");
       const b = bottles[i];
       b.goal = height(v);
       if (calm) { b.level = b.goal; b.u.uLevel.value = b.goal; }
       else if (!quiet && v > values[i] + 0.02) puff(b, 6);
       values[i] = v;
-      roll(tags[i].querySelector("b"), v, (x) => `₹${x.toFixed(1)} cr`, 900);
+      tags[i].classList.toggle("off", raw == null);
+      if (raw == null) { cancelAnimationFrame(tag._r); tag._v = 0; tag.textContent = tags[i].classList.contains("tight") ? "–" : "not counted"; } else roll(tag, v, write, 900);
     });
     busyUntil = performance.now() + 3500;
     if (calm) draw(); else wake();
@@ -220,5 +245,13 @@ export function shelf(host, items, max) {
   bottles.forEach((b) => { b.level = calm ? 0 : FLOOR; });
   set(values.slice(), true);
   layout(); ro.observe(host); io.observe(host); document.fonts?.ready.then(() => host.isConnected && layout());
-  return { set, stop };
+  /** The same bottles with another meaning: other values, another scale and other words. */
+  const show = (next, to) => {
+    const old = max;
+    ({ max, step = 10, write = crore } = to);
+    if (old !== max) values.forEach((v, i) => { values[i] = ((v ?? 0) / old) * max; tags[i].querySelector("b")._v = undefined; });
+    bottles.forEach((b) => { b.glass.uStep.value = (step / max) * (WALL - FLOOR); });
+    set(next);
+  };
+  return { set, show, stop };
 }

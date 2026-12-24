@@ -7,7 +7,8 @@ DATA_BRAND ?= aquaveil_india
 export DATA_BRAND
 
 .PHONY: data schema er er-simple validate validate-er dictionary tables external synthetic dataset lift check-data \
-        features evaluate-features check-features test train evaluate-model select-model backtest recovery sensitivity
+        features evaluate-features check-features test train evaluate-model select-model backtest recovery sensitivity \
+        export-model plan api
 
 data:      ## Download the Conjura dataset into data/raw/
 	bash scripts/download_data.sh
@@ -82,3 +83,12 @@ recovery:   ## Parameter recovery test: can the model find known ROIs in fake sa
 
 sensitivity: ## Prior sensitivity: refit with one assumption changed at a time (~5 min)
 	$(PY) src/model/sensitivity.py
+
+export-model: ## Phase 6: save the media effects of the fitted model to models/response_<dataset>.npz (used by the planner and API)
+	$(PY) src/planner/export_response.py
+
+plan:       ## Phase 6: best spend plan vs the current plan -> docs/planner/planner_report.md
+	$(PY) src/planner/run_planner.py
+
+api:        ## Phase 6: start the API on http://127.0.0.1:8000/docs
+	$(PY) -m uvicorn api.main:app --reload

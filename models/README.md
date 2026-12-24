@@ -3,8 +3,9 @@
 | File | What it is |
 |---|---|
 | `mmm_aquaveil_india.nc` | The fitted Bayesian MMM (PyMC-Marketing `MMM`), about 150 MB, stored with **Git LFS** |
+| `response_aquaveil_india.npz` | The media effects of the same model (all 4,000 draws) with the weekly spend and sales, 387 KB, in normal Git. The planner and the API use only this file. Made by `make export-model`, which checks it against the full model |
 
-The file is larger than GitHub's 100 MB limit for normal files, so it is kept with [Git LFS](https://git-lfs.com) (Large File Storage): Git stores a small pointer, and GitHub keeps the file itself. On GitHub it shows in this folder as "Stored with Git LFS" and can be downloaded from there.
+The first file is larger than GitHub's 100 MB limit for normal files, so it is kept with [Git LFS](https://git-lfs.com) (Large File Storage): Git stores a small pointer, and GitHub keeps the file itself. On GitHub it shows in this folder as "Stored with Git LFS" and can be downloaded from there.
 
 ## Get the file
 
@@ -37,4 +38,4 @@ The settings and random seed are fixed, so the model is the same; tiny differenc
 
 ## Update it
 
-After changing the model, train it again and commit the new file as usual (`git add models/mmm_aquaveil_india.nc`). Each new version adds about 150 MB to the repository's Git LFS storage (GitHub Free includes 10 GiB of storage and 10 GiB of downloads a month), so commit a new model only when it changes.
+After changing the model, train it again and commit the new file as usual (`git add models/mmm_aquaveil_india.nc`), and run `make export-model` and `make plan`. Each new version adds about 150 MB to the repository's Git LFS storage (GitHub Free includes 10 GiB of storage and 10 GiB of downloads a month), so commit a new model only when it changes.

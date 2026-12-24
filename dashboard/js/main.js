@@ -1,17 +1,22 @@
 // The app: chooses the page from the address (#planner), draws the frame around it and shows the state of the API.
-import { $, $$, ApiError, ICON, api, esc, icon, tip } from "./lib.js";
+import { $, $$, ApiError, ICON, api, esc, icon, still, tip } from "./lib.js";
 import { bubbles } from "./bubbles.js";
 import * as home from "./pages/home.js";
-import * as overview from "./pages/overview.js";
-import * as sales from "./pages/sales.js";
-import * as channels from "./pages/channels.js";
+import * as summary from "./pages/summary.js";
+import * as contribution from "./pages/contribution.js";
+import * as returns from "./pages/returns.js";
+import * as response from "./pages/response.js";
 import * as planner from "./pages/planner.js";
-import * as how from "./pages/how.js";
+import * as proof from "./pages/proof.js";
+import * as sales from "./pages/sales.js";
+import * as project from "./pages/project.js";
 
-const PAGES = [
-  ["overview", "Overview", "home", overview], ["sales", "Sales data", "chart", sales], ["channels", "Channel results", "coins", channels],
-  ["planner", "Plan a budget", "bottle", planner], ["how", "How it works", "book", how],
+const PAGES = [   // address, name, icon, page
+  ["summary", "Summary", "home", summary], ["contribution", "What each channel adds", "layers", contribution], ["returns", "Return on ₹1", "coins", returns],
+  ["response", "Carry-over and saturation", "drop2", response], ["planner", "Plan next year", "bottle", planner], ["proof", "Can we trust it?", "check", proof],
+  ["sales", "Sales data (EDA)", "chart", sales], ["project", "How it was built", "book", project],
 ];
+const GROUPS = [["The decision", 0, 6], ["Behind it", 6, 8]];
 const app = $("#app");
 let leave = [];
 const brand = `<a class="brand" href="#home">${ICON.drop}<span>Aquaveil<small>Media mix and spend planner</small></span></a>`;
@@ -19,7 +24,7 @@ const brand = `<a class="brand" href="#home">${ICON.drop}<span>Aquaveil<small>Me
 function frame(id) {
   if ($(".space")) return;
   app.innerHTML = `<div class="space">
-    <aside class="side on-ink" aria-label="Menu">${brand}<nav aria-label="Pages">${PAGES.map(([k, t, i]) => `<a href="#${k}">${icon(i)}${t}</a>`).join("")}</nav><div class="toc" hidden></div></aside>
+    <aside class="side on-ink" aria-label="Menu">${brand}${GROUPS.map(([g, a, b]) => `<nav aria-label="${g}"><span>${g}</span>${PAGES.slice(a, b).map(([k, t, i]) => `<a href="#${k}">${icon(i)}${t}</a>`).join("")}</nav>`).join("")}<div class="toc" hidden></div></aside>
     <div><div class="bar"><button class="cap plain small menu" type="button" aria-label="Open the menu" aria-expanded="false">${icon("menu")}</button><b></b><div class="api" role="status"><i></i><span>Checking the API</span></div></div>
     <main id="main" tabindex="-1"></main></div></div>`;
   const side = $(".side"), button = $(".menu");
@@ -45,9 +50,19 @@ function contents(main) {
 }
 const trouble = (e) => `<div class="trouble"><h2>${e instanceof ApiError ? "The numbers could not be loaded" : "This page could not be shown"}</h2><p>${esc(e.message)}</p>${e instanceof ApiError ? "<p>Start the API in the project folder, then try again:</p><code>python -m uvicorn api.main:app</code>" : ""}<button class="cap" type="button" data-again>Try again</button></div>`;
 
+/** A wave of foam goes over the screen while the page changes. */
+function foam() {
+  if (still()) return { up: Promise.resolve(), off() {} };
+  const el = document.createElement("div"); el.className = "foam"; el.setAttribute("aria-hidden", "true"); document.body.append(el);
+  const up = el.animate([{ transform: "translateY(104%)" }, { transform: "translateY(0)" }], { duration: 300, easing: "cubic-bezier(.5, 0, .3, 1)", fill: "forwards" }).finished;
+  return { up, off() { el.animate([{ transform: "translateY(0)" }, { transform: "translateY(-112%)" }], { duration: 440, easing: "cubic-bezier(.6, 0, .4, 1)", fill: "forwards" }).finished.finally(() => el.remove()); } };
+}
 let turn = 0;
 async function go(first) {
   const mine = ++turn, id = location.hash.slice(1), page = PAGES.find((p) => p[0] === id);
+  const wave = first ? null : foam();
+  await wave?.up;
+  if (mine !== turn) return wave?.off();
   leave.forEach((f) => f()); leave = []; tip();
   document.title = page ? `${page[1]}, Aquaveil` : "Aquaveil spend planner";
   scrollTo({ top: 0, behavior: "instant" });
@@ -56,9 +71,10 @@ async function go(first) {
     frame(id); root = $("#main");
     $$(".side nav a").forEach((a) => (a.hash === `#${id}` ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
     $(".bar b").textContent = page[1]; health();
-  } else { app.innerHTML = `<header class="top">${brand}<nav aria-label="Pages">${PAGES.slice(1).map(([k, t]) => `<a href="#${k}">${t}</a>`).join("")}</nav><a class="cap small" href="#overview">Open dashboard</a></header><main id="main" tabindex="-1" style="padding:0;max-width:none"></main>`; root = $("#main"); }
+  } else { app.innerHTML = `<header class="top">${brand}<nav aria-label="Pages">${["contribution", "planner", "proof", "project"].map((k) => PAGES.find((p) => p[0] === k)).map(([k, t]) => `<a href="#${k}">${t}</a>`).join("")}</nav><a class="cap small" href="#summary">Open dashboard</a></header><main id="main" tabindex="-1" style="padding:0;max-width:none"></main>`; root = $("#main"); }
   const done = (f) => leave.push(f), alive = () => mine === turn;
   try { await (page?.[3] ?? home).show(root, { done, alive }); } catch (e) { if (alive()) { console.error(e); if (page) root.innerHTML = trouble(e); else ($(".hero-stage:empty", root) ?? root).insertAdjacentHTML("beforeend", trouble(e)); $("[data-again]", root).onclick = () => go(); } }
+  wave?.off();
   if (!alive()) return;
   $$(".wall > canvas", root).forEach(bubbles);
   if (page) contents(root);

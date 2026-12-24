@@ -1,0 +1,163 @@
+"""Phase 6 API: the Aquaveil media mix model and the spend planner as a web service (FastAPI).
+
+Run:   make api   (uvicorn api.main:app --reload)
+Docs:  http://127.0.0.1:8000/docs  (try every endpoint in the browser)
+
+It uses only models/response_aquaveil_india.npz and the result tables in docs/model/, so it starts in seconds and does
+not need PyMC. Money goes in and out in ₹ crore for 52 weeks unless a name says otherwise.
+"""
+import os
+import sys
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+import pandas as pd
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, RedirectResponse
+from pydantic import BaseModel, ConfigDict, Field
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src" / "planner"))
+from planner import BUDGET_RANGE, CR, MAX_CHANGE, Plan, PlanError, Planner  # noqa: E402
+
+RESULTS = ROOT / "docs" / "model"
+Media = Literal["google_shopping", "google_pmax", "meta_facebook", "meta_instagram", "google_search",
+                "google_display_video", "tv", "outdoor", "sampling"]
+NOTE = ("Sales are net sales, not profit. TV, Outdoor and Sampling are synthetic. PMax is a campaign type that runs "
+        "across many channels, not a channel.")
+
+app = FastAPI(title="Aquaveil MMM API", version="1.0.0",
+              description="Contribution, ROI and response curves of each media input, and the best spend plan for a budget. " + NOTE)
+app.add_middleware(CORSMiddleware, allow_origins=os.getenv("ALLOWED_ORIGINS", "*").split(","), allow_methods=["GET", "POST"],
+                   allow_headers=["Content-Type"])
+
+
+class PlanRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", json_schema_extra={"example": {"budget_cr": 112, "max_change_pct": 50}})
+    budget_cr: float | None = Field(None, gt=0, allow_inf_nan=False, description="Total budget for 52 weeks, ₹ crore (empty = current budget)")
+    max_change_pct: float = Field(MAX_CHANGE * 100, ge=0, le=100, description="Largest change of each media input, %")
+    include_synthetic: bool = Field(False, description="Let TV, Outdoor and Sampling change too")
+    fixed: list[Media] = Field(default_factory=list, description="Media inputs that must keep their share")
+
+
+class SimulateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", json_schema_extra={"example": {"spend_cr": {"google_shopping": 35, "meta_instagram": 12}}})
+    spend_cr: dict[Media, float] = Field(min_length=1, description="Spend for 52 weeks, ₹ crore; inputs left out keep their current spend")
+
+
+@lru_cache(maxsize=1)
+def planner() -> Planner:
+    return Planner()
+
+
+def rows(d: pd.DataFrame, digits: int = 3) -> list[dict]:
+    return d.round(digits).to_dict("records")
+
+
+def rounded(x, digits: int = 3):
+    return {k: rounded(v, digits) for k, v in x.items()} if isinstance(x, dict) else round(x, digits)
+
+
+def answer(plan: Plan) -> dict:
+    return {"totals": rounded(plan.totals()), "media": rows(plan.table().rename(columns={"change_%": "change_pct"})), "notes": plan.notes + [NOTE]}
+
+
+@app.exception_handler(PlanError)
+def plan_error(_: Request, error: PlanError) -> JSONResponse:
+    return JSONResponse(status_code=422, content={"detail": str(error)})
+
+
+@app.get("/", include_in_schema=False)
+def home() -> RedirectResponse:
+    return RedirectResponse("/docs")
+
+
+@app.get("/health", tags=["service"])
+def health() -> dict:
+    """Is the service running, and which model does it use?"""
+    p = planner()
+    return {"status": "ok", "media_inputs": len(p.r.media), "draws": len(p.r.alpha),
+            "trained_until": f"{p.r.weeks[p.r.n_train - 1] + pd.Timedelta(days=6):%Y-%m-%d}"}
+
+
+@app.get("/model", tags=["model"])
+def model() -> dict:
+    """Accuracy of the model, and its forecast for the 12 test weeks."""
+    acc = pd.read_csv(RESULTS / "accuracy.csv").set_index("data")
+    back = pd.read_csv(RESULTS / "backtest_summary.csv").set_index("forecast")
+    column = next(c for c in acc.columns if c.upper().startswith("MAPE"))
+    return {"accuracy": {k: rounded(v) for k, v in acc.to_dict("index").items()},
+            "test_mape_pct": round(float(acc.loc[acc.index.str.startswith("holdout"), column].iloc[0]), 1),
+            "backtest": {k: rounded(v) for k, v in back.to_dict("index").items()},
+            "test_forecast": rows(pd.read_csv(RESULTS / "holdout_forecast.csv").rename(columns={"error_%": "error_pct"}))}
+
+
+@app.get("/channels", tags=["model"])
+def channels() -> dict:
+    """Spend, sales added and ROI of each media input in the training weeks, with 90% ranges."""
+    return {"media": rows(planner().channels()), "note": NOTE}
+
+
+@app.get("/response-curves/{media}", tags=["model"])
+def response_curve(media: Media) -> dict:
+    """Weekly sales at each weekly spend (₹ lakh), with the 90% range. seen_in_training = the model learnt from this level."""
+    d = planner().response_curve(media)
+    d[["weekly_spend", "weekly_sales", "low_90", "high_90"]] /= 1e5
+    p = planner()
+    i = p.r.media.index(media)
+    return {"media": media, "label": p.r.labels[i], "synthetic": bool(p.r.synthetic[i]), "unit": "₹ lakh a week",
+            "current_weekly_spend": round(float(p.last_year[i]) / 52 / 1e5, 2), "curve": rows(d, 2)}
+
+
+@app.get("/history", tags=["model"])
+def history() -> dict:
+    """Weekly net sales and spend of each media input, ₹ crore (182 weeks)."""
+    r = planner().r
+    d = pd.DataFrame(r.spend / CR, columns=r.media)
+    d.insert(0, "week_start_date", r.weeks.strftime("%Y-%m-%d"))
+    d.insert(1, "net_sales", r.sales / CR)
+    return {"weeks": rows(d, 4)}
+
+
+@app.get("/current-plan", tags=["planner"])
+def current_plan() -> dict:
+    """The current plan: the spend of the last 52 weeks, and the budgets the planner accepts."""
+    p = planner()
+    return {"budget_cr": round(p.budget / CR, 2), "smallest_budget_cr": round(p.budget * BUDGET_RANGE[0] / CR, 2),
+            "largest_budget_cr": round(p.budget * BUDGET_RANGE[1] / CR, 2),
+            "spend_cr": {m: round(float(s) / CR, 3) for m, s in zip(p.r.media, p.last_year)}}
+
+
+@app.post("/plan", tags=["planner"])
+def plan(q: PlanRequest) -> dict:
+    """The best plan for a budget, compared with the current plan at the same budget."""
+    return answer(planner().recommend(None if q.budget_cr is None else q.budget_cr * CR, q.max_change_pct / 100, q.include_synthetic, q.fixed))
+
+
+@app.post("/plan/weekly", tags=["planner"])
+def plan_weekly(q: PlanRequest) -> dict:
+    """The best plan week by week, in rupees."""
+    p = planner()
+    best = p.recommend(None if q.budget_cr is None else q.budget_cr * CR, q.max_change_pct / 100, q.include_synthetic, q.fixed)
+    return {"weeks": p.weekly_plan(best).to_dict("records")}
+
+
+@app.post("/simulate", tags=["planner"])
+def simulate(q: SimulateRequest) -> dict:
+    """What if we spend these amounts? Compared with the current plan at the same total budget."""
+    return answer(planner().simulate({k: v * CR for k, v in q.spend_cr.items()}))
+
+
+@lru_cache(maxsize=32)
+def _budget_curve(max_change_pct: float, include_synthetic: bool) -> tuple:
+    return tuple(rows(planner().budget_curve(max_change=max_change_pct / 100, include_synthetic=include_synthetic), 2))
+
+
+@app.get("/budget-curve", tags=["planner"])
+def budget_curve(max_change_pct: float = MAX_CHANGE * 100, include_synthetic: bool = False) -> dict:
+    """Sales from ads for total budgets from 50% to 150% of the current one."""
+    if not 0 <= max_change_pct <= 100:
+        raise HTTPException(422, "max_change_pct must be between 0 and 100")
+    return {"points": list(_budget_curve(max_change_pct, include_synthetic)), "note": NOTE}

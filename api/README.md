@@ -1,0 +1,44 @@
+# API (Phase 6)
+
+A FastAPI service with the results of the media mix model and the spend planner. It uses only `models/response_aquaveil_india.npz` and the tables in `docs/model/`, so it does not need PyMC or the 150 MB model file.
+
+## Run it
+
+From the repository folder:
+
+```bash
+pip install -r api/requirements.txt
+python -m uvicorn api.main:app --reload     # or: make api
+```
+
+Open http://127.0.0.1:8000/docs to try every endpoint in the browser.
+
+## Endpoints
+
+| Endpoint | What it gives |
+|---|---|
+| `GET /health` | Is the service running, and which model it uses |
+| `GET /model` | Accuracy, backtest and the forecast for the 12 test weeks |
+| `GET /channels` | Spend, sales added and ROI of each media input, with 90% ranges |
+| `GET /response-curves/{media}` | Weekly sales at each weekly spend |
+| `GET /history` | Weekly sales and spend, 182 weeks |
+| `GET /current-plan` | Spend of the last 52 weeks and the budgets the planner accepts |
+| `POST /plan` | **The best plan for a budget**, compared with the current plan at the same budget |
+| `POST /plan/weekly` | The best plan week by week |
+| `POST /simulate` | What if: the result of your own spend plan |
+| `GET /budget-curve` | Sales from ads for budgets from 50% to 150% of the current one |
+
+Example:
+
+```bash
+curl -X POST http://127.0.0.1:8000/plan -H "Content-Type: application/json" -d '{"budget_cr": 100, "max_change_pct": 25}'
+```
+
+`media` is one of: `google_shopping`, `google_pmax`, `meta_facebook`, `meta_instagram`, `google_search`, `google_display_video`, `tv`, `outdoor`, `sampling`.
+
+## Good to know
+
+- Money is in ₹ crore for 52 weeks (`/response-curves` in ₹ lakh a week, `/plan/weekly` in rupees). Sales are net sales, not profit.
+- A request that cannot be planned gets status 422 with the reason, for example a budget outside 50–150% of the current one.
+- TV, Outdoor and Sampling are synthetic and keep their share unless `include_synthetic` is true.
+- `ALLOWED_ORIGINS` (environment variable, comma separated) limits which websites may call the API; the default allows all. There is no login, so do not add private data.

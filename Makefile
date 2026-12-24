@@ -8,7 +8,7 @@ export DATA_BRAND
 
 .PHONY: data schema er er-simple validate validate-er dictionary tables external synthetic dataset lift check-data \
         features evaluate-features check-features test train evaluate-model select-model backtest recovery sensitivity \
-        export-model plan api
+        export-model plan stress-test api
 
 data:      ## Download the Conjura dataset into data/raw/
 	bash scripts/download_data.sh
@@ -89,6 +89,9 @@ export-model: ## Phase 6: save the media effects of the fitted model to models/r
 
 plan:       ## Phase 6: best spend plan vs the current plan -> docs/planner/planner_report.md
 	$(PY) src/planner/run_planner.py
+
+stress-test: ## Phase 6: is the plan still good if the model is a little wrong? (~10 min) -> docs/planner/stress_*.csv
+	$(PY) src/planner/stress_test.py
 
 api:        ## Phase 6: start the API on http://127.0.0.1:8000/docs
 	$(PY) -m uvicorn api.main:app --reload

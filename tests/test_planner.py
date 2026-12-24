@@ -64,10 +64,19 @@ def test_no_other_allowed_plan_is_better(p):
             assert p.r.plan_sales(p.pattern * m).sum(1).mean() <= best * 1.0001
 
 
+def test_safer_plan_is_better_when_things_go_wrong(p):
+    best, safe = p.recommend(), p.recommend(goal="safe")
+    worse_half = lambda plan: np.sort(plan.gain)[: len(plan.gain) // 2].mean()
+    assert worse_half(safe) > max(0, worse_half(best))
+    assert safe.gain.mean() < best.gain.mean()
+    assert safe.plan_spend.sum() == pytest.approx(p.budget, rel=1e-9)
+    assert (np.abs(safe.plan_spend / safe.current_spend - 1) <= 0.5 + 1e-9).all()
+
+
 def test_no_change_allowed_gives_the_current_plan(p):
     plan = p.recommend(max_change=0)
     np.testing.assert_allclose(plan.gain, 0, atol=1)
-    assert plan.totals()["chance_plan_is_better"] <= 1
+    assert plan.totals()["chance_plan_is_better"] == 0
 
 
 def test_simulating_the_recommended_plan_gives_the_same_result(p):
@@ -110,13 +119,15 @@ def test_api_plan_and_simulate(client, p):
     assert a["totals"]["gain_cr"]["mean"] == pytest.approx(p.recommend().gain.mean() / CR, abs=0.001)
     assert a["totals"]["gain_cr"]["low_90"] < a["totals"]["gain_cr"]["mean"] < a["totals"]["gain_cr"]["high_90"]
     assert len(client.post("/plan/weekly", json={"budget_cr": 100}).json()["weeks"]) == 52
+    safe = client.post("/plan", json={"goal": "safe"}).json()
+    assert safe["totals"]["chance_plan_is_better"] > a["totals"]["chance_plan_is_better"]
     b = client.post("/simulate", json={"spend_cr": {"meta_instagram": 12}})
     assert b.status_code == 200 and len(b.json()["media"]) == 9
 
 
 def test_api_refuses_bad_input(client):
     for path, body in (("/plan", {"budget_cr": 5000}), ("/plan", {"budget_cr": -1}), ("/plan", {"fixed": ["radio"]}),
-                       ("/plan", {"max_change_pct": 200}), ("/plan", {"budgt": 100}), ("/simulate", {"spend_cr": {}}),
+                       ("/plan", {"max_change_pct": 200}), ("/plan", {"goal": "luck"}), ("/plan", {"budgt": 100}), ("/simulate", {"spend_cr": {}}),
                        ("/simulate", {"spend_cr": {"tv": -2}})):
         r = client.post(path, json=body)
         assert r.status_code == 422 and r.json()["detail"], (path, body)

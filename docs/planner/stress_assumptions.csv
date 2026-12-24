@@ -1,0 +1,7 @@
+assumption,average_gain_cr,average_chance_better_%,safe_gain_cr,safe_chance_better_%
+same as the final model,13.7,71.4,5.2,83.1
+ROI prior 2.0,8.3,68.0,3.4,80.7
+ROI prior 5.0,15.8,66.2,6.7,80.1
+wide adstock priors,14.5,70.8,5.4,82.6
+no lift calibration,15.4,73.4,7.4,87.2
+synthetic not shrunk,13.3,70.0,5.1,82.4

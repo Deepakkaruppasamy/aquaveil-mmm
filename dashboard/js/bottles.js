@@ -148,7 +148,7 @@ export function shelf(host, items, view) {
     });
     // tags must not be wider than the space of a bottle
     const a = at.set(0, 0, 1.1).project(camera).x, space = ((at.set(gapX, 0, 1.1).project(camera).x - a) / 2) * W;
-    tags.forEach((el) => { el.style.maxWidth = `${space - 5}px`; el.style.fontSize = space < 66 ? ".68rem" : space < 96 ? ".78rem" : ""; el.classList.toggle("tight", space < 66); el.style.padding = space < 96 ? "1px 3px 0" : ""; el.style.whiteSpace = "normal"; });
+    tags.forEach((el) => { el.style.maxWidth = `${space - 5}px`; el.style.fontSize = space < 66 ? ".68rem" : space < 96 ? ".78rem" : ""; el.classList.toggle("tight", space < 66); el.classList.toggle("snug", space < 96); el.style.padding = space < 96 ? "1px 3px 0" : ""; el.style.whiteSpace = "normal"; });
     const half = Math.max(wide, tall) / 2 + 1, c = sun.shadow.camera;
     sun.target.position.set(0, mid, 0); sun.position.copy(LIGHT).multiplyScalar(18).add(sun.target.position); Object.assign(c, { left: -half, right: half, top: half, bottom: -half, near: 1, far: 40 }); c.updateProjectionMatrix();
     draw();

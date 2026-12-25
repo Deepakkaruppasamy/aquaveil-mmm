@@ -1,4 +1,4 @@
-import { $, $$, COLOR, SYN, ApiError, api, colorOf, cr, esc, fold, nameOf, num, panel, roll, signed, swatch, table, wall } from "../lib.js";
+import { $, $$, COLOR, SYN, ApiError, api, carry, colorOf, cr, esc, fold, nameOf, num, panel, roll, signed, swatch, table, wall } from "../lib.js";
 import { shelf } from "../bottles.js";
 import { rangeChart, lineChart } from "../charts.js";
 import { hundred } from "../parts.js";
@@ -17,7 +17,7 @@ export async function show(root, { done, alive }) {
     + panel({ id: "result", title: "What it should bring", after: `<div class="answer" aria-live="polite"><div><p class="big"><span id="g"></span> <small>crore</small></p><p id="g-text"></p></div><div id="p100"></div></div><div class="chart" id="p1" style="margin-top:26px"></div>`, note: "Each bubble is one of 100 equally likely results. Sales from ads in 52 weeks. Net sales, not profit." })
     + panel({ id: "budgets", title: "More or less money", lead: `<span id="next"></span>`, chart: "p2", numbers: table(["Budget", "Current split", "Recommended split", "90% range", "Next ₹1 brings"], curve.points.map((p) => [cr(p.budget_cr, 0), cr(p.current_split_sales_cr, 0), cr(p.plan_sales_cr, 0), `${num(p.plan_low_90_cr, 0)} to ${num(p.plan_high_90_cr, 0)}`, `₹${num(p.extra_sales_per_extra_rupee, 2)}`])) })
     + panel({ id: "weeks", title: "When to spend it", lead: "Each media input keeps the timing of the last year, so the budget still peaks before the November sale.", after: `<div id="p3"></div><p style="margin-top:18px"><button class="cap" type="button" id="csv">Download the weekly plan (CSV)</button></p><div id="weekly"></div>`, note: `Ad spend in blocks of 4 weeks. The download has every week in rupees. ${SYN}` })
-    + panel({ id: "sure", title: "What to do with it", after: `<ul class="plain-list"><li><strong>Change the split in steps.</strong> The gain is likely, not certain.</li><li><strong>Start with the cut in PMax</strong> and measure it with a lift test, because it is the least certain part.</li><li><strong>Do not use the TV, Outdoor and Sampling numbers</strong> for a real budget: their data is synthetic.</li></ul><p style="margin-top:18px"><a class="cap plain" href="#proof">See how the plan was tested</a></p>` });
+    + panel({ id: "sure", title: "What to do with it", after: `<ul class="plain-list"><li><strong>Change the split in steps.</strong> The gain is likely, not certain.</li><li><strong>Start with the cut in PMax</strong> and measure it with a lift test, because it is the least certain part.</li><li><strong>Do not use the TV, Outdoor and Sampling numbers</strong> for a real budget: their data is synthetic.</li></ul><p style="margin-top:18px" class="caps"><a class="cap plain" href="#try">Try your own split</a><a class="cap plain" href="#proof">See how the plan was tested</a></p>` });
 
   const items = first.media.map((m) => ({ name: nameOf(m.media), color: colorOf(m.media), synthetic: m.synthetic, value: m.current_spend_cr }));
   const s = shelf($("#bottles"), items, { max: 70 }), input = $("#total"), text = $("#total-text");
@@ -69,7 +69,9 @@ export async function show(root, { done, alive }) {
     a.download = `aquaveil_weekly_plan_${Math.round(plan.totals.budget_cr)}_crore.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
   fill(start); show();
-  const t0 = setTimeout(pour, 1100);
+  const from = carry.budget; carry.budget = null;       // a total that comes from "Try your own split"
+  const t0 = setTimeout(() => (from ? ask(from) : pour()), from ? 300 : 1100);
+  if (from) { input.value = from; fill(from); }
   done(() => { clearTimeout(t0); clearTimeout(timer); });
   weeks({}, ticket).catch(() => { if (alive()) $("#p3").innerHTML = "<p>The weekly plan could not be loaded. Move the slider to try again.</p>"; });
 

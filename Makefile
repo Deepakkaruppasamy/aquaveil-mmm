@@ -8,7 +8,7 @@ export DATA_BRAND
 
 .PHONY: data schema er er-simple validate validate-er dictionary tables external synthetic dataset lift check-data \
         features evaluate-features check-features test train evaluate-model select-model backtest recovery sensitivity contributions \
-        export-model plan stress-test dashboard-data api
+        export-model plan stress-test dashboard-data architecture api
 
 data:      ## Download the Conjura dataset into data/raw/
 	bash scripts/download_data.sh
@@ -98,6 +98,9 @@ stress-test: ## Phase 6: is the plan still good if the model is a little wrong? 
 
 dashboard-data: ## Phase 6: write the EDA numbers and checks for the dashboard -> dashboard/data/insights.json
 	$(PY) src/dashboard/export_data.py
+
+architecture: ## Phase 6: draw the architecture diagram -> docs/architecture
+	$(PY) src/architecture/draw_architecture.py
 
 api:        ## Phase 6: start the dashboard (http://127.0.0.1:8000) and the API (http://127.0.0.1:8000/docs)
 	$(PY) -m uvicorn api.main:app --reload

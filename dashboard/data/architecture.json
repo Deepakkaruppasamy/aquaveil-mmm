@@ -1,0 +1,35 @@
+{
+  "title": "Aquaveil architecture: from the data to the spend plan",
+  "comment": "One source for two drawings: the Architecture page of the dashboard, and docs/architecture (src/architecture/draw_architecture.py). at = column and row on a wide screen, phone = column and row on a phone.",
+  "parts": [
+    { "id": "real", "name": "Real data", "short": "Sales, online ads, holidays, economy", "group": "data", "at": [1, 1], "phone": [1, 1],
+      "does": "Weekly sales, discounts and online ad spend of 15 brands, changed into rupees, with Indian holidays and economy data.", "facts": ["Conjura MMM dataset (CC BY 4.0)", "Government of India, OECD, RBI and other public sources"], "links": [["Sourcing note", "docs/data_sourcing_note.md"]] },
+    { "id": "synthetic", "name": "Synthetic data*", "short": "TV, Outdoor, Sampling, shops, competitors", "group": "synthetic", "at": [1, 2], "phone": [2, 1],
+      "does": "No public data has these fields, so they are made up. They are marked with * everywhere and are not used as findings.", "facts": ["TV, Outdoor and Sampling", "Distribution, stock-outs, competitors, promotion type, sales by outlet"], "links": [["How it was made", "docs/data_sourcing_note.md"]] },
+    { "id": "dataset", "name": "Dataset", "short": "12 tables, 182 weeks, checked", "group": "data", "at": [2, 1], "phone": ["1 / -1", 2],
+      "does": "All sources are joined by week into 12 tables. Data checks run on every build.", "facts": ["Python scripts, CSV files", "ER diagram, data dictionary, quality report"], "links": [["ER diagram", "docs/schema/er_diagram_simple.png"], ["Quality report", "docs/data/data_quality_report_aquaveil_india.md"]] },
+    { "id": "eda", "name": "EDA", "short": "10 insights", "group": "data", "at": [2, 2], "phone": [2, 3],
+      "does": "Ten insights show what the model must include, for example the Black Friday week, carry-over and saturation.", "facts": ["Python script and notebook"], "links": [["EDA findings", "docs/eda/eda_findings.md"], ["See the insights", "#sales"]] },
+    { "id": "features", "name": "Features", "short": "28 model inputs", "group": "model", "at": [3, 1], "phone": [1, 3],
+      "does": "The tables become 28 model inputs: 9 for ad spend and 19 for growth, season, sale weeks, Diwali, promotions, price, shops and competitors.", "facts": ["First 170 weeks for learning", "Last 12 weeks for testing"], "links": [["Feature engineering", "docs/features/feature_engineering.md"]] },
+    { "id": "lift", "name": "Lift test", "short": "A real test of Meta ads", "group": "model", "at": [4, 2], "phone": [2, 4],
+      "does": "A real test, with ads switched on in one country only, keeps the results of Facebook and Instagram close to what was measured.", "facts": ["Measured return: 1.86", "Model: 1.98"], "links": [["See the comparison", "#returns"]] },
+    { "id": "model", "name": "Bayesian model", "short": "PyMC-Marketing MMM", "group": "model", "at": [4, 1], "phone": [1, 4],
+      "does": "The media mix model learns how much each media input adds, with carry-over and saturation. It gives 4,000 possible answers, not one.", "facts": ["Python, PyMC-Marketing", "Ten checks: convergence, forecast, lift test and more"], "links": [["Model card", "docs/model/model_card.md"], ["Evaluation", "docs/model/model_evaluation.md"]] },
+    { "id": "files", "name": "Saved model", "short": "Full model and a small response file", "group": "model", "at": [5, 1], "phone": ["1 / -1", 5],
+      "does": "The model is saved, so nothing has to be trained again. The small response file holds what the planner needs, so the API runs without PyMC.", "facts": ["mmm_aquaveil_india.nc (75 MB)", "response_aquaveil_india.npz (0.4 MB)"], "links": [["About the files", "models/README.md"]] },
+    { "id": "planner", "name": "Planner", "short": "Best split for a total budget", "group": "service", "at": [5, 3], "phone": ["1 / -1", 6],
+      "does": "It gives each next rupee to the media input that should sell the most, and compares the result with the current split at the same total.", "facts": ["Python, NumPy", "No input changes by more than 50%"], "links": [["Planner report", "docs/planner/planner_report.md"], ["Open the planner", "#planner"]] },
+    { "id": "api", "name": "API", "short": "FastAPI", "group": "service", "at": [4, 3], "phone": ["1 / -1", 7],
+      "does": "Other programs ask it for results and plans. It checks every input and refuses budgets that the model does not know.", "facts": ["FastAPI, Uvicorn", "An answer takes less than a second"], "links": [["Endpoints", "api/README.md"]] },
+    { "id": "dashboard", "name": "Dashboard", "short": "This website", "group": "service", "at": [3, 3], "phone": ["1 / -1", 8],
+      "does": "It asks the API and draws the answers: contribution, return, response curves and the plan.", "facts": ["HTML, CSS, JavaScript, three.js", "The API serves it at the same address"], "links": [["How it is made", "dashboard/README.md"]] },
+    { "id": "head", "name": "Marketing head", "short": "Chooses the budget and the split", "group": "user", "at": [2, 3], "phone": ["1 / -1", 9],
+      "does": "Sets a total budget, reads the recommended split and its range, and decides. A new lift test can then check the change.", "facts": ["Downloads the weekly plan as a CSV file"], "links": [["Open the summary", "#summary"]] },
+    { "id": "hosting", "name": "Docker and hosting", "short": "Next step", "group": "next", "at": [1, 3], "phone": ["1 / -1", 10],
+      "does": "Not built yet. Docker will pack the API and the dashboard together, and hosting will give them a live web address.", "facts": ["Planned for phase 6"], "links": [] }
+  ],
+  "pipes": [
+    ["real", "dataset"], ["synthetic", "dataset", "up"], ["dataset", "eda"], ["dataset", "features"], ["eda", "features", "up"], ["features", "model"], ["lift", "model"], ["model", "files"], ["files", "planner"], ["planner", "api"], ["api", "dashboard"], ["dashboard", "head"]
+  ]
+}

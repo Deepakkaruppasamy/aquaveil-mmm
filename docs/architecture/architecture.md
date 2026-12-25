@@ -21,7 +21,7 @@ How the data becomes a spend plan. Written by `python src/architecture/draw_arch
 | **API** | Other programs ask it for results and plans. It checks every input and refuses budgets that the model does not know. | FastAPI, Uvicorn; An answer takes less than a second. [Endpoints](../../api/README.md) |
 | **Dashboard** | It asks the API and draws the answers: contribution, return, response curves and the plan. | HTML, CSS, JavaScript, three.js; The API serves it at the same address. [How it is made](../../dashboard/README.md) |
 | **Marketing head** | Sets a total budget, reads the recommended split and its range, and decides. A new lift test can then check the change. | Downloads the weekly plan as a CSV file |
-| **Docker and hosting** | Not built yet. Docker will pack the API and the dashboard together, and hosting will give them a live web address. | Planned for phase 6 |
+| **Docker and hosting** | Docker packs the API and the dashboard into one container that runs the same on every computer. Hosting is the next step: it will give them a live web address. | Dockerfile: done; Live web address: not yet. [Run it with Docker](../../README.md) |
 
 ## What happens when someone plans a budget
 

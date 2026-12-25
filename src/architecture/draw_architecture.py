@@ -19,7 +19,7 @@ SOURCE = ROOT / "dashboard" / "data" / "architecture.json"
 OUT = ROOT / "docs" / "architecture"
 INK, PIPE = "#07364a", "#2b98b1"
 GROUPS = {"data": ("#aee9cf", "Data"), "synthetic": ("#ffffff", "Synthetic data*"), "model": ("#cfc6ff", "Model"),
-          "service": ("#8fdcec", "Planner, API and dashboard"), "user": ("#ffc9d9", "User"), "next": ("#ffffff", "Next step (not built yet)")}
+          "service": ("#8fdcec", "Planner, API and dashboard"), "user": ("#ffc9d9", "User"), "next": ("#ffffff", "Hosting is the next step")}
 W, H, DX, DY = 2.5, 1.12, 3.15, 1.85          # size of a box, distance between boxes
 
 

@@ -26,8 +26,8 @@
       "does": "It asks the API and draws the answers: contribution, return, response curves and the plan.", "facts": ["HTML, CSS, JavaScript, three.js", "The API serves it at the same address"], "links": [["How it is made", "dashboard/README.md"]] },
     { "id": "head", "name": "Marketing head", "short": "Chooses the budget and the split", "group": "user", "at": [2, 3], "phone": ["1 / -1", 9],
       "does": "Sets a total budget, reads the recommended split and its range, and decides. A new lift test can then check the change.", "facts": ["Downloads the weekly plan as a CSV file"], "links": [["Open the summary", "#summary"]] },
-    { "id": "hosting", "name": "Docker and hosting", "short": "Next step", "group": "next", "at": [1, 3], "phone": ["1 / -1", 10],
-      "does": "Not built yet. Docker will pack the API and the dashboard together, and hosting will give them a live web address.", "facts": ["Planned for phase 6"], "links": [] }
+    { "id": "hosting", "name": "Docker and hosting", "short": "Docker done, hosting next", "group": "next", "at": [1, 3], "phone": ["1 / -1", 10],
+      "does": "Docker packs the API and the dashboard into one container that runs the same on every computer. Hosting is the next step: it will give them a live web address.", "facts": ["Dockerfile: done", "Live web address: not yet"], "links": [["Run it with Docker", "README.md"]] }
   ],
   "pipes": [
     ["real", "dataset"], ["synthetic", "dataset", "up"], ["dataset", "eda"], ["dataset", "features"], ["eda", "features", "up"], ["features", "model"], ["lift", "model"], ["model", "files"], ["files", "planner"], ["planner", "api"], ["api", "dashboard"], ["dashboard", "head"]

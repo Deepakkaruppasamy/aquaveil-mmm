@@ -1,0 +1,12 @@
+# Docker gets only what the image needs. Everything else (data, notebooks, the 75 MB model) stays out.
+*
+!api
+!dashboard
+!src/planner/planner.py
+!src/planner/response.py
+!models/response_aquaveil_india.npz
+!docs/model/accuracy.csv
+!docs/model/backtest_summary.csv
+!docs/model/holdout_forecast.csv
+**/__pycache__
+**/*.md

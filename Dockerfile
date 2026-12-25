@@ -1,0 +1,30 @@
+# The spend planner in one container: the API and the dashboard, at the same address.
+#
+#   docker build -t aquaveil .
+#   docker run --rm -p 8000:8000 aquaveil        then open http://localhost:8000
+#
+# The model is already trained. The image holds only the small response file (0.4 MB), so PyMC is not needed.
+FROM python:3.13-slim
+
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PORT=8000
+WORKDIR /app
+
+# packages first: they change less often than the code, so the next build is faster
+COPY api/requirements.txt api/constraints.txt api/
+RUN pip install --no-cache-dir -r api/requirements.txt -c api/constraints.txt
+
+COPY src/planner/planner.py src/planner/response.py src/planner/
+COPY models/response_aquaveil_india.npz models/
+COPY docs/model/accuracy.csv docs/model/backtest_summary.csv docs/model/holdout_forecast.csv docs/model/
+COPY api/ api/
+COPY dashboard/ dashboard/
+
+# the app does not run as administrator
+RUN useradd --create-home --uid 1000 aquaveil
+USER aquaveil
+
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD ["python", "-c", "import os, urllib.request as u; u.urlopen(f'http://127.0.0.1:{os.environ[\"PORT\"]}/health', timeout=4)"]
+
+# hosting services choose the port with PORT
+CMD ["sh", "-c", "exec python -m uvicorn api.main:app --host 0.0.0.0 --port ${PORT}"]

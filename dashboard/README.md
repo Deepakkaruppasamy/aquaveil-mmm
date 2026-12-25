@@ -23,8 +23,10 @@ Open http://127.0.0.1:8000. It works offline: the fonts and the 3D library are i
 | Return on ₹1 | ROI with 90% ranges, and the lift test | API (`/channels`) |
 | Carry-over and saturation | How long an ad works, how full each channel is, response curves with a spend slider | API (`/behaviour`, `/response-curves`) |
 | Plan next year | **The best split for any total from ₹57 to ₹168 crore**, 100 possible results, the weekly plan (CSV download) | API (`/plan`, `/plan/weekly`, `/budget-curve`) |
+| Try your own split | Type an amount for each media input: the expected sales, compared with the current split, and the recommended split of the same total | API (`/simulate`, `/plan`) |
 | Can we trust it? | The four goals, accuracy, simple guesses, tests of the plan, all checks, limits | API, `data/insights.json` |
 | Sales data (EDA) | The 10 EDA insights, with the same topics and chart types as `docs/eda/` | `data/insights.json` |
+| Architecture | The parts of the project as boxes on water pipes, with a tour that follows the data | `data/architecture.json` |
 | How it was built | The seven objectives, the method, real and synthetic data, data checks | `data/insights.json` |
 
 ## Files
@@ -39,6 +41,7 @@ Open http://127.0.0.1:8000. It works offline: the fonts and the 3D library are i
 | `js/parts.js` | The 100 bubbles, the week explorer and the carry-over drops |
 | `js/lib.js`, `js/bubbles.js` | Numbers, API calls, small movements |
 | `js/config.js` | Address of the API, if the dashboard is hosted somewhere else |
+| `data/architecture.json` | The parts and pipes of the architecture. It also makes `docs/architecture/` with `python src/architecture/draw_architecture.py` (`make architecture`) |
 | `data/insights.json` | Written by `python src/dashboard/export_data.py` (`make dashboard-data`). Run it again after a change in the data, the EDA or the model |
 
 ## Design rules

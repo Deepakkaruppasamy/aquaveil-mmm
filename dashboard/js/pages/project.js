@@ -7,7 +7,7 @@ const OBJECTIVES = [   // the seven objectives of docs/project_brief.md
   ["Data validation and quality", "Done", [["Quality report", "docs/data/data_quality_report_aquaveil_india.md"]]],
   ["EDA and feature engineering", "Done", [["10 insights", "#sales"], ["Features", "docs/features/feature_engineering.md"]]],
   ["Modelling", "Done", [["Model card", "docs/model/model_card.md"], ["Evaluation", "docs/model/model_evaluation.md"]]],
-  ["Planning, MLOps and hosting", "Planner, API and dashboard done. Docker and hosting to do", [["Planner", "#planner"]]],
+  ["Planning, MLOps and hosting", "Planner, API and dashboard done. Docker and hosting to do", [["Planner", "#planner"], ["Architecture", "#architecture"]]],
   ["Business readout", "To do", []],
 ];
 

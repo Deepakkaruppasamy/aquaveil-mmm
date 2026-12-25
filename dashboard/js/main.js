@@ -7,16 +7,19 @@ import * as contribution from "./pages/contribution.js";
 import * as returns from "./pages/returns.js";
 import * as response from "./pages/response.js";
 import * as planner from "./pages/planner.js";
+import * as own from "./pages/try.js";
 import * as proof from "./pages/proof.js";
 import * as sales from "./pages/sales.js";
+import * as architecture from "./pages/architecture.js";
 import * as project from "./pages/project.js";
 
 const PAGES = [   // address, name, icon, page
   ["summary", "Summary", "home", summary], ["contribution", "What each channel adds", "layers", contribution], ["returns", "Return on ₹1", "coins", returns],
-  ["response", "Carry-over and saturation", "drop2", response], ["planner", "Plan next year", "bottle", planner], ["proof", "Can we trust it?", "check", proof],
-  ["sales", "Sales data (EDA)", "chart", sales], ["project", "How it was built", "book", project],
+  ["response", "Carry-over and saturation", "drop2", response], ["planner", "Plan next year", "bottle", planner],
+  ["try", "Try your own split", "sliders", own], ["proof", "Can we trust it?", "check", proof],
+  ["sales", "Sales data (EDA)", "chart", sales], ["architecture", "Architecture", "pipes", architecture], ["project", "How it was built", "book", project],
 ];
-const GROUPS = [["The decision", 0, 6], ["Behind it", 6, 8]];
+const GROUPS = [["The decision", 0, 7], ["Behind it", 7, 10]];
 const app = $("#app");
 let leave = [];
 const brand = `<a class="brand" href="#home">${ICON.drop}<span>Aquaveil<small>Media mix and spend planner</small></span></a>`;

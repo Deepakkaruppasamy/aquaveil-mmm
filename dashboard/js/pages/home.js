@@ -49,7 +49,7 @@ export async function show(root, { done, alive }) {
       </div><p style="margin-top:44px"><a class="cap" href="#proof">See every test</a></p></section>
     <section class="band" style="--ground:#fff"><h2>How the parts connect</h2><ol class="flow">
       <li><h3>Data</h3><p>12 tables, one row for each of ${d.facts.weeks} weeks. ${d.quality.checks} checks, ${d.quality.failed} failed.</p></li><li><h3>Features</h3><p>19 inputs besides ads: trend, season, festivals, price, shops and competitors.</p></li>
-      <li><h3>Model</h3><p>A Bayesian media mix model in PyMC-Marketing with 9 media inputs.</p></li><li><h3>API</h3><p>FastAPI gives the results and makes a plan in under a second.</p></li><li><h3>Dashboard</h3><p>This site asks the API and draws the answers.</p></li></ol></section>
+      <li><h3>Model</h3><p>A Bayesian media mix model in PyMC-Marketing with 9 media inputs.</p></li><li><h3>API</h3><p>FastAPI gives the results and makes a plan in under a second.</p></li><li><h3>Dashboard</h3><p>This site asks the API and draws the answers.</p></li></ol><p style="margin-top:36px"><a class="cap" href="#architecture">See the architecture</a></p></section>
     <footer class="foot on-ink"><div><p>Aquaveil is a fictional brand. The real sales and online ad data come from the public Conjura MMM dataset (CC BY 4.0). TV, Outdoor and Sampling are synthetic.</p><a class="cap" href="#summary">Open dashboard</a></div></footer>`);
   $$(".pegged", root).forEach(swing);
   hundred($("#h100"), t.gain_100_cr);

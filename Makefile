@@ -8,7 +8,7 @@ export DATA_BRAND
 
 .PHONY: data schema er er-simple validate validate-er dictionary tables external synthetic dataset lift check-data \
         features evaluate-features check-features test train evaluate-model select-model backtest recovery sensitivity contributions \
-        export-model plan stress-test dashboard-data architecture api
+        export-model plan stress-test dashboard-data architecture api docker
 
 data:      ## Download the Conjura dataset into data/raw/
 	bash scripts/download_data.sh
@@ -101,6 +101,10 @@ dashboard-data: ## Phase 6: write the EDA numbers and checks for the dashboard -
 
 architecture: ## Phase 6: draw the architecture diagram -> docs/architecture
 	$(PY) src/architecture/draw_architecture.py
+
+docker:     ## Phase 6: build the image and start it on http://127.0.0.1:8000 (Docker Desktop must be running)
+	docker build -t aquaveil .
+	docker run --rm -p 8000:8000 aquaveil
 
 api:        ## Phase 6: start the dashboard (http://127.0.0.1:8000) and the API (http://127.0.0.1:8000/docs)
 	$(PY) -m uvicorn api.main:app --reload

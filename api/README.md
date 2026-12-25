@@ -13,6 +13,8 @@ python -m uvicorn api.main:app --reload     # or: make api
 
 Open http://127.0.0.1:8000 for the dashboard, or http://127.0.0.1:8000/docs to try every endpoint in the browser.
 
+Or with Docker, without Python on the computer: see [Running with Docker](../README.md#running-with-docker).
+
 ## Endpoints
 
 | Endpoint | What it gives |

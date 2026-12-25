@@ -23,7 +23,7 @@ Every phase runs as plain Python scripts (`src/`) or as notebooks in VS Code or 
 | 3 | Data validation and quality | Done | [Quality report: 135 checks in 11 quality dimensions, 0 failed](docs/data/data_quality_report_aquaveil_india.md) · script: [`src/data/validate_data.py`](src/data/validate_data.py) |
 | 4 | EDA and feature engineering | Done | Scripts: [`src/eda/run_eda.py`](src/eda/run_eda.py), [`src/features/`](src/features/) · [EDA notebook](notebooks/01_eda.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb)) · [EDA findings](docs/eda/eda_findings.md) · [Feature notebook](notebooks/02_feature_engineering.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/02_feature_engineering.ipynb)) · [Feature engineering](docs/features/feature_engineering.md): 28 model inputs, 23 checks (2 warnings, 0 failed), screening MAPE 9.2% validation / 8.0% holdout |
 | 5 | Bayesian MMM | Done | Scripts: [`src/model/`](src/model/) · [Model notebook](notebooks/03_mmm.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/03_mmm.ipynb)) · [Model card](docs/model/model_card.md) · [Evaluation](docs/model/model_evaluation.md): 10 of 10 criteria passed, 9 media inputs (8 channels and PMax, a campaign type), holdout MAPE 9.0% (accuracy 90.6%), rolling backtest 10.1%, Meta ROI 1.98 vs lift test 1.86 · ROIs checked with a recovery test and prior sensitivity · [Model selection](docs/model/model_selection.md) · [Improvements](docs/model/model_improvements.md) |
-| 6 | Planner, API, dashboard, Docker | In progress: planner, API and dashboard done, Docker to do | [Dashboard](dashboard/README.md) · [Architecture](docs/architecture/architecture.md) · Scripts: [`src/planner/`](src/planner/) · [Planner report](docs/planner/planner_report.md): recommended plan against the current plan at the same budget, with 90% ranges and two stress tests · [API](api/README.md) |
+| 6 | Planner, API, dashboard, Docker | In progress: planner, API, dashboard and Docker done, hosting to do | [`Dockerfile`](Dockerfile) · [Dashboard](dashboard/README.md) · [Architecture](docs/architecture/architecture.md) · Scripts: [`src/planner/`](src/planner/) · [Planner report](docs/planner/planner_report.md): recommended plan against the current plan at the same budget, with 90% ranges and two stress tests · [API](api/README.md) |
 | 7 | Business readout | To do | |
 
 ## ER diagram
@@ -150,6 +150,27 @@ Every phase is a set of plain Python scripts. Run them from the repository folde
 | Tests | `python -m pytest -q tests` | `make test` | pass / fail in the terminal |
 
 Run them in this order: each phase uses the output of the one before it. Phase 2 first needs the raw data downloads (`make data` and the two `python scripts/...` download lines in [Quick start](#quick-start)).
+
+## Running with Docker
+
+The [`Dockerfile`](Dockerfile) puts the API and the dashboard into one container. Python is not needed on the computer, only [Docker Desktop](https://www.docker.com/products/docker-desktop/), and it must be running.
+
+```bash
+docker build -t aquaveil .
+docker run --rm -p 8000:8000 aquaveil
+```
+
+Open http://localhost:8000 for the dashboard, or http://localhost:8000/docs for the API. Press Ctrl+C to stop it.
+
+| Question | Answer |
+|---|---|
+| What is inside? | Only what the app needs: `api/`, `dashboard/`, the planner and the small response file (0.4 MB). No PyMC, no raw data and no 75 MB model |
+| Does it train the model? | No. The model is already trained |
+| Is it always the same? | Yes. `api/constraints.txt` fixes the version of every package |
+| Which port? | 8000. A hosting service can choose another one with `PORT` |
+| How is it checked? | Docker asks `/health` every 30 seconds |
+
+After a change in the code or the model, build the image again.
 
 ## Running the notebooks
 

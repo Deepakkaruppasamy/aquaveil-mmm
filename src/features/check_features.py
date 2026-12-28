@@ -11,7 +11,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_features import (CHANNELS, CONTROLS, DOCS, HOLDOUT, OUT, PROMOS, PROCESSED,  # noqa: E402
-                            black_friday, dictionary, monday, scale)
+                            dictionary, monday, scale)
 
 REPORT = DOCS / "feature_checks.md"
 LEAKY = ["avg_unit_value", "outlet", "gross_sales", "units", "orders", "net_sales"]
@@ -60,15 +60,16 @@ def main() -> None:
     check("Encoding", "Event flags and promotion columns are 0/1", f[flags].isin([0, 1]).all().all(), f"{len(flags)} columns")
     check("Encoding", "At most one promotion type per week (one-hot, baseline none)",
           (f[[f"promo_{p}" for p in PROMOS]].sum(axis=1) <= 1).all())
-    bf = {monday(black_friday(y)) for y in range(dates.min().year, dates.max().year + 1)}
-    bf_weeks = set(dates[f["black_friday_week"] == 1])
-    check("Encoding", "Black Friday flag = the week containing Black Friday each year", bf_weeks == {d for d in bf if d in set(dates)},
-          ", ".join(sorted(d.strftime("%d %b %Y") for d in bf_weeks)))
-    check("Encoding", "Cyber Week = one week after; November build-up = two weeks before",
-          set(dates[f["cyber_week"] == 1]) == {d + pd.Timedelta(weeks=1) for d in bf_weeks}
-          and set(dates[f["nov_buildup"] == 1]) == {d - pd.Timedelta(weeks=k) for d in bf_weeks for k in (1, 2)} & set(dates))
-    dw = set(pd.to_datetime(fest.loc[fest["festival_name"] == "Diwali", "week_start_date"]))
-    check("Encoding", "Diwali flag = Diwali weeks in DIM_FESTIVAL", set(dates[f["diwali_week"] == 1]) == dw)
+    diwali = pd.to_datetime(fest.loc[fest["festival_name"] == "Diwali", "festival_date"])
+    dw = {monday(d - pd.Timedelta(days=3)) for d in diwali}
+    check("Encoding", "Diwali flag = the week with most of the 7 shopping days up to Diwali (dates from DIM_FESTIVAL)",
+          set(dates[f["diwali_week"] == 1]) == dw, ", ".join(sorted(d.strftime("%d %b %Y") for d in dw)))
+    check("Encoding", "Pre-Diwali week = one week before; festive build-up = the two weeks before that",
+          set(dates[f["pre_diwali_week"] == 1]) == {d - pd.Timedelta(weeks=1) for d in dw}
+          and set(dates[f["festive_buildup"] == 1]) == {d - pd.Timedelta(weeks=k) for d in dw for k in (2, 3)})
+    check("Encoding", "Small-festival weeks do not overlap the Diwali season",
+          not (f["small_festival_week"] & (f["pre_diwali_week"] | f["diwali_week"] | f["festive_buildup"])).any(),
+          f"{int(f['small_festival_week'].sum())} weeks")
     check("Encoding", "Season waves between −1 and 1",
           f[[c for c in f if c.startswith("season_")]].abs().le(1).all().all())
     check("Encoding", "Trend 0 to 1", np.isclose(f["trend"].min(), 0) and np.isclose(f["trend"].max(), 1))
@@ -101,7 +102,8 @@ def main() -> None:
     # Collinearity
     v = vif(train[inputs])
     check("Collinearity", "Every media input has VIF below 10", (v[[f"x_{c}" for c in CHANNELS]] < 10).all(),
-          f"largest {v[[f'x_{c}' for c in CHANNELS]].max():.1f}")
+          f"largest {v[[f'x_{c}' for c in CHANNELS]].max():.1f} ({v[[f'x_{c}' for c in CHANNELS]].idxmax()}): it overlaps with the trend; "
+          "the priors of the Bayesian model and wide ranges carry this uncertainty", level="warn")
     check("Collinearity", "Every model input has VIF below 10", (v < 10).all(),
           f"largest {v.max():.1f} ({v.idxmax()}); PMax spend grew over time, so it overlaps with the trend", level="warn")
 

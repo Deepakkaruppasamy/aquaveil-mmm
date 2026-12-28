@@ -30,8 +30,8 @@ make test                # 25 unit tests (pytest), 9 of them for the features
 |---|---|---|
 | 1. Target | `net_sales`; scaled `y_scaled` = sales ÷ training mean (₹23.5 crore) | Positive, percent-like scale; contributions convert back to ₹ |
 | 2. Media | 9 media inputs: 8 channels and **PMax** (Google Performance Max), a **campaign type** that runs across many channels; `x_` = spend ÷ training maximum | Zero stays zero (needed for adstock and saturation). PMax is not a channel, so it is not joined with Shopping; it has its own spend, so it is an input of its own (insight 5) |
-| 3. Calendar | `trend` 0–1; three yearly season waves (sine and cosine) | Sales grow about 18% a year (insight 6); third wave gave the best validation MAPE |
-| 4. Events (from dates) | `black_friday_week`, `cyber_week`, `nov_buildup` (two weeks before), `diwali_week`; `christmas_week` kept for reference | Black Friday week ≈ 2.7×, Cyber Week ≈ 1.5×, build-up ≈ 1.2×, Diwali +11% on average, mostly from 2023 near the November sale (insights 2 and 8); dates, not week numbers, because 2020 has a week 53 |
+| 3. Calendar | `trend` 0–1; three yearly season waves (sine and cosine) | Sales grow 13–18% a year (insight 6); third wave gave the best validation MAPE |
+| 4. Events (from dates) | `pre_diwali_week` (the peak), `diwali_week` (most of the 7 shopping days up to Diwali), `festive_buildup` (the two weeks before), `small_festival_week` (Holi, Id-ul-Fitr, Raksha Bandhan, Onam, Ganesh Chaturthi, Pongal); `christmas_week` kept for reference | The Indian season ([note](../data/indian_season.md), insights 2 and 8); dates, not week numbers, because Diwali moves every year |
 | 5. Promotions | `promo_type` one-hot: percent_off, bundle, seasonal_sale, free_shipping (baseline none) | Marks the deep-discount weeks (insight 9; offer names are synthetic labels) |
 | 6. Controls | Discount rate (price driver); distribution %, stock-out days, competitor spend; COVID for reference; `z_` = z-score with training mean and SD | Price must be controlled; distribution and competitors are required by the use case (synthetic) |
 | 7. Brand activity | Share of days active per week for the two brands that join or leave; reference only | 3ddd8315 joins Mar 2021 (worsened validation); 200b4005 stops Mar 2024, 0.9% of sales, constant in training (insight 10) |
@@ -45,26 +45,26 @@ Adstock and saturation are **not** fixed here: the Bayesian model learns them. `
 
 Log sales, ridge regression, adstock and saturation; settings chosen on two earlier 12-week windows (validation), then the holdout forecast once. Features are **chosen on the validation MAPE**; the holdout MAPE is reported but not used to choose, so the MAPE test stays fair. This quick test uses the **sum** of Shopping and PMax: most brands moved their money from one to the other, and a ridge regression without priors cannot separate them (step 8).
 
-| Step | Validation MAPE | Holdout MAPE | Black Friday week error | Decision |
+| Step | Validation MAPE | Holdout MAPE | Pre-Diwali week error | Decision |
 |---|---|---|---|---|
-| 1 Base: trend, season, discount, online media | 12.1% | 8.2% | 49.5% | — |
-| 2 + Black Friday and Cyber Week | 10.6% | 8.8% | 15.6% | **Keep** |
-| 3 + November build-up | 9.5% | 8.7% | 13.8% | **Keep** |
-| 4 + third yearly season wave | 8.8% | 7.9% | 13.9% | **Keep** |
-| 5a + Diwali week | 8.5% | 7.9% | 13.9% | **Keep** |
-| 5b + Christmas week | 9.4% | 7.9% | 14.1% | Drop (reference) |
-| 5c + brand 3ddd8315 joining | 9.4% | 8.2% | 14.4% | Drop (reference) |
-| 5d + promotion type (one-hot) | 7.9% | 8.5% | 7.4% | **Keep** |
-| 5e + COVID stringency | 10.1% | 7.3% | 12.7% | Drop (reference) |
-| 5f + distribution, stock-outs, competitors | 9.1% | 8.3% | 14.6% | Use-case control |
-| 5g + offline media (TV, outdoor, sampling) | 9.5% | 6.5% | 12.4% | Use-case control |
-| **6 Selected set** (4 + Diwali + promotion type) | **7.9%** | **8.5%** | **7.3%** | Best forecast |
-| **7 Use-case set** (6 + distribution, stock-outs, competitors, offline media) | **9.2%** | **8.0%** | **7.1%** | **Input to Phase 5** (with Shopping and PMax as two inputs) |
-| 8 Set 7 with Shopping and PMax as two inputs | 14.4% | 8.8% | 13.3% | Weak spot of the quick test; the Bayesian model, which has priors, is checked in Phase 5 |
+| 1 base: trend, season, discount, online media | 7.9% | 6.6% | 25.6% | — |
+| 2 + pre-Diwali and Diwali week | 6.1% | 6.9% | 8.0% | **Keep** |
+| 3 + festive build-up | 5.3% | 7.1% | 7.8% | **Keep** |
+| 4 + third yearly season wave | 5.3% | 6.6% | 7.9% | **Keep** |
+| 5a + small festival weeks | 5.0% | 6.8% | 8.0% | **Keep** |
+| 5b + Christmas week | 5.5% | 6.7% | 7.9% | Drop (reference) |
+| 5c + brand 3ddd8315 joining | 7.7% | 8.1% | 8.2% | Drop (reference) |
+| 5d + promotion type (one-hot) | 4.6% | 8.0% | 7.3% | **Keep** |
+| 5e + COVID stringency | 10.0% | 8.0% | 7.6% | Drop (reference) |
+| 5f + distribution, stock-outs, competitors | 5.3% | 7.0% | 7.6% | Use-case control |
+| 5g + offline media (TV, outdoor, sampling) | 5.8% | 7.8% | 7.0% | Use-case control |
+| 6 selected set: 4 + small festivals + promotion type | 4.5% | 8.2% | 7.3% | Best forecast |
+| 7 use-case set: 6 + distribution, stock-outs, competitors, offline media | 5.0% | 9.4% | 6.2% | **Input to Phase 5** (with Shopping and PMax as two inputs) |
+| 8 use-case set with Shopping and PMax as two inputs | 11.1% | 12.5% | 7.6% | Weak spot of the quick test; the Bayesian model, which has priors, is checked in Phase 5 |
 
-The Black Friday flags matter most: the error on the peak week falls from 49.5% to 7%. Both final sets meet MAPE ≤ 10% on the validation and holdout weeks. The **use-case set** goes to the Bayesian model because the use case asks the model to account for distribution, competitor activity and all six channels; their effects get weak priors so they cannot take credit without evidence.
+The Diwali flags matter most: the error on the peak week falls from 25.6% to 8%. COVID stringency and the joining brand make the validation worse, as before. Both final sets meet MAPE ≤ 10% on the validation and holdout weeks. The **use-case set** goes to the Bayesian model because the use case asks the model to account for distribution, competitor activity and all six channels; their effects get weak priors so they cannot take credit without evidence.
 
-The earlier screening test (Phase 3, festival flags + December weeks) gave 9.8% validation and 6.5% holdout; the new features lower the validation MAPE to 7.9–9.2% while the holdout stays under 10%.
+These numbers are for the Indian-season data (28 Dec). On the Western-season data the same test gave 7.9% (set 6) and 9.2% (set 7) on validation.
 
 ## 3. Inputs for the Bayesian model (28)
 
@@ -72,19 +72,19 @@ The earlier screening test (Phase 3, festival flags + December weeks) gave 9.8% 
 |---|---|---|
 | Media (9) | `x_google_shopping`, `x_google_pmax` (campaign type), `x_meta_facebook`, `x_meta_instagram`, `x_google_search`, `x_google_display_video` (model); `x_tv`, `x_outdoor`, `x_sampling` (use-case, synthetic) | Adstock + saturation; positive effect |
 | Calendar (7) | `trend`, `season_sin/cos_1–3` | Baseline |
-| Events (4) | `black_friday_week`, `cyber_week`, `nov_buildup`, `diwali_week` | Baseline |
+| Events (4) | `pre_diwali_week`, `diwali_week`, `festive_buildup`, `small_festival_week` | Baseline |
 | Promotions (4) | `promo_percent_off`, `promo_bundle`, `promo_seasonal_sale`, `promo_free_shipping` | Controls |
 | Price and controls (4) | `z_discount_rate` (model); `z_distribution_pct`, `z_stockout_days`, `z_competitor_ad_spend` (use-case) | Controls, weak priors for the synthetic ones |
 
-Largest VIF among the media inputs: 9.4 (PMax), below 10. The trend is slightly above 10 (10.5), because PMax spend grew over time.
+Largest VIF among the media inputs: 10.5 (PMax), just above the limit of 10; the trend has 15.6. PMax spend grew over time, and without the large November peaks there is less to tell the two apart. The feature checks report this as a warning. The Bayesian model carries it as a wide range for PMax.
 
 ## 4. Checks
 
-`make check-features`: **23 checks: 21 passed, 2 warnings, 0 failed** (warnings: VIF of the trend; quick test with two inputs) — structure, encoding, event dates, scaling from training weeks only, leakage (changing the holdout does not change the scalers; no input computed from the week's own sales; no input constant in training; largest |r| with the target 0.76), VIF and the MAPE target. Details: [feature_checks.md](feature_checks.md). `make test`: 25 unit tests, 9 of them for the features (Black Friday dates, adstock, saturation, scaling).
+`make check-features`: **23 checks: 20 passed, 3 warnings, 0 failed** (warnings: VIF of PMax and of the trend; quick test with two inputs) — structure, encoding, event dates, scaling from training weeks only, leakage (changing the holdout does not change the scalers; no input computed from the week's own sales; no input constant in training; largest |r| with the target 0.78), VIF and the MAPE target. Details: [feature_checks.md](feature_checks.md). `make test`: 25 unit tests, 9 of them for the features (Diwali dates, adstock, saturation, scaling).
 
 ## 5. Limits
 
 - 7.9–9.2% is a **screening** MAPE with ridge regression; the real test is the Bayesian model in Phase 5.
 - Offline channels, distribution, stock-outs, competitors and promotion type are synthetic; their effects are assumptions.
 - One shared adstock and saturation setting is used in the screening test; the Bayesian model learns them per channel.
-- The holdout has no sale weeks, so the MAPE test checks normal weeks; peak-week accuracy is reported separately (Black Friday week error 7%).
+- The holdout has no sale weeks, so the MAPE test checks normal weeks; peak-week accuracy is reported separately (Pre-Diwali week error 7%).

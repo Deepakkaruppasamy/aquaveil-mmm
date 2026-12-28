@@ -2,8 +2,9 @@
 
 Decisions come from the EDA (docs/eda/eda_findings.md):
   * a third yearly season wave (season_sin_3, season_cos_3): best validation MAPE in the screening test
-  * events from dates (not week numbers; 2020 has a week 53): Black Friday week, Cyber Week,
-    November build-up (the two weeks before Black Friday week), Diwali week, Christmas week
+  * events from dates (Diwali moves every year): the week before Diwali (the peak), Diwali week, the festive build-up
+    (the two weeks before that) and the weeks of small festivals (Holi, Id-ul-Fitr, Raksha Bandhan, Onam, Ganesh
+    Chaturthi, Pongal) from src/data/indian_season.py; Christmas week
   * brand activity: share of days in the week that a brand joining or leaving had data
     (3ddd8315 joins in March 2021, 200b4005 stops in March 2024)
   * promotion type one-hot encoded ("none" is the baseline)
@@ -19,7 +20,6 @@ Output: data/processed/<dataset>/features/ (features.csv, train.csv, holdout.csv
 """
 import json
 import sys
-from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -27,6 +27,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "data"))
 from common import BRAND, DATASETS, PROCESSED, RAW  # noqa: E402
+from indian_season import festive_calendar, monday  # noqa: E402
 
 OUT = PROCESSED / "features"
 DOCS = Path(__file__).resolve().parents[2] / "docs" / "features"
@@ -38,33 +39,15 @@ DROPPED = {"cpi": "moves with the trend (VIF)", "unemployment": "moves with the 
            "confidence": "moves with the trend (VIF); holdout outside training range",
            "interest_rate": "moves with the trend (VIF)", "retail_sales": "synthetic, weak link; not needed",
            "fuel_price": "weak link to sales", "avg_unit_value": "computed from the week's own sales (leakage)",
-           "festival_flag": "replaced by Diwali, Christmas and sale-week flags"}
+           "festival_flag": "replaced by the Diwali and small-festival flags"}
 PROMOS = ["percent_off", "bundle", "seasonal_sale", "free_shipping"]
 STEP_BRANDS = ["3ddd8315", "200b4005"]
 
 
-def black_friday(year: int) -> date:
-    """Day after the 4th Thursday of November."""
-    d = date(year, 11, 1)
-    first_thu = d + timedelta(days=(3 - d.weekday()) % 7)
-    return first_thu + timedelta(days=21 + 1)
-
-
-def monday(d) -> pd.Timestamp:
-    d = pd.Timestamp(d)
-    return d - pd.Timedelta(days=d.weekday())
-
-
 def event_flags(dates: pd.Series, festivals: pd.DataFrame, weeks: pd.DataFrame) -> pd.DataFrame:
-    years = range(dates.min().year, dates.max().year + 1)
-    bf = {monday(black_friday(y)) for y in years}
-    out = pd.DataFrame(index=dates.index)
-    out["black_friday_week"] = dates.isin(bf).astype(int)
-    out["cyber_week"] = dates.isin({d + pd.Timedelta(weeks=1) for d in bf}).astype(int)
-    out["nov_buildup"] = dates.isin({d - pd.Timedelta(weeks=k) for d in bf for k in (1, 2)}).astype(int)
+    out = festive_calendar(dates).set_index(dates.index)[["pre_diwali_week", "diwali_week", "festive_buildup", "small_festival_week"]]
     fw = festivals.merge(weeks[["week_id", "week_start_date"]], on="week_id")
-    for name, col in [("Diwali", "diwali_week"), ("Christmas Day", "christmas_week")]:
-        out[col] = dates.isin(set(fw.loc[fw["festival_name"] == name, "week_start_date"])).astype(int)
+    out["christmas_week"] = dates.isin(set(fw.loc[fw["festival_name"] == "Christmas Day", "week_start_date"])).astype(int)
     return out
 
 
@@ -142,10 +125,10 @@ DICTIONARY = (
     + [("trend", "calendar", "model", "0–1", "Week number ÷ 181: growth not explained by ads")]
     + [(f"season_{f}_{k}", "calendar", "model", "none (−1 to 1)", f"Yearly season wave {k} (sine/cosine of week of year)")
        for k in (1, 2, 3) for f in ("sin", "cos")]
-    + [("black_friday_week", "event", "model", "0/1", "Week containing Black Friday (≈ 2.7× normal sales)"),
-       ("cyber_week", "event", "model", "0/1", "Week after Black Friday week (≈ 1.5×)"),
-       ("nov_buildup", "event", "model", "0/1", "Two weeks before Black Friday week (≈ 1.2×)"),
-       ("diwali_week", "event", "model", "0/1", "Diwali week (+11%)"),
+    + [("pre_diwali_week", "event", "model", "0/1", "Week before Diwali week: the sales peak of the year (≈ 1.5× a usual week)"),
+       ("diwali_week", "event", "model", "0/1", "Week with most of the 7 shopping days up to Diwali (≈ 1.2×)"),
+       ("festive_buildup", "event", "model", "0/1", "Two weeks before the pre-Diwali week"),
+       ("small_festival_week", "event", "model", "0/1", "Holi, Id-ul-Fitr, Raksha Bandhan, Onam, Ganesh Chaturthi or Pongal, outside the Diwali season (+3–9%)"),
        ("christmas_week", "event", "reference", "0/1", "Christmas week; worsened the validation MAPE"),
        ("brand_3ddd8315_active", "brand", "reference", "share of days 0–1", "Brand joining in March 2021; worsened the validation MAPE"),
        ("brand_200b4005_active", "brand", "reference", "share of days 0–1",

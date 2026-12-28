@@ -129,3 +129,18 @@ def test_saved_baselines_give_the_reported_forecast():
         model = joblib.load(path)
         pred = model.predict(X.iloc[n:]) + B.level(model, X.iloc[:n], y.iloc[:n])
         assert abs(B.accuracy_table(y.iloc[n:], pred)["MAPE_%"] - table[B.NAMES[kind]]) < 0.01
+
+
+def test_macro_test_uses_all_macro_factors_and_no_test_weeks_for_scaling():
+    import macro_test as M
+    Z = M.macro_inputs(170)
+    assert len(M.MACRO) == 7 and Z.shape == (182, 7) and not Z.isna().any().any()
+    assert np.allclose(Z[:170].mean(), 0) and np.allclose(Z[:170].std(), 1)      # scaled with the training weeks only
+    assert not set(M.MACRO) & set(C.CONTROLS)                                     # the final model does not use them
+
+
+def test_vif_is_one_for_unrelated_inputs():
+    import macro_test as M
+    x = np.random.default_rng(0).normal(size=(4000, 2))
+    d = pd.DataFrame({"a": x[:, 0], "b": x[:, 1]})
+    assert np.allclose(M.vif(d), 1, atol=0.01) and M.vif(d.assign(c=d["a"] + 0.1 * d["b"] + 0.01 * np.random.default_rng(1).normal(size=4000)))["a"] > 100

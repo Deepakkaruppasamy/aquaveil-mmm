@@ -87,6 +87,8 @@ Outdoor* 0.6, TV* 0.4 and Sampling* 0.2 are synthetic and are not findings. Medi
 - **Planning range.** Response curves are reliable only near the spend levels seen in training; the planner should limit changes to about ±50% per channel.
 - **Refit** when 12 or more new weeks arrive, or when a new lift test is run.
 
+**Macro factors** (inflation, unemployment, confidence, interest rate, retail sales, fuel, COVID) are not in the model. They do not clearly improve the forecast and overlap with the trend: `macro_test.md`.
+
 ## Reproduce
 
 ```bash

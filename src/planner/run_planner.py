@@ -146,6 +146,7 @@ def main() -> None:
               "- **PMax is the least certain part.** In the recovery test, its ROI came out at about half of the true value, so a cut in PMax should be tested first. `fixed=[\"google_pmax\"]` keeps it unchanged.",
               "- **Shopping, PMax and Facebook change places** when the model's starting assumptions change (`docs/model/prior_sensitivity.csv`), and the split changes with them.",
               "- **TV, Outdoor and Sampling** are synthetic. Do not use their results for a real budget.",
+              "- **Most of the gain comes from Shopping.** Its ROI is high and depends on our starting assumptions and on the size we set for the Diwali peak (`docs/data/indian_season.md`). The 99% is the chance *if the model is right*. Test Shopping with a lift test before moving money.",
               "- **Limits of the plan:** the timing of each input stays as in the last 52 weeks (so Diwali moves by some days), budgets are limited to 50–150% of the current one, and prices, promotions and competitors are assumed to stay the same.",
               "", "## Files", "", "| File | What it has |", "|---|---|", "| `recommended_plan.csv` | Spend and sales of each media input, current and recommended |",
               "| `weekly_plan.csv` | The recommended plan week by week, in rupees |",

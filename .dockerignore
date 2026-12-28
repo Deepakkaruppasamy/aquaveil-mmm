@@ -1,4 +1,4 @@
-# Docker gets only what the image needs. Everything else (data, notebooks, the 75 MB model) stays out.
+# Docker gets only what the image needs. Everything else (data, notebooks, the 82 MB model) stays out.
 *
 !api
 !dashboard
@@ -10,3 +10,6 @@
 !docs/model/holdout_forecast.csv
 **/__pycache__
 **/*.md
+dashboard/node_modules
+dashboard/.next
+dashboard/out

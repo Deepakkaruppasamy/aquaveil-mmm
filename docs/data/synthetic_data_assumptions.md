@@ -4,7 +4,7 @@ The Conjura dataset has no offline media, distribution, competitor, list price, 
 
 ## Rules
 
-1. **Real sales are never changed.** `net_sales`, `orders`, `units`, `gross_sales` and all online media stay exactly as Conjura recorded them.
+1. **The synthetic data step does not change sales.** `net_sales`, `orders`, `units`, `gross_sales` and all online media come from Conjura. Since 28 December their **season** is adjusted to India in a separate step ([indian_season.md](indian_season.md)); the original weekly values are kept.
 2. **Synthetic drivers cannot copy real sales, except TV (rule 7).** Campaign timing is random; nothing follows the real sales trend, the retail season, festivals or real high-demand weeks. Any part of the distribution series that lines up with the trend or the yearly season by chance is removed, and any synthetic series whose |correlation| with net sales, trend, festival weeks or the season terms reaches 0.25 is drawn again. `validate_data.py` fails at 0.3 (largest now: 0.24, generated retail sales vs trend). Each zone gets its own series. The outlet split is not a model driver (it only divides real sales) and follows the real rise of quick-commerce, so it is not part of this check; its own checks are that the shares add up to 1 and the outlet sales to the real total.
    *Why:* a first version followed the retail season and a growth trend; synthetic distribution then correlated 0.74 with real sales, and synthetic TV 0.29. The model would have credited made-up data with real sales.
 3. **Kept separate.** Generated files are in `data/synthetic/`; real tables in `data/interim/`. `data/processed/tables/` combines both. Offline rows in `fact_media` are recognised through `dim_channel.media_type = Offline`.

@@ -32,12 +32,12 @@ SEASON = ["season_sin_1", "season_cos_1", "season_sin_2", "season_cos_2"]   # th
 # Cumulative steps: (name, extra columns, media channels)
 STEPS = [
     ("1 base: trend, season, discount, online media", [], ONLINE),
-    ("2 + Black Friday and Cyber Week", ["black_friday_week", "cyber_week"], ONLINE),
-    ("3 + November build-up", ["nov_buildup"], ONLINE),
+    ("2 + pre-Diwali and Diwali week", ["pre_diwali_week", "diwali_week"], ONLINE),
+    ("3 + festive build-up", ["festive_buildup"], ONLINE),
     ("4 + third yearly season wave", ["season_sin_3", "season_cos_3"], ONLINE),
 ]
 TESTS = [   # each tested on top of step 4
-    ("5a + Diwali week", ["diwali_week"], ONLINE),
+    ("5a + small festival weeks", ["small_festival_week"], ONLINE),
     ("5b + Christmas week", ["christmas_week"], ONLINE),
     ("5c + brand 3ddd8315 joining", ["brand_3ddd8315_active"], ONLINE),
     ("5d + promotion type (one-hot)", ["promo_percent_off", "promo_bundle", "promo_seasonal_sale", "promo_free_shipping"], ONLINE),
@@ -47,7 +47,7 @@ TESTS = [   # each tested on top of step 4
 ]
 
 # Kept after the tests above (they lower the validation MAPE)
-SELECTED = ["diwali_week", "promo_percent_off", "promo_bundle", "promo_seasonal_sale", "promo_free_shipping"]
+SELECTED = ["small_festival_week", "promo_percent_off", "promo_bundle", "promo_seasonal_sale", "promo_free_shipping"]
 # Required by the use case (distribution, competitor activity); kept in the Bayesian model with weak priors
 USE_CASE_CONTROLS = ["z_distribution_pct", "z_stockout_days", "z_competitor_ad_spend"]
 
@@ -88,7 +88,7 @@ def evaluate(f: pd.DataFrame, extra: list, channels: list) -> tuple:
     b = ridge(X[: n - HOLDOUT], y[: n - HOLDOUT], lam)
     pred = np.exp(X @ b)
     train_fit = mape(pred[: n - HOLDOUT], actual[: n - HOLDOUT])
-    peak = f["black_friday_week"].to_numpy()[: n - HOLDOUT] == 1
+    peak = f["pre_diwali_week"].to_numpy()[: n - HOLDOUT] == 1
     peak_err = mape(pred[: n - HOLDOUT][peak], actual[: n - HOLDOUT][peak])
     return round(score, 1), round(mape(pred[n - HOLDOUT:], actual[n - HOLDOUT:]), 1), round(train_fit, 1), \
         round(peak_err, 1), decay, half, lam
@@ -106,13 +106,13 @@ def main() -> None:
     for name, cols, ch in TESTS:
         rows.append([name, *evaluate(f, base + cols, ch)])
     final = base + SELECTED
-    rows.append(["6 selected set: 4 + Diwali week + promotion type", *evaluate(f, final, ONLINE)])
+    rows.append(["6 selected set: 4 + small festivals + promotion type", *evaluate(f, final, ONLINE)])
     rows.append(["7 use-case set: 6 + distribution, stock-outs, competitors, offline media",
                  *evaluate(f, final + USE_CASE_CONTROLS, ONLINE + OFFLINE)])
     rows.append(["8 use-case set with Shopping and PMax as two inputs",
                  *evaluate(f, final + USE_CASE_CONTROLS, SEPARATE + ONLINE[1:] + OFFLINE)])
     table = pd.DataFrame(rows, columns=["features", "validation_mape", "holdout_mape", "train_fit_mape",
-                                        "black_friday_week_error", "decay", "half", "ridge"])
+                                        "pre_diwali_week_error", "decay", "half", "ridge"])
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(REPORT, index=False)
     print(table.to_string(index=False))

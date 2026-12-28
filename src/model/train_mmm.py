@@ -108,7 +108,7 @@ def build(X_train: pd.DataFrame, y_train: pd.Series | None = None, calibrate: bo
 def residual_level(residual: np.ndarray, festive: np.ndarray, weeks: int = LEVEL_CORRECTION_WEEKS,
                    skip_festive: bool = LEVEL_SKIP_FESTIVE, stat: str = LEVEL_STAT) -> float:
     """Level correction from training-week misses (actual − fitted, ₹): mean (or median) of the last `weeks` weeks,
-    leaving out festive weeks (sale and Diwali weeks, which the model fits less well) when skip_festive."""
+    leaving out festive weeks (which the model fits less well) when skip_festive."""
     if not weeks:
         return 0.0
     r = residual[~festive] if skip_festive else residual
@@ -117,7 +117,7 @@ def residual_level(residual: np.ndarray, festive: np.ndarray, weeks: int = LEVEL
 
 
 def festive_weeks(X: pd.DataFrame) -> np.ndarray:
-    """True for weeks flagged as Black Friday, Cyber week, November build-up or Diwali."""
+    """True for weeks flagged as Diwali season or small festival."""
     return (X[EVENTS] != 0).any(axis=1).to_numpy()
 
 

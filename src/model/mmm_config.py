@@ -28,7 +28,7 @@ LABEL = {"google_shopping": "Shopping", "google_pmax": "PMax (campaign)", "meta_
 
 # Controls (already prepared in Phase 4)
 CALENDAR = ["trend", "season_sin_1", "season_cos_1", "season_sin_2", "season_cos_2", "season_sin_3", "season_cos_3"]
-EVENTS = ["black_friday_week", "cyber_week", "nov_buildup", "diwali_week"]
+EVENTS = ["pre_diwali_week", "diwali_week", "festive_buildup", "small_festival_week"]
 PROMOS = ["promo_percent_off", "promo_bundle", "promo_seasonal_sale", "promo_free_shipping"]
 PRICE = ["z_discount_rate"]
 USE_CASE_CONTROLS = ["z_distribution_pct", "z_stockout_days", "z_competitor_ad_spend"]   # synthetic
@@ -64,16 +64,16 @@ TIME_VARYING_INTERCEPT = False   # let the baseline change smoothly over time
 # (hinge features max(0, t - knot)); each slope change has a Normal(0, CP_SIGMA) prior, so the trend bends only
 # where the data needs it. Knots are spread evenly over the first CP_RANGE of the training weeks (never in the
 # last weeks, so the forecast does not follow a short-lived jump). Chosen on validation windows: make select-model.
-TREND_CHANGEPOINTS = 0
+TREND_CHANGEPOINTS = 4
 CP_SIGMA = 0.3
-CP_RANGE = 0.8
+CP_RANGE = 0.9
 
 # Level correction (forecast only): shift a forecast by the model's typical (median) miss over the last
-# LEVEL_CORRECTION_WEEKS non-festive training weeks, so a recent change in the sales level is carried forward (like a
+# LEVEL_CORRECTION_WEEKS training weeks, so a recent change in the sales level is carried forward (like a
 # naive forecast does). It changes only the forecast, not the channel contributions or ROI. 0 = off.
 # Chosen on 5 validation windows: make select-model (step 4).
-LEVEL_CORRECTION_WEEKS = 8
-# Leave festive weeks (Black Friday, Cyber week, November build-up, Diwali) out of the level correction: the model fits
-# them less well, and their misses pushed the forecast after the festive season too high (Jan-Mar 2023 window).
-LEVEL_SKIP_FESTIVE = True
+LEVEL_CORRECTION_WEEKS = 4
+# Leave festive weeks (Diwali season and small festivals) out of the level correction: the model fits
+# them less well. On the Indian-season data this made no clear difference (8.0% against 8.1%), so all weeks are used.
+LEVEL_SKIP_FESTIVE = False
 LEVEL_STAT = "median"   # median of the misses: one odd week cannot move the correction much

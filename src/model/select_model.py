@@ -9,7 +9,7 @@ Step 1 (trend): straight line vs trend changepoints, with ROI prior 3.0 and lift
 Step 2 (ROI prior strength): 1.5 / 3.0 / 5.0 with the chosen trend, with and without lift calibration.
 Step 3 (level correction, forecast only): each trend option's forecast shifted by its average miss over the last
 4, 8 or 12 training weeks. This changes only the forecast; channel contributions and ROI stay the same.
-Step 4 (level correction and festive weeks): with the straight-line trend, no correction or the correction over 8
+Step 4 (level correction and festive weeks): with the chosen trend, no correction or the correction over 4, 8
 or 12 weeks, with or without festive weeks, using the mean or the median miss. Judged on 5 windows (training ends
 72, 60, 48, 36 and 24 weeks before the end), because two of them start right after the festive season.
 
@@ -39,8 +39,8 @@ TREND = [("1 trend", "straight-line trend", 3.0, True, 0, CP_SIGMA, CP_RANGE),
          ("1 trend", "8 changepoints, sigma 0.1, up to 80%", 3.0, True, 8, 0.1, 0.8),
          ("1 trend", "8 changepoints, sigma 0.3, up to 80%", 3.0, True, 8, 0.3, 0.8),
          ("1 trend", "8 changepoints, sigma 0.3, up to 90%", 3.0, True, 8, 0.3, 0.9)]
-LEVEL = [("4 festive", "straight-line trend", 3.0, True, 0, CP_SIGMA, CP_RANGE)]
-LEVEL_VARIANTS = [(0, False, "mean")] + [(w, skip, stat) for w in (8, 12) for skip in (False, True)
+LEVEL = [("4 festive", "chosen trend", 3.0, True, TREND_CHANGEPOINTS, CP_SIGMA, CP_RANGE)]
+LEVEL_VARIANTS = [(0, False, "mean")] + [(w, skip, stat) for w in (4, 8, 12) for skip in (False, True)
                                           for stat in ("mean", "median")]
 WINDOWS_5 = (72, 60, 48, 36, 24)   # step 4 uses 5 windows: the festive question needs windows after Nov-Dec
 ROI = [("2 ROI prior", f"ROI prior {r}{'' if cal else ', no lift calibration'}", r, cal,

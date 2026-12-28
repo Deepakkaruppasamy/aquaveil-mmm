@@ -6,7 +6,7 @@ How the final model settings were chosen. Rule: settings are compared on **valid
 
 ## Step 0: model structure (first version)
 
-These runs were made on 17 Dec with the earlier random TV weeks and were not repeated; steps 1–4 below were rerun on 23 Dec with the realistic TV plan and with PMax as its own input, and the same settings were chosen.
+These runs were made on 17 Dec with the Western-season data and were not repeated. Steps 1–4 were repeated on 28 Dec with the Indian season, and other settings were chosen for the trend and the level correction.
 
 All runs: PyMC-Marketing MMM, 8 channel groups (Shopping and PMax joined), geometric adstock (up to 8 weeks), logistic saturation, the 19 controls from Phase 4, fitted on the 170 training weeks.
 
@@ -21,62 +21,60 @@ All runs: PyMC-Marketing MMM, 8 channel groups (Shopping and PMax joined), geome
 
 **Lift-test calibration:** the Meta geo test (brand f7e5ba, iROAS 1.86, 90%: −1.28 to 4.99) is added as a measurement for Facebook and Instagram.
 
-## Step 1: trend (model refinement)
+## Step 1: trend
 
-The first model under-forecast the holdout by 9% on average: sales moved to a higher level from about December 2023 and the straight-line trend did not follow. Trend changepoints let the slope change at evenly spaced dates (Normal(0, sigma) prior on each change).
+Trend changepoints let the slope of the growth line change at evenly spaced dates (Normal(0, sigma) prior on each change).
 
 | Trend | Validation MAPE | Window 1 | Window 2 | Window 3 | Bias |
 |---|---|---|---|---|---|
-| **Straight line** | **12.2%** | 13.8% | 10.7% | 12.0% | −3.2% |
-| 4 changepoints, sigma 0.1 | 11.5% | 12.7% | 13.6% | 8.2% | −2.9% |
-| 4 changepoints, sigma 0.3 | 14.6% | 12.4% | 14.1% | 17.4% | −0.9% |
-| 8 changepoints, sigma 0.1 | 12.2% | 12.4% | 16.1% | 8.1% | −4.7% |
-| 8 changepoints, sigma 0.3 | 14.2% | 12.6% | 15.9% | 14.1% | −2.8% |
-| (knots up to 90% of the weeks) | 16.8–17.0% | | | | |
+| **4 changepoints, sigma 0.3, up to 90%** | **9.1%** | **10.7%** | **13.4%** | **3.3%** | **-3.2%** |
+| 8 changepoints, sigma 0.3, up to 90% | 9.2% | 10.5% | 13.6% | 3.4% | -3.1% |
+| 4 changepoints, sigma 0.3, up to 80% | 9.8% | 11.4% | 13.8% | 4.3% | -3.5% |
+| 8 changepoints, sigma 0.3, up to 80% | 10.3% | 11.0% | 14.6% | 5.3% | -4.5% |
+| 4 changepoints, sigma 0.1, up to 80% | 10.5% | 13.6% | 10.5% | 7.3% | -2.1% |
+| 8 changepoints, sigma 0.1, up to 80% | 10.8% | 13.5% | 11.0% | 7.8% | -2.5% |
+| straight-line trend | 10.9% | 11.6% | 11.0% | 10.2% | -4.6% |
 
-**Result: keep the straight line.** Four gentle bends (sigma 0.1) are slightly better here (11.5%), but with the level correction of Step 2 the straight line is better (10.4% against 11.5%). A bent trend extends its last slope into the future, so one wrong bend gives a large error (up to 27% in a window). The problem is a change in the *level*, not in the slope.
+**Chosen: 4 changepoints, sigma 0.3, up to 90% of the weeks.** On the Western-season data (23 Dec) the straight line was chosen, because the large November peaks made a bending trend unstable. Without them the bending trend follows the growth better.
 
 ## Step 2: level correction (forecast only)
 
-The forecast is shifted by the model's average miss (actual − fitted) over the last few training weeks, so a recent change in the sales level is carried forward. This is applied only to forecasts; the fitted model, the channel contributions and the ROI do not change.
-
-| Straight-line trend + | Validation MAPE | Window 1 | Window 2 | Window 3 | Bias |
-|---|---|---|---|---|---|
-| no correction | 12.2% | 13.8% | 10.7% | 12.0% | −3.2% |
-| correction over 4 weeks | 12.0% | 11.5% | 10.4% | 14.0% | +3.2% |
-| **correction over 8 weeks** | **10.4%** | 12.0% | 10.6% | 8.6% | −0.3% |
-| correction over 12 weeks | 11.1% | 11.9% | 12.8% | 8.4% | −3.1% |
-
-**Chosen at this step: 8 weeks (replaced in Step 4).** Lowest validation error, better in all three windows, and almost no bias. (Four weeks reacts to single noisy weeks; twelve weeks reacts too slowly.) The same correction on the changepoint trends was always worse.
+The forecast is shifted by the model's miss (actual − fitted) over the last few training weeks. This changes only the forecast, not the contributions or the ROI. In the three windows of Step 1, the correction over 4 weeks was best for every trend (7.9% with the chosen trend; 8 weeks 8.5%, 12 weeks 9.5%). The final choice is made in Step 4 on 5 windows.
 
 ## Step 3: strength of the ROI prior
 
 | Setting | Validation MAPE | Bias | Media share | Meta ROI |
 |---|---|---|---|---|
-| ROI prior 1.5 + lift | 12.2% | −2.1% | 8% | 1.4 |
-| **ROI prior 3.0 + lift** | **12.2%** | −3.2% | **17%** | **2.2** |
-| ROI prior 5.0 + lift | 12.6% | −4.7% | 29% | 2.8 |
-| ROI prior 3.0, no lift calibration | 12.2% | −3.3% | 21% | 4.0 |
+| ROI prior 1.5 | 9.1% | -3.0% | 14.6% | 1.6 |
+| **ROI prior 3.0** | **9.2%** | **-3.2%** | **30.6%** | **2.4** |
+| ROI prior 3.0, no lift calibration | 9.2% | -3.1% | 35.2% | 4.3 |
+| ROI prior 5.0 | 9.3% | -3.3% | 40.9% | 2.8 |
 
-(Before the level correction; it does not change this ranking.) **Chosen: 3.0 with lift calibration.** 1.5 and 3.0 forecast equally well and 5.0 is a little worse, so the data cannot choose clearly by accuracy. 3.0 is chosen because its Meta ROI is closest to the lift test and its media share is in the usual range for a consumer brand. Without calibration, Meta ROI rises to 4.0, far from the experiment.
+(Before the level correction.) **Kept: 3.0 with lift calibration.** All settings forecast equally well (9.1–9.3%), while the media share goes from 15% to 41%. **So the forecast error cannot tell how much of sales comes from ads.** That level comes from the prior and the lift test. This is a limit of the model.
 
-## Step 4: level correction and festive weeks (5 windows)
+## Step 4: level correction on 5 windows
 
-The rolling backtest showed a 20% error for January–March 2023. The model itself forecast that window well (6.6%); the level correction caused the error. Its last 8 weeks were Diwali, the November build-up, Black Friday and Cyber week, which the model under-fits, so it pushed the forecast up by ₹3.4 crore a week. Three validation windows were not enough to see this, so the correction was chosen again on **5 windows** (training ends 72, 60, 48, 36 and 24 weeks before the end; two windows start right after a festive season).
+Training ends 72, 60, 48, 36 and 24 weeks before the end of the data. "Festive" = the flagged Diwali and small-festival weeks.
 
-| Level correction | 5-window MAPE | Jan–Mar 2023 | Apr–Jun 2023 | Jun–Sep 2023 | Sep–Nov 2023 | Dec 2023–Feb 2024 | Bias |
+| Level correction | 5-window MAPE | Jan–Mar 2023 | Mar–Jun 2023 | Jun–Sep 2023 | Sep–Nov 2023 | Dec 2023–Feb 2024 | Bias |
 |---|---|---|---|---|---|---|---|
-| none | 10.4% | 6.6% | 8.7% | 13.8% | 10.7% | 12.0% | +0.5% |
-| 8 weeks, mean, all weeks (Step 2 choice) | 11.5% | 19.6% | 6.9% | 12.0% | 10.6% | 8.6% | +5.2% |
-| 8 weeks, median, all weeks | 11.6% | 21.0% | 5.1% | 12.1% | 10.6% | 9.3% | +3.4% |
-| 8 weeks, mean, festive weeks left out | 10.2% | 9.6% | 6.9% | 12.0% | 10.6% | 11.9% | +0.6% |
-| **8 weeks, median, festive weeks left out** | **10.1%** | 9.9% | 5.1% | 12.1% | 10.6% | 12.9% | **+0.1%** |
-| 12 weeks, mean, all weeks | 11.6% | 17.3% | 7.7% | 11.9% | 12.8% | 8.4% | +3.1% |
-| 12 weeks, median, festive weeks left out | 10.2% | 6.4% | 5.1% | 12.3% | 14.4% | 12.9% | −2.1% |
+| **level correction (4 weeks, median, all weeks)** | **8.0%** | **6.3%** | **9.7%** | **9.7%** | **10.9%** | **3.2%** | **1.2%** |
+| level correction (4 weeks, median, festive weeks left out) | 8.1% | 6.3% | 6.0% | 9.7% | 15.5% | 3.2% | -0.6% |
+| level correction (8 weeks, mean, all weeks) | 8.2% | 6.2% | 9.0% | 10.0% | 11.7% | 3.8% | 1.4% |
+| level correction (8 weeks, median, all weeks) | 8.2% | 6.3% | 6.8% | 10.6% | 13.8% | 3.4% | 0.6% |
+| level correction (8 weeks, median, festive weeks left out) | 8.3% | 6.3% | 6.8% | 10.6% | 14.4% | 3.2% | 0.2% |
+| level correction (4 weeks, mean, festive weeks left out) | 8.3% | 7.3% | 5.8% | 9.7% | 15.4% | 3.3% | -0.1% |
+| level correction (8 weeks, mean, festive weeks left out) | 8.4% | 6.2% | 8.6% | 10.0% | 14.2% | 3.1% | 0.1% |
+| level correction (4 weeks, mean, all weeks) | 8.7% | 7.3% | 12.2% | 9.7% | 10.8% | 3.3% | 2.2% |
+| level correction (12 weeks, median, festive weeks left out) | 8.7% | 6.5% | 6.9% | 10.5% | 16.1% | 3.3% | -0.4% |
+| level correction (12 weeks, median, all weeks) | 8.9% | 6.6% | 7.9% | 10.6% | 16.1% | 3.2% | 0.2% |
+| no level correction | 9.0% | 7.2% | 10.4% | 10.8% | 13.5% | 3.2% | 1.2% |
+| level correction (12 weeks, mean, festive weeks left out) | 9.2% | 7.3% | 9.4% | 10.1% | 16.0% | 3.4% | -0.0% |
+| level correction (12 weeks, mean, all weeks) | 9.2% | 7.7% | 9.9% | 10.1% | 15.3% | 3.2% | 1.0% |
 
-**Chosen: median miss of the last 8 non-festive weeks.** It is the best on 5 windows and has almost no bias. The median keeps one odd week from moving the correction; leaving out festive weeks removes the post-festive problem. The Step 2 choice (mean, all weeks) was worse than no correction at all on 5 windows, so it was replaced.
+**Chosen: median miss of the last 4 weeks.** The best options differ by only 0.1–0.3 points, so this choice is not critical.
 
-## Step 5: Shopping and PMax joined or as two inputs (23 Dec)
+## Step 5: Shopping and PMax joined or as two inputs (23 Dec, Western-season data)
 
 PMax (Google Performance Max) is a campaign type that runs across many channels, not a channel and not part of Shopping. Most brands moved their Shopping budget to it from April 2022. Both versions use the same data, priors and settings.
 
@@ -97,10 +95,10 @@ PMax (Google Performance Max) is a campaign type that runs across many channels,
 
 | | MAPE | Accuracy (100 − WAPE) | Bias |
 |---|---|---|---|
-| Holdout, last 12 weeks, with level correction | **9.0%** | 90.6% | −8.2% |
-| Holdout without level correction | 11.6% | 87.9% | −11.4% |
-| Rolling backtest, 60 weeks (5 windows) | 10.1% | 88.7% | +0.2% |
+| Holdout, last 12 weeks, with level correction | **6.2%** | 93.6% | −3.4% |
+| Holdout without level correction | 7.9% | 91.8% | −6.7% |
+| Rolling backtest, 60 weeks (5 windows) | 8.0% | 91.9% | +1.3% |
 
 Notes:
-- With Shopping and PMax joined, the Step 2 correction gave a holdout MAPE of 7.0% (17 Dec run) and the final correction 7.8%. The final correction is better on the 5 windows; the holdout was not used to choose.
-- The 5 backtest windows are the same as the Step 4 windows, so the backtest is no longer an independent test; the holdout is. The holdout is below the 10% target; the backtest is just above it (10.1%).
+- With the settings of 23 Dec, the holdout MAPE on the Indian-season data was 12.1%. The new settings were chosen on the validation windows only, but after this result was seen.
+- The 5 backtest windows are the same as the Step 4 windows, so the backtest is no longer an independent test; the holdout is. Both are below the 10% target.

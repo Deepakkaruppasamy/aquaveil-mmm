@@ -14,7 +14,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "eda"))
-from run_eda import CHANNELS, CR, SPEND, load  # noqa: E402
+from run_eda import CHANNELS, CR, PEAKS, SPEND, load  # noqa: E402
 
 TABLES, MODEL, PLANNER = ROOT / "docs/eda/tables", ROOT / "docs/model", ROOT / "docs/planner"
 OUT = ROOT / "dashboard" / "data" / "insights.json"
@@ -82,6 +82,8 @@ def main() -> None:
         "weekly": {"date": m["date"].dt.strftime("%Y-%m-%d").tolist(), "sales": (m["net_sales"] / CR).round(2).tolist()},
         "agency_claims": records(read("01_agency_claims")),
         "seasonality": seasonality(m),
+        "diwali_peaks": [{"week": f"{r.date:%Y-%m-%d}", "times_normal": round(r.sales_index, 3), "week_of_year": (r.date.dayofyear - 1) // 7 + 1}
+                         for r in m[m["date"].isin(PEAKS)].itertuples()],
         "carry_over": {c: read("03_carry_over")[c].tolist() for c in read("03_carry_over")},
         "saturation": records(read("04_sales_by_spend_quintile")),
         "budget_split": {"years": list(split.columns), "rows": {k: v.tolist() for k, v in split.iterrows()}},

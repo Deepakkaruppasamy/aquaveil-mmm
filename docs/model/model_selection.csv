@@ -1,42 +1,46 @@
 step,setting,validation_mape,window_1_mape,window_2_mape,window_3_mape,bias_%,media_share_%,meta_roi,max_rhat,window_4_mape,window_5_mape
-1 trend,straight-line trend,12.16,13.76,10.68,12.03,-3.19,17.41,2.21,1.01,,
-3 level,straight-line trend + level correction (4 weeks),11.99,11.53,10.45,14.0,3.25,17.41,2.21,1.01,,
-3 level,straight-line trend + level correction (8 weeks),10.38,11.96,10.58,8.59,-0.27,17.41,2.21,1.01,,
-3 level,straight-line trend + level correction (12 weeks),11.07,11.93,12.84,8.43,-3.08,17.41,2.21,1.01,,
-1 trend,"4 changepoints, sigma 0.1, up to 80%",11.49,12.66,13.61,8.21,-2.88,18.51,2.11,1.01,,
-3 level,"4 changepoints, sigma 0.1, up to 80% + level correction (4 weeks)",13.52,11.45,10.94,18.17,3.07,18.51,2.11,1.01,,
-3 level,"4 changepoints, sigma 0.1, up to 80% + level correction (8 weeks)",11.49,11.77,11.85,10.84,-0.54,18.51,2.11,1.01,,
-3 level,"4 changepoints, sigma 0.1, up to 80% + level correction (12 weeks)",12.23,11.7,15.76,9.24,-3.4,18.51,2.11,1.01,,
-1 trend,"4 changepoints, sigma 0.3, up to 80%",14.64,12.42,14.1,17.39,-0.86,20.19,2.05,1.01,,
-3 level,"4 changepoints, sigma 0.3, up to 80% + level correction (4 weeks)",17.6,12.32,10.23,30.25,5.81,20.19,2.05,1.01,,
-3 level,"4 changepoints, sigma 0.3, up to 80% + level correction (8 weeks)",15.03,12.3,10.94,21.85,2.27,20.19,2.05,1.01,,
-3 level,"4 changepoints, sigma 0.3, up to 80% + level correction (12 weeks)",15.42,12.43,14.56,19.27,-0.33,20.19,2.05,1.01,,
-1 trend,"4 changepoints, sigma 0.3, up to 90%",16.82,11.84,12.7,25.92,3.13,20.83,2.01,1.01,,
-3 level,"4 changepoints, sigma 0.3, up to 90% + level correction (4 weeks)",19.91,11.87,9.53,38.31,8.99,20.83,2.01,1.01,,
-3 level,"4 changepoints, sigma 0.3, up to 90% + level correction (8 weeks)",17.31,11.88,10.18,29.87,5.44,20.83,2.01,1.01,,
-3 level,"4 changepoints, sigma 0.3, up to 90% + level correction (12 weeks)",17.75,12.0,13.53,27.72,3.04,20.83,2.01,1.01,,
-1 trend,"8 changepoints, sigma 0.1, up to 80%",12.24,12.45,16.14,8.11,-4.71,19.03,2.04,1.01,,
-3 level,"8 changepoints, sigma 0.1, up to 80% + level correction (4 weeks)",13.43,11.47,11.61,17.21,1.89,19.03,2.04,1.01,,
-3 level,"8 changepoints, sigma 0.1, up to 80% + level correction (8 weeks)",11.79,11.78,13.4,10.21,-1.79,19.03,2.04,1.01,,
-3 level,"8 changepoints, sigma 0.1, up to 80% + level correction (12 weeks)",12.66,11.68,17.41,8.88,-4.71,19.03,2.04,1.01,,
-1 trend,"8 changepoints, sigma 0.3, up to 80%",14.23,12.63,15.94,14.13,-2.79,20.58,1.95,1.01,,
-3 level,"8 changepoints, sigma 0.3, up to 80% + level correction (4 weeks)",16.91,12.51,11.08,27.12,4.12,20.58,1.95,1.01,,
-3 level,"8 changepoints, sigma 0.3, up to 80% + level correction (8 weeks)",14.64,12.49,12.83,18.61,0.41,20.58,1.95,1.01,,
-3 level,"8 changepoints, sigma 0.3, up to 80% + level correction (12 weeks)",15.01,12.6,16.54,15.89,-2.22,20.58,1.95,1.01,,
-1 trend,"8 changepoints, sigma 0.3, up to 90%",17.03,12.38,11.45,27.25,3.95,21.31,2.03,1.02,,
-3 level,"8 changepoints, sigma 0.3, up to 90% + level correction (4 weeks)",20.04,12.38,9.55,38.18,8.98,21.31,2.03,1.02,,
-3 level,"8 changepoints, sigma 0.3, up to 90% + level correction (8 weeks)",17.32,12.33,10.01,29.63,5.73,21.31,2.03,1.02,,
-3 level,"8 changepoints, sigma 0.3, up to 90% + level correction (12 weeks)",17.49,12.4,12.44,27.63,3.71,21.31,2.03,1.02,,
-2 ROI prior,ROI prior 1.5,12.17,14.21,10.59,11.71,-2.1,8.16,1.38,1.01,,
-2 ROI prior,ROI prior 3.0,12.16,13.76,10.68,12.03,-3.19,17.41,2.21,1.01,,
-2 ROI prior,ROI prior 5.0,12.62,13.17,12.38,12.3,-4.65,29.21,2.8,1.02,,
-2 ROI prior,"ROI prior 3.0, no lift calibration",12.24,13.9,10.92,11.91,-3.27,21.44,3.99,1.01,,
-4 festive,no level correction,10.36,6.61,8.69,13.76,0.53,16.65,2.18,1.01,10.68,12.03
-4 festive,"level correction (8 weeks, mean, all weeks)",11.54,19.64,6.9,11.96,5.15,16.65,2.18,1.01,10.58,8.59
-4 festive,"level correction (8 weeks, median, all weeks)",11.62,20.97,5.08,12.11,3.42,16.65,2.18,1.01,10.62,9.31
-4 festive,"level correction (8 weeks, mean, festive weeks left out)",10.19,9.56,6.9,11.96,0.59,16.65,2.18,1.01,10.58,11.93
-4 festive,"level correction (8 weeks, median, festive weeks left out)",10.11,9.87,5.08,12.11,0.15,16.65,2.18,1.01,10.62,12.89
-4 festive,"level correction (12 weeks, mean, all weeks)",11.64,17.28,7.72,11.93,3.15,16.65,2.18,1.01,12.84,8.43
-4 festive,"level correction (12 weeks, median, all weeks)",12.8,19.7,5.08,12.29,1.35,16.65,2.18,1.01,14.44,12.51
-4 festive,"level correction (12 weeks, mean, festive weeks left out)",10.6,8.28,7.72,11.93,-0.51,16.65,2.18,1.01,12.84,12.23
-4 festive,"level correction (12 weeks, median, festive weeks left out)",10.23,6.42,5.08,12.29,-2.1,16.65,2.18,1.01,14.44,12.89
+1 trend,straight-line trend,10.95,11.64,11.03,10.19,-4.62,30.01,2.86,1.01,,
+1 trend,"4 changepoints, sigma 0.1, up to 80%",10.47,13.62,10.51,7.28,-2.09,32.23,2.74,1.01,,
+1 trend,"4 changepoints, sigma 0.3, up to 80%",9.84,11.37,13.85,4.32,-3.5,29.93,2.37,1.01,,
+1 trend,"4 changepoints, sigma 0.3, up to 90%",9.11,10.69,13.37,3.26,-3.19,30.66,2.39,1.02,,
+1 trend,"8 changepoints, sigma 0.1, up to 80%",10.81,13.54,11.04,7.84,-2.52,32.01,2.66,1.01,,
+1 trend,"8 changepoints, sigma 0.3, up to 80%",10.32,10.99,14.64,5.32,-4.51,30.29,2.29,1.01,,
+1 trend,"8 changepoints, sigma 0.3, up to 90%",9.16,10.48,13.63,3.37,-3.08,30.41,2.3,1.01,,
+2 ROI prior,ROI prior 1.5,9.12,10.57,13.19,3.6,-3.0,14.62,1.58,1.01,,
+2 ROI prior,ROI prior 3.0,9.17,10.75,13.52,3.25,-3.22,30.58,2.36,1.01,,
+2 ROI prior,ROI prior 5.0,9.26,10.77,13.81,3.21,-3.3,40.89,2.79,1.01,,
+2 ROI prior,"ROI prior 3.0, no lift calibration",9.22,10.8,13.6,3.27,-3.07,35.17,4.29,1.01,,
+3 level,straight-line trend + level correction (4 weeks),8.66,10.36,9.79,5.84,-2.07,30.01,2.86,1.01,,
+3 level,straight-line trend + level correction (8 weeks),9.01,11.2,10.11,5.73,-1.69,30.01,2.86,1.01,,
+3 level,straight-line trend + level correction (12 weeks),10.32,11.12,12.81,7.03,-4.0,30.01,2.86,1.01,,
+3 level,"4 changepoints, sigma 0.1, up to 80% + level correction (4 weeks)",8.32,10.74,9.46,4.76,-1.58,32.23,2.74,1.01,,
+3 level,"4 changepoints, sigma 0.1, up to 80% + level correction (8 weeks)",8.81,11.85,9.99,4.59,-1.06,32.23,2.74,1.01,,
+3 level,"4 changepoints, sigma 0.1, up to 80% + level correction (12 weeks)",10.22,12.09,13.03,5.56,-2.97,32.23,2.74,1.01,,
+3 level,"4 changepoints, sigma 0.3, up to 80% + level correction (4 weeks)",8.18,9.8,10.94,3.8,-2.37,29.93,2.37,1.01,,
+3 level,"4 changepoints, sigma 0.3, up to 80% + level correction (8 weeks)",8.62,10.32,11.75,3.81,-1.94,29.93,2.37,1.01,,
+3 level,"4 changepoints, sigma 0.3, up to 80% + level correction (12 weeks)",9.91,10.52,15.3,3.92,-3.75,29.93,2.37,1.01,,
+3 level,"4 changepoints, sigma 0.3, up to 90% + level correction (4 weeks)",7.9,9.72,10.64,3.34,-2.16,30.66,2.39,1.02,,
+3 level,"4 changepoints, sigma 0.3, up to 90% + level correction (8 weeks)",8.48,9.98,11.62,3.82,-1.8,30.66,2.39,1.02,,
+3 level,"4 changepoints, sigma 0.3, up to 90% + level correction (12 weeks)",9.5,10.05,15.23,3.21,-3.63,30.66,2.39,1.02,,
+3 level,"8 changepoints, sigma 0.1, up to 80% + level correction (4 weeks)",8.46,10.58,9.77,5.02,-1.99,32.01,2.66,1.01,,
+3 level,"8 changepoints, sigma 0.1, up to 80% + level correction (8 weeks)",8.95,11.69,10.33,4.83,-1.51,32.01,2.66,1.01,,
+3 level,"8 changepoints, sigma 0.1, up to 80% + level correction (12 weeks)",10.46,11.98,13.46,5.94,-3.4,32.01,2.66,1.01,,
+3 level,"8 changepoints, sigma 0.3, up to 80% + level correction (4 weeks)",8.47,9.77,11.5,4.16,-3.1,30.29,2.29,1.01,,
+3 level,"8 changepoints, sigma 0.3, up to 80% + level correction (8 weeks)",8.91,10.26,12.39,4.06,-2.79,30.29,2.29,1.01,,
+3 level,"8 changepoints, sigma 0.3, up to 80% + level correction (12 weeks)",10.27,10.43,16.0,4.37,-4.64,30.29,2.29,1.01,,
+3 level,"8 changepoints, sigma 0.3, up to 90% + level correction (4 weeks)",8.01,9.64,10.72,3.68,-2.27,30.41,2.3,1.01,,
+3 level,"8 changepoints, sigma 0.3, up to 90% + level correction (8 weeks)",8.57,9.91,11.62,4.19,-1.81,30.41,2.3,1.01,,
+3 level,"8 changepoints, sigma 0.3, up to 90% + level correction (12 weeks)",9.63,10.04,15.18,3.66,-3.51,30.41,2.3,1.01,,
+4 festive,no level correction,9.02,7.2,10.38,10.75,1.16,29.91,2.28,1.01,13.52,3.25
+4 festive,"level correction (4 weeks, mean, all weeks)",8.66,7.34,12.15,9.72,2.2,29.91,2.28,1.01,10.75,3.34
+4 festive,"level correction (4 weeks, median, all weeks)",7.97,6.31,9.7,9.69,1.19,29.91,2.28,1.01,10.9,3.24
+4 festive,"level correction (4 weeks, mean, festive weeks left out)",8.32,7.34,5.84,9.72,-0.12,29.91,2.28,1.01,15.37,3.32
+4 festive,"level correction (4 weeks, median, festive weeks left out)",8.13,6.31,5.95,9.69,-0.64,29.91,2.28,1.01,15.52,3.19
+4 festive,"level correction (8 weeks, mean, all weeks)",8.15,6.19,8.98,10.02,1.36,29.91,2.28,1.01,11.71,3.82
+4 festive,"level correction (8 weeks, median, all weeks)",8.18,6.31,6.85,10.63,0.63,29.91,2.28,1.01,13.75,3.38
+4 festive,"level correction (8 weeks, mean, festive weeks left out)",8.42,6.19,8.55,10.02,0.13,29.91,2.28,1.01,14.23,3.14
+4 festive,"level correction (8 weeks, median, festive weeks left out)",8.26,6.31,6.85,10.63,0.21,29.91,2.28,1.01,14.36,3.16
+4 festive,"level correction (12 weeks, mean, all weeks)",9.25,7.67,9.94,10.12,0.96,29.91,2.28,1.01,15.33,3.21
+4 festive,"level correction (12 weeks, median, all weeks)",8.89,6.62,7.93,10.63,0.19,29.91,2.28,1.01,16.13,3.16
+4 festive,"level correction (12 weeks, mean, festive weeks left out)",9.23,7.33,9.44,10.05,-0.03,29.91,2.28,1.01,15.98,3.36
+4 festive,"level correction (12 weeks, median, festive weeks left out)",8.67,6.53,6.89,10.53,-0.42,29.91,2.28,1.01,16.13,3.26

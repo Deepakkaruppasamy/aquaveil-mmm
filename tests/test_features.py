@@ -1,6 +1,5 @@
 """Unit tests for the feature engineering (run: make test)."""
 import sys
-from datetime import date
 from pathlib import Path
 
 import numpy as np
@@ -8,15 +7,38 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src" / "features"))
-from build_features import CHANNELS, CONTROLS, black_friday, monday, scale  # noqa: E402
+from build_features import CHANNELS, CONTROLS, monday, scale  # noqa: E402
 from transforms import geometric_adstock, hill_saturation  # noqa: E402
+import indian_season as I  # noqa: E402
+
+I_DATA = Path(__file__).resolve().parents[1] / "data" / "processed" / "aquaveil_india"
 
 
-def test_black_friday_dates():
-    assert black_friday(2020) == date(2020, 11, 27)
-    assert black_friday(2021) == date(2021, 11, 26)
-    assert black_friday(2022) == date(2022, 11, 25)
-    assert black_friday(2023) == date(2023, 11, 24)
+def test_diwali_calendar():
+    dates = pd.Series(pd.date_range("2020-11-23", "2024-05-13", freq="W-MON"))
+    f = I.festive_calendar(dates)
+    on = lambda c: [f"{d:%Y-%m-%d}" for d in dates[f[c] == 1]]
+    assert on("diwali_week") == ["2021-11-01", "2022-10-17", "2023-11-06"]          # most of the 7 days up to Diwali
+    assert on("pre_diwali_week") == ["2021-10-25", "2022-10-10", "2023-10-30"]
+    assert f["festive_buildup"].sum() == 6 and "2024-03-25" in on("small_festival_week")      # Holi 2024
+    assert (f[["diwali_week", "pre_diwali_week", "festive_buildup", "small_festival_week"]].sum(axis=1) <= 1).all()
+
+
+def test_season_plan_uses_every_week_once():
+    p = I.plan(pd.Series(pd.date_range("2020-11-23", "2024-05-13", freq="W-MON")))
+    assert sorted(p["source"]) == list(range(182))
+    moved = p[p["week_start_date"].isin(pd.to_datetime(["2021-10-25", "2022-10-10", "2023-10-30"]))]
+    source = p["week_start_date"].iloc[moved["source"]]
+    assert list(source) == [I.black_friday_week(y) for y in (2021, 2022, 2023)]     # Black Friday week -> week before Diwali
+
+
+def test_season_table_matches_the_dataset():
+    z = pd.read_csv(I_DATA / "season_adjustment.csv")
+    m = pd.read_csv(I_DATA / "weekly_modelling_dataset.csv")
+    assert np.allclose(z["net_sales"], m["net_sales"], atol=0.02)
+    assert abs(z["online_spend"].sum() / z["original_online_spend"].sum() - 1) < 1e-6          # same ad budget
+    usual = z[(z["treatment"] == "usual") & (z["festival_uplift"] == 0)]
+    assert (usual["net_sales"] / usual["original_net_sales"]).std() < 1e-6                      # usual weeks only scaled
 
 
 def test_monday():

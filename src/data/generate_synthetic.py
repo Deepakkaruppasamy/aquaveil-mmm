@@ -16,8 +16,8 @@ is tied to the real sales trend, the retail season or real high-demand weeks;
 a series that lines up with them by chance (|r| >= 0.25) is drawn again, so the
 synthetic drivers cannot copy real sales and get credit for them in the model
 (checked by validate_data.py). Scales are anchored to the brand's real
-online spend and prices so the numbers are plausible. Real sales are NOT
-changed. The seed is fixed, so every run gives the same data.
+online spend and prices so the numbers are plausible. Sales are NOT
+changed here (their season was adjusted before, in indian_season.py). The seed is fixed, so every run gives the same data.
 Exception, by choice: with TV_SCHEDULE = "realistic", TV follows a brand-like plan with one
 festive campaign a year (October-November), campaign budgets, noise and off-air weeks. TV then
 does follow the season, so its link with sales is an assumption and not a finding.

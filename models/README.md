@@ -2,7 +2,7 @@
 
 | File | What it is |
 |---|---|
-| `mmm_aquaveil_india.nc` | The fitted Bayesian MMM (PyMC-Marketing `MMM`), about 75 MB |
+| `mmm_aquaveil_india.nc` | The fitted Bayesian MMM (PyMC-Marketing `MMM`), about 82 MB |
 | `response_aquaveil_india.npz` | The media effects of the same model (all 4,000 draws) with the weekly spend and sales, 387 KB, in normal Git. The planner and the API use only this file. Made by `make export-model`, which checks it against the full model |
 | `baseline_linear_regression.joblib` | Main baseline: linear regression on the same 28 inputs, 3 KB. Only for comparison, the planner does not use it |
 | `baseline_ridge_regression.joblib` | Second baseline: ridge regression on the same 28 inputs, 3 KB. Only for comparison |
@@ -43,4 +43,4 @@ The settings and random seed are fixed, so the model is the same; tiny differenc
 
 ## Update it
 
-After changing the model, train it again and commit the new file as usual (`git add models/mmm_aquaveil_india.nc`), and run `make export-model` and `make plan`. Each new version adds about 75 MB to the repository for good, so commit a new model only when it changes.
+After changing the model, train it again and commit the new file as usual (`git add models/mmm_aquaveil_india.nc`), and run `make export-model` and `make plan`. Each new version adds about 82 MB to the repository for good, so commit a new model only when it changes.

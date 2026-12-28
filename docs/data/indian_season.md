@@ -2,7 +2,7 @@
 
 **What the mentor asked:** sales should follow an Indian pattern and an Indian season.
 
-**The problem:** the 15 Conjura brands sell mostly in Western countries. Their sales were highest in Black Friday week (2.7–4.3 times a usual week), and Diwali was close to a usual week.
+**The problem:** the 15 Conjura brands sell mostly in Western countries. Their sales were highest in Black Friday week (2.7–4.4 times a usual week), and Diwali was close to a usual week.
 
 **What we changed:** `src/data/indian_season.py` (part of `make dataset`) changes only the season. The original weekly values stay in `data/processed/aquaveil_india/season_adjustment.csv`, one row per week, so every change can be checked.
 

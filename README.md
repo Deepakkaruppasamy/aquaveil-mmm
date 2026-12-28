@@ -74,7 +74,7 @@ aquaveil-mmm/
 ├── src/planner/     spend planner: small response file, best plan, what-if, report
 ├── models/          fitted MMM (mmm_aquaveil_india.nc, about 82 MB) and the small response file for the planner
 ├── api/             FastAPI service (see api/README.md)
-├── dashboard/       the website: results, 10 insights and the budget planner (see dashboard/README.md)
+├── dashboard/       the website in Next.js: results, 10 insights and the budget planner (see dashboard/README.md)
 ├── tests/           unit tests (pytest)
 ├── deck/            weekly progress slides
 ├── Makefile
@@ -114,6 +114,7 @@ make stress-test               # is the plan still good if the model is a little
 make contributions             # what made the sales of each week (base, season, price, ads ...), from the fitted model
 make dashboard-data            # write the EDA numbers and checks for the dashboard
 make architecture              # draw the architecture diagram -> docs/architecture
+make site                      # build the Next.js dashboard once (needs Node.js)
 make api                       # start the dashboard (http://127.0.0.1:8000) and the API (http://127.0.0.1:8000/docs)
 make test                      # unit tests
 python scripts/test_india_dataset.py  # forecast test of the built dataset
@@ -151,6 +152,7 @@ Every phase is a set of plain Python scripts. Run them from the repository folde
 | 6 Planner | `python src/planner/export_response.py` (only after training the model again) | `make export-model` | `models/response_aquaveil_india.npz` |
 | | `python src/planner/run_planner.py` | `make plan` | `docs/planner/` |
 | | `python src/planner/stress_test.py` (about 10 minutes) | `make stress-test` | `docs/planner/stress_*.csv` |
+| 6 Dashboard | `cd dashboard`, then `npm ci`, `npm run build`, then `cd ..` ([Node.js](https://nodejs.org) 20.9 or newer; once, and again after a change) | `make site` | `dashboard/out/` (not in Git) |
 | 6 Dashboard and API | `python -m uvicorn api.main:app --reload` | `make api` | http://127.0.0.1:8000 (dashboard), http://127.0.0.1:8000/docs (API) |
 | Tests | `python -m pytest -q tests` | `make test` | pass / fail in the terminal |
 
@@ -158,7 +160,7 @@ Run them in this order: each phase uses the output of the one before it. Phase 2
 
 ## Running with Docker
 
-The [`Dockerfile`](Dockerfile) puts the API and the dashboard into one container. Python is not needed on the computer, only [Docker Desktop](https://www.docker.com/products/docker-desktop/), and it must be running.
+The [`Dockerfile`](Dockerfile) puts the API and the dashboard into one container. Python and Node.js are not needed on the computer, only [Docker Desktop](https://www.docker.com/products/docker-desktop/), and it must be running.
 
 ```bash
 docker build -t aquaveil .
@@ -169,9 +171,9 @@ Open http://localhost:8000 for the dashboard, or http://localhost:8000/docs for 
 
 | Question | Answer |
 |---|---|
-| What is inside? | Only what the app needs: `api/`, `dashboard/`, the planner and the small response file (0.4 MB). No PyMC, no raw data and no 82 MB model |
+| What is inside? | Only what the app needs: `api/`, the built dashboard, the planner and the small response file (0.4 MB). No Node.js, no PyMC, no raw data and no 82 MB model |
 | Does it train the model? | No. The model is already trained |
-| Is it always the same? | Yes. `api/constraints.txt` fixes the version of every package |
+| Is it always the same? | Yes. `api/constraints.txt` and `dashboard/package-lock.json` fix the version of every package |
 | Which port? | 8000. A hosting service can choose another one with `PORT` |
 | How is it checked? | Docker asks `/health` every 30 seconds |
 

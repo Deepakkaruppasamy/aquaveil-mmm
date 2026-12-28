@@ -4,8 +4,10 @@
 |---|---|
 | `mmm_aquaveil_india.nc` | The fitted Bayesian MMM (PyMC-Marketing `MMM`), about 75 MB |
 | `response_aquaveil_india.npz` | The media effects of the same model (all 4,000 draws) with the weekly spend and sales, 387 KB, in normal Git. The planner and the API use only this file. Made by `make export-model`, which checks it against the full model |
+| `baseline_linear_regression.joblib` | Main baseline: linear regression on the same 28 inputs, 3 KB. Only for comparison, the planner does not use it |
+| `baseline_ridge_regression.joblib` | Second baseline: ridge regression on the same 28 inputs, 3 KB. Only for comparison |
 
-Both files are normal Git files, so `git clone` and `git pull` download them. The full model is 166 MB without compression, above GitHub's 100 MB limit. `train_mmm.py` saves it with lossless compression (zlib, inside the NetCDF file): every value stays the same, and `MMM.load` opens it as usual.
+All files are normal Git files, so `git clone` and `git pull` download them. The full model is 166 MB without compression, above GitHub's 100 MB limit. `train_mmm.py` saves it with lossless compression (zlib, inside the NetCDF file): every value stays the same, and `MMM.load` opens it as usual.
 
 ## What is in it
 
@@ -19,6 +21,15 @@ mmm = MMM.load("models/mmm_aquaveil_india.nc")
 ```
 
 `src/model/evaluate_mmm.py`, `backtest_mmm.py`, `recovery_test.py` and `notebooks/03_mmm.ipynb` load it this way. In Google Colab the notebook fits the model itself.
+
+The baselines are scikit-learn pipelines. They need the 28 inputs in the order of `INPUTS` in `src/model/baseline_models.py`:
+
+```python
+import joblib
+baseline = joblib.load("models/baseline_linear_regression.joblib")
+```
+
+`make baselines` trains them again in a few seconds. Results: [`docs/model/baseline_models.md`](../docs/model/baseline_models.md).
 
 ## Rebuild it
 

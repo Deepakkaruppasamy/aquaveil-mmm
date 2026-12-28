@@ -34,7 +34,7 @@ Sales, online ad spend, channel mix, impressions and discounts move **together**
 
 The festivals and their sizes follow a **simulated** Indian FMCG sample dataset (Brightleaf Foods). None of its sales or ad numbers are used. IPL and the summer season were left out, because they fit a snack brand and not home care. In the sample the best Diwali weeks are 1.25–1.4 times a usual week in all outlets. We use 1.5, because our sales come from online shops, which rise more in the festive season: Redseer estimates about 3.5 times normal for all online products in the first 11 days of the 2025 festive sale. For home care, [Bizom](https://bizom.com/blog/festive-cheer-reflected-in-indias-consumer-habits-and-market-growth/) reports steady festive growth without a big jump. We found no public weekly figure for Indian home care.
 
-**So the festive lift is not a finding of this project.** Say "we set the size of the Diwali peak", not "we found that Diwali lifts sales by 50%".
+**So the festive lift is not a finding of this project.** It is an assumption of the dataset.
 
 ## Does the size of the peak matter?
 

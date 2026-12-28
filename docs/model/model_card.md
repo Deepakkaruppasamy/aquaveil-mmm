@@ -81,7 +81,7 @@ Outdoor* 0.6, TV* 0.4 and Sampling* 0.2 are synthetic and are not findings. Medi
 - **Correlation, not experiment.** Only Meta has a lift test. Other channels' ROIs come from the weekly data and the priors; a new geo test (for example on PMax, Shopping or Search) would make them more reliable.
 - **PMax has a short history.** It ran in 97 of the 170 training weeks, and its spend rises with Instagram (0.70) and with the trend, so its effect is the hardest to separate.
 - **Priors matter.** The data alone cannot tell how much of sales is media (validation MAPE is 9.1–9.3% for media shares from 15% to 41%). The chosen ROI prior is supported by the lift test, not by accuracy alone.
-- **Level changes and peaks.** A sudden change in the sales level is followed a few weeks late. The model has seen only three Diwali seasons (7.6% training error in the peak weeks), and their size was set by us, so it cannot say how large a real Diwali peak is.
+- **Level changes and peaks.** A sudden change in the sales level is followed a few weeks late. The model has seen only three Diwali seasons (7.6% training error in the peak weeks), and their size is an assumption, so it cannot say how large a real Diwali peak is.
 - **Holdout was seen before the refinements.** The trend and level-correction choices were made on validation windows only, but after a first holdout check (12.1% with the old settings on the new data); the backtest windows were also used for the level-correction choice.
 - **Synthetic channels** (TV, Outdoor, Sampling) and controls must not be used for real budget decisions.
 - **Planning range.** Response curves are reliable only near the spend levels seen in training; the planner should limit changes to about ±50% per channel.

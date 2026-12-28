@@ -94,4 +94,6 @@ The use case asks for TV, outdoor, sampling, distribution and promotion data. Co
 
 Conjura's brands are anonymous, so outside brand-level data cannot be linked to them; only country-level data (macro factors, holidays) can be joined.
 
-**Decision (mentor, 12 December):** generate the missing data synthetically, like real-time data with patterns and noise. Safeguards: real sales are never changed; synthetic series have random timing and are redrawn if they line up with sales, trend, festivals or season (largest link 0.24); they are labelled S in the ER diagram; the model is reported with and without them.
+**Decision (mentor, 28 December):** sales follow an Indian season. The Black Friday peak of the source brands was moved before Diwali and made smaller, together with the online ads; its size is an assumption ([indian_season.md](data/indian_season.md)).
+
+**Decision (mentor, 12 December):** generate the missing data synthetically, like real-time data with patterns and noise. Safeguards: the synthetic step never changes sales; synthetic series have random timing and are redrawn if they line up with sales, trend, festivals or season (largest link 0.24); they are labelled S in the ER diagram; the model is reported with and without them.

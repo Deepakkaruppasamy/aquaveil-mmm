@@ -1,7 +1,7 @@
 // The shelf of bottles: one bottle for each media input, filled to its share of the ad budget.
 // When the plan changes, the budget is poured from the bottles that give to the bottles that receive.
-import * as T from "../vendor/three.js";
-import { $$, clamp, esc, icon, roll, still } from "./lib.js";
+import * as T from "three";
+import { $$, clamp, esc, icon, roll, still } from "../motion";
 
 const WALL = 2.9, FLOOR = 0.1;            // the straight part of a bottle: its height is the scale
 const LIGHT = new T.Vector3(-0.5, 0.8, 0.75).normalize();

@@ -1,5 +1,5 @@
 // Flat charts, drawn as SVG at the real width of their box, so text keeps its size on a phone.
-import { clamp, esc, isSyn, num, still, tip, whenSeen } from "./lib.js";
+import { clamp, esc, isSyn, num, still, tip, whenSeen } from "../motion";
 
 let ids = 0;
 const line = (pts) => pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
@@ -38,12 +38,6 @@ const stripe = (color) => { const id = `st${ids++}`; return [`<pattern id="${id}
  *   series: [{name, color, points: [[x, y]], width, dash, dots, quiet, end}], areas: [{points: [[x, low, high]], color}],
  *   spans: [{from, to, color, text}], marks: [{x, y, text, at, dx, dy}], xName(x), fmt(y), legend }
  */
-/** Round ticks from 0 up to a top value, so that an axis follows the data. small = show every second label on a phone. */
-export function ticksTo(top, write, parts = 4) {
-  const raw = top / parts, ten = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map((k) => k * ten).find((s) => s >= raw * 0.99), n = Math.floor(top / step + 1e-9);
-  return Array.from({ length: n + 1 }, (_, i) => [i * step, write(i * step), i % 2 === 1 && n > 3]);
-}
-
 export function lineChart(el, o) {
   const shown = o.series.filter((s) => !s.quiet);
   mount(el, o.label, (w) => {

@@ -1,6 +1,6 @@
 // A grid of numbers as 3D towers on a plate. Drag to turn it; point, tap or use the arrow keys to read a tower.
-import * as T from "../vendor/three.js";
-import { $, clamp, esc, icon, still } from "./lib.js";
+import * as T from "three";
+import { $, clamp, esc, icon, still } from "../motion";
 
 /** o: { label, rows: [{name, color}], cols: [text], values: rows × cols, fmt, read(r, c), hint, every: label every n-th column } */
 export function towers(host, o) {

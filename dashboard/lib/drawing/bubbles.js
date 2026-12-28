@@ -1,6 +1,7 @@
 // Soap bubbles in the header of a page: they rise slowly, and a pointer pops them.
-import { still } from "./lib.js";
+import { still } from "../motion";
 
+/** Returns a function that stops them. */
 export function bubbles(canvas) {
   const g = canvas.getContext("2d"), host = canvas.parentElement;
   let w = 0, h = 0, raf = 0, last = 0, seen = true, list = [], bits = [];
@@ -43,4 +44,5 @@ export function bubbles(canvas) {
       Object.assign(b, make());
     }
   });
+  return stop;
 }

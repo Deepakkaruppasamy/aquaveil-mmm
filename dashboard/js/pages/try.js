@@ -2,7 +2,7 @@
 // It only judges the typed split. The one plan is still the planner's, shown next to it for the same total.
 import { $, $$, COLOR, SYN, ApiError, api, carry, clamp, colorOf, cr, esc, nameOf, num, panel, roll, signed, swatch, table, wall } from "../lib.js";
 import { shelf } from "../bottles.js";
-import { rangeChart } from "../charts.js";
+import { rangeChart, ticksTo } from "../charts.js";
 
 const TOP = 3;                                       // the API accepts up to 3 times the current spend of an input
 const one = (v) => Math.round(v * 10) / 10;
@@ -48,7 +48,7 @@ export async function show(root, { done, alive }) {
       $("#say").textContent = same ? "About the same as the current split." : g.mean > 0 ? "Better than the current split, best estimate." : "Below the current split, best estimate.";
       roll($("#live-sales"), t.plan_sales_cr.mean, (v) => cr(v, 0)); roll($("#live-diff"), g.mean, (v) => `${signed(v)} crore`);
       $("#verdict").innerHTML = `Your ${cr(sum, 1)} should bring about <strong>${cr(t.plan_sales_cr.mean, 0)}</strong> of sales. ` + (same ? "That is about the same as the current split at this total." : `That is <strong>${cr(Math.abs(g.mean), 0)} ${g.mean > 0 ? "more" : "less"}</strong> than the current split at this total (90%: ${signed(g.low_90)} to ${signed(g.high_90)}). Chance that yours is better: ${num(t.chance_plan_is_better * 100, 0)}%.`);
-      rangeChart($("#t1"), { label: "Sales from ads: current split, your split and recommended split", max: 600, row: 74, ticks: [[0, "0"], [200, "₹200 cr"], [400, "₹400 cr"], [600, "₹600 cr", true]], fmt: (v) => cr(v, 0), rows: [["Current split", "#5f7f8b", t.current_sales_cr], ["Your split", COLOR.Search, t.plan_sales_cr], ["Recommended", COLOR.Shopping, b.plan_sales_cr]].map(([name, color, v]) => ({ name, color, mid: v.mean, low: v.low_90, high: v.high_90 })) });
+      rangeChart($("#t1"), { label: "Sales from ads: current split, your split and recommended split", max: 1.05 * b.plan_sales_cr.high_90, row: 74, ticks: ticksTo(b.plan_sales_cr.high_90, (v) => (v ? `₹${num(v, 0)} cr` : "0")), fmt: (v) => cr(v, 0), rows: [["Current split", "#5f7f8b", t.current_sales_cr], ["Your split", COLOR.Search, t.plan_sales_cr], ["Recommended", COLOR.Shopping, b.plan_sales_cr]].map(([name, color, v]) => ({ name, color, mid: v.mean, low: v.low_90, high: v.high_90 })) });
       const far = own.media.filter((m) => Math.abs(m.change_pct) > 50.5 && !m.synthetic).map((m) => nameOf(m.media));
       $("#far").hidden = !far.length;
       $("#far").innerHTML = far.length ? `<strong>Be careful:</strong> ${esc(far.join(", ").replace(/, ([^,]*)$/, " and $1"))} change${far.length > 1 ? "" : "s"} by more than 50% from the current split. The model has seen little of such spend, so the result is less sure.` : "";

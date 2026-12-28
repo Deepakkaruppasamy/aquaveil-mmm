@@ -17,13 +17,13 @@ export function hundred(el, gains) {
     if (!still()) { el.classList.add("below"); whenSeen(el, () => el.classList.remove("below"), 0.35); }
   }
   el._draw = () => {
-    const w = el.clientWidth, small = w < 560, wide = small ? 10 : w > 900 ? 3.5 : 7, lo = small ? -50 : -49, hi = small ? 90 : 91, bins = Math.ceil((hi - lo) / wide), col = w / bins, r = Math.min(col / 2 - 1, 12), stack = {}, base = small ? 250 : 285, svg = $("svg", el);
+    const w = el.clientWidth, small = w < 560, wide = (small ? 10 : w > 900 ? 3.5 : 7) * Math.max(1, Math.max(...gains) / 110), span = Math.max(...gains.map(Math.abs)) + 2, lo = -wide * Math.ceil(Math.max(small ? 40 : 34, Math.min(50, 14 - Math.min(...gains))) / wide), hi = Math.max(small ? 90 : 91, span), bins = Math.ceil((hi - lo) / wide), col = w / bins, r = Math.min(col / 2 - 1, 12), stack = {}, base = small ? 250 : 285, svg = $("svg", el);
     const X = (v) => ((v - lo) / (hi - lo)) * w, dots = gains.map((g) => { const b = Math.floor((clamp(g, lo, hi - 0.01) - lo) / wide), n = (stack[b] = (stack[b] ?? 0) + 1); return [(b + 0.5) * col, base - r - 2 - (n - 1) * (r * 2 + 1.5)]; });
     const top = Math.min(...dots.map((d) => d[1])) - r - 30, h = base + 34 - top;
     svg.setAttribute("viewBox", `0 ${top} ${w} ${h}`); svg.style.height = `${h}px`;
     svg.setAttribute("aria-label", `100 possible results of the recommended split: ${better} sell more than the current split and ${N - better} sell less`);
     $(".axis", svg).innerHTML = `<line x1="0" x2="${w}" y1="${base}" y2="${base}" class="zero"/><line x1="${X(0)}" x2="${X(0)}" y1="${top + 4}" y2="${base}" class="zero" stroke-dasharray="3 5"/>`
-      + [[-40, "−₹40 cr"], [0, "no change"], [40, "+₹40 cr"], [80, "+₹80 cr"]].map(([v, t]) => `<text x="${X(v)}" y="${base + 23}" text-anchor="middle">${t}</text>`).join("")
+      + [[-40, "−₹40 cr"], [0, "no change"], [40, "+₹40 cr"], [80, "+₹80 cr"], [120, "+₹120 cr"]].filter(([v]) => v > lo + 5 && v < hi - 6).map(([v, t]) => `<text x="${X(v)}" y="${base + 23}" text-anchor="middle">${t}</text>`).join("")
       + `<text class="strong" x="${X(0) - 10}" y="${top + 16}" text-anchor="end">${N - better} sell less</text><text class="strong" x="${X(0) + 10}" y="${top + 16}">${better} sell more</text>`;
     [...svg.querySelectorAll("circle")].forEach((c, i) => { c.style.setProperty("--x", `${dots[i][0]}px`); c.style.setProperty("--y", `${dots[i][1]}px`); c.setAttribute("r", r); c.style.setProperty("--d", `${(i % 25) * 22 + Math.floor(i / 25) * 40}ms`); c.classList.toggle("less", gains[i] <= 0); });
   };
@@ -31,14 +31,14 @@ export function hundred(el, gains) {
 }
 
 const DRIVERS = [
-  ["base", "Normal sales and growth", "#07364a"], ["season", "Time of the year", "#2b98b1"], ["sale_weeks", "Black Friday and Cyber weeks", "#eda100"], ["festivals", "Festivals (Diwali)", "#d4588a"],
+  ["base", "Normal sales and growth", "#07364a"], ["season", "Time of the year", "#2b98b1"], ["sale_weeks", "Diwali season", "#eda100"], ["festivals", "Small festivals", "#d4588a"],
   ["price_promotions", "Price and promotions", "#8a6fd1"], ["distribution", "Shops and stock*", "#0f8aa3"], ["competitors", "Competitors*", "#0f8aa3"], ["ads", "All ads together", "#2a78d6"],
 ];
 /** What made the sales of one week: drag along the weeks, or press a named week. */
 export function weekExplorer(el, d, ids) {
   const n = d.week_start_date.length, ads = d.week_start_date.map((_, i) => ids.reduce((s, m) => s + d[m][i], 0)), at = (s) => d.week_start_date.indexOf(s);
-  const named = [["A normal week", at("2023-08-07")], ["Diwali 2023", at("2023-11-06")], ["Black Friday 2023", at("2023-11-20")], ["Cyber Week 2023", at("2023-11-27")]].filter((x) => x[1] >= 0);
-  const top = Math.max(...d.actual, ...d.model), max = innerWidth < 640 ? 146 : 122, pct = (v) => (v / max) * 100;
+  const named = [["A normal week", at("2023-08-07")], ["Holi 2023", at("2023-03-06")], ["Before Diwali 2023", at("2023-10-30")], ["Diwali week 2023", at("2023-11-06")]].filter((x) => x[1] >= 0);
+  const top = Math.max(...d.actual, ...d.model), max = top * (innerWidth < 640 ? 1.28 : 1.08), pct = (v) => (v / max) * 100;
   el.innerHTML = `<div class="caps" role="group" aria-label="Weeks to look at">${named.map(([t, i]) => `<button class="cap plain small" type="button" data-w="${i}" aria-pressed="false">${t}</button>`).join("")}</div>
     <div class="hill"><svg preserveAspectRatio="none" viewBox="0 0 ${n - 1} 100" aria-hidden="true"><path d="M0 100${d.actual.map((v, i) => `L${i} ${(100 - (v / top) * 94).toFixed(2)}`).join("")}L${n - 1} 100Z"/></svg><i class="pin-line"></i>
       <input type="range" min="0" max="${n - 1}" value="0" aria-label="Week" id="week"></div>

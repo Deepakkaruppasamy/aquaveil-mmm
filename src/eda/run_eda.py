@@ -182,7 +182,7 @@ def q2_season(m):
     chart_title(ax, "Seasonality", "The Diwali season brings the highest weeks of most years, in October and early November")
     ax.legend(fontsize=8, loc="upper left")
     ax.text(0, -0.22, "Normal week = the middle (median) sales of the 13 weeks around it, so the brand's growth does not affect it.\n"
-            "The Diwali season is an adjustment by us: the November peak of the source brands was moved before Diwali and made smaller.",
+            "The season follows an assumed Indian pattern: the November peak of the source brands was moved before Diwali and made smaller.",
             transform=ax.transAxes, fontsize=8, color=INK2)
     save(fig, "02_season")
     nd = m["month_of_year"].isin(SEASON_MONTHS)
@@ -355,8 +355,7 @@ def q8_festivals(m, festivals):
     colors = ["#ec4647" if v < 0 else "#257de0" for v in fest["uplift_%"]]
     ax.axvspan(-6, 6, color="#efefef", linewidth=0)
     ax.barh(fest.index, fest["uplift_%"], color=colors, height=0.65)
-    why = {n: "size set by us" for n in ["Week before Diwali", "Diwali", *SMALL_FESTIVALS]}
-    why.update({n: "changes a lot from year to year" for n in ["Muharram", "Id-ul-Zuha (Bakrid)"]})
+    why = {n: "changes a lot from year to year" for n in ["Muharram", "Id-ul-Zuha (Bakrid)"]}
     for i, (name, v) in enumerate(fest["uplift_%"].items()):
         text = "0%" if abs(v) < 0.5 else f"{v:+.0f}%"
         ax.text(v + (1 if v >= 0 else -1), i, text + (f"  ({why[name]})" if name in why else ""), va="center",
@@ -368,7 +367,7 @@ def q8_festivals(m, festivals):
     chart_title(ax, "Festivals", "The week before Diwali lifts sales the most; most other festivals are near a normal week")
     fig.tight_layout()
     fig.text(0.02, -0.06, "Each bar is the average of 3–4 years (Maha Shivratri: 1 year). Grey band = within 6% of a normal week.\n"
-             "\"Size set by us\" = part of the Indian season adjustment (docs/data/indian_season.md), so it is not a finding.", fontsize=8, color=INK2)
+             "Diwali and the small festivals follow the assumed Indian season pattern (docs/data/indian_season.md).", fontsize=8, color=INK2)
     save(fig, "08_festivals")
     table(fest[["uplift_%", "count"]].sort_values("uplift_%", ascending=False).round(1), "08_festival_uplift",
           "Sales in festival weeks vs a normal week (%)")

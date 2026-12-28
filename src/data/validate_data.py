@@ -14,6 +14,7 @@ import sys
 import numpy as np
 import pandas as pd
 
+import indian_season
 from common import BRAND, DATASETS, EXTERNAL, OUTLETS, PROCESSED, RAW, ROOT, inr_rates, load_days
 
 T = PROCESSED / "tables"
@@ -51,7 +52,8 @@ DIMENSIONS = {
     "schema": ("Schema conformity", "The files match the ER diagram and the data dictionary: same tables, "
                                     "columns, types and row counts."),
     "integrity": ("Referential integrity", "Every foreign key points to an existing row of its dimension table."),
-    "accuracy": ("Accuracy", "Totals equal the raw Conjura data after conversion to rupees, and the exchange "
+    "accuracy": ("Accuracy", "Original totals equal the raw Conjura data after conversion to rupees, the Indian season changes only what "
+                             "it should, and the exchange "
                              "rates equal the FRED averages."),
     "consistency": ("Consistency", "Business rules hold inside each table and between tables, including "
                                    "the modelling dataset."),
@@ -73,13 +75,12 @@ WARNING_REVIEW = {
         "TikTok is in the Conjura channel list but none of the 15 brands spent on it. Kept so the channel "
         "list stays complete; the model has no TikTok column.",
     "Weekly net sales without unusual weeks":
-        "Real sales peaks: the brands' late-November (Black Friday / Cyber Week) and December shopping "
-        "weeks. They are real demand, not errors; the model handles them with the December shopping-weeks "
-        "feature and the season terms.",
+        "The festive peak before Diwali (moved there from Black Friday, see indian_season.py) and real sale weeks of the "
+        "brands, for example in July 2022. They are not errors; the model has Diwali features and season terms.",
     "No week-on-week change in net sales above 50%":
-        "The same late-November sale weeks rising from the week before, and the drop after Christmas.",
+        "The rise before Diwali and single sale weeks of the brands.",
     "Online spend per model group without unusual weeks":
-        "Real campaign bursts (mostly around the November–December sales). Carry-over and saturation in the "
+        "Real campaign bursts (mostly around the festive season and sale weeks). Carry-over and saturation in the "
         "model are meant for exactly this; no value is removed.",
     "All brands cover the whole period (no sales steps from brands joining or leaving)":
         "3ddd8315 starts in March 2021 and 200b4005 stops in March 2024, so total sales and spend step at "
@@ -273,6 +274,32 @@ def main() -> None:
               s["net_sales"].sum()),
              ("online spend", raw.filter(like="_SPEND").fillna(0).sum().sum(), online["spend"].sum()),
              ("online impressions", raw.filter(like="_IMPRESSIONS").fillna(0).sum().sum(), online["impressions"].sum())]
+    adjusted = PROCESSED / "season_adjustment.csv"
+    if india and adjusted.exists():            # sales, ads and discounts follow an Indian season (indian_season.py)
+        z = pd.read_csv(adjusted, parse_dates=["week_start_date"])
+        by_week = online.groupby("week_id")["spend"].sum()
+        for name, a, b in [("net_sales", pairs[3][1], z["original_net_sales"].sum()), ("online spend", pairs[4][1], z["original_online_spend"].sum())]:
+            check("accuracy", f"Original weekly {name} (before the Indian season) equals raw daily total",
+                  abs(a - b) <= max(1.0, 1e-6 * abs(a)), f"raw {a:,.2f} vs weekly {b:,.2f}")
+        check("accuracy", "Adjusted sales and online spend equal the season table",
+              np.allclose(s["net_sales"], z["net_sales"], atol=0.02) and np.allclose(by_week.to_numpy(), z["online_spend"], atol=0.1))
+        a, b = pairs[4][1], online["spend"].sum()
+        check("accuracy", "Indian season keeps total online spend", abs(a - b) <= 1e-6 * a, f"raw {a:,.0f} vs adjusted {b:,.0f}")
+        a, b = pairs[3][1], s["net_sales"].sum()
+        check("accuracy", "Indian season changes total net sales by less than 3%", abs(b / a - 1) < 0.03, f"{(b / a - 1) * 100:+.1f}%")
+        untouched = z["treatment"].eq("usual") & z["festival_uplift"].eq(0)
+        ratio = z.loc[untouched, "net_sales"] / z.loc[untouched, "original_net_sales"]
+        check("accuracy", "Usual weeks keep their sales, times one common factor", ratio.std() < 1e-6,
+              f"{int(untouched.sum())} of {len(z)} weeks × {ratio.mean():.4f}")
+        moved = z.loc[z["treatment"].isin(["festive", "slid"])]
+        check("accuracy", "Every week of the original data is used once",
+              sorted(z["values_from_week"]) == sorted(z["week_start_date"].dt.strftime("%Y-%m-%d")), f"{len(moved)} weeks moved")
+        idx = z["net_sales"] / z["net_sales"].rolling(27, center=True, min_periods=13).median()
+        pre = z["week_start_date"].isin([indian_season.diwali_week(y) - pd.Timedelta(weeks=1) for y in indian_season.DIWALI])
+        bf = z["week_start_date"].isin([indian_season.black_friday_week(y) for y in range(2020, 2025)])
+        check("accuracy", "The pre-Diwali week is the festive peak and Black Friday week is a usual week",
+              idx[pre].min() > 1.2 and idx[bf].max() < 1.2, f"pre-Diwali {idx[pre].mean():.2f} times a usual week, Black Friday {idx[bf].mean():.2f}")
+        pairs = []
     for name, a, b in pairs:
         check("accuracy", f"Weekly {name} total equals raw daily total", abs(a - b) <= max(1.0, 1e-6 * abs(a)),
               f"raw {a:,.2f} vs weekly {b:,.2f}")

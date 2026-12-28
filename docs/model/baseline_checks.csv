@@ -1,4 +1,4 @@
 model,meta_roi,ads_share_of_sales_%,negative_channels
-Linear regression,8.47,50.83,2
-Ridge regression,12.09,58.08,2
-Bayesian MMM,1.98,16.58,0
+Linear regression,6.69,61.18,3
+Ridge regression,7.55,54.3,3
+Bayesian MMM,2.59,33.04,0

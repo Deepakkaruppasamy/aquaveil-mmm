@@ -109,7 +109,8 @@ def test_baselines_get_the_same_inputs_weeks_and_level_correction_as_the_mmm():
     from train_mmm import festive_weeks, load, residual_level
     f, X, y = B.load()
     _, X_mmm, y_mmm = load()
-    assert len(B.INPUTS) == 28 and set(X.columns) == set(X_mmm.columns) - {"week_start_date"}
+    inputs = {c for c in X_mmm.columns if not c.startswith("trend_cp_")} - {"week_start_date"}      # the MMM trend can also bend
+    assert len(B.INPUTS) == 28 and set(X.columns) == inputs
     assert np.allclose(X, X_mmm[B.INPUTS]) and np.allclose(y, y_mmm)
     assert B.CUTOFFS == tuple(backtest_mmm.CUTOFFS) and B.HORIZON == backtest_mmm.HORIZON
     n = int((f["split"] == "train").sum())

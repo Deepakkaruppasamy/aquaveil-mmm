@@ -1,6 +1,6 @@
-promo_type,weeks,november_weeks,uplift_%
-bundle,8,0,5.6
-free_shipping,4,0,-1.9
-none,143,7,3.3
-percent_off,19,0,3.8
-seasonal_sale,8,8,72.0
+promo_type,weeks,festive_weeks,uplift_%
+bundle,9,1,9.2
+free_shipping,5,2,16.7
+none,145,24,0.6
+percent_off,21,2,2.8
+seasonal_sale,2,0,2.0

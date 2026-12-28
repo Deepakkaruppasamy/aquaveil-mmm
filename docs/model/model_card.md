@@ -45,6 +45,16 @@
 
 About 89–91% accurate on new weeks, and better than the naive forecasts on average across the backtest (best naive: 18.8% MAPE). On the holdout alone, simply repeating last week's sales does better (7.2%), because those weeks were steady.
 
+**Against regression baselines** (`baseline_models.md`; same 28 inputs, same weeks):
+
+| Model | Holdout MAPE | Backtest MAPE | Meta ROI (lift test: 1.86) | Sales caused by ads |
+|---|---|---|---|---|
+| Linear regression | 7.4% | 10.3% | 8.47 | 51% |
+| Ridge regression | 5.2% | 9.7% | 12.09 | 58% |
+| Bayesian MMM | 9.0% | 10.1% | 1.98 | 17% |
+
+The regressions forecast total sales as well as the MMM, and better on the holdout. Their channel numbers cannot be used: the Meta ROI is far outside the lift test's range, and TV and Sampling come out negative. The MMM is chosen for the channel results and the plan, not for a lower forecast error.
+
 **Shopping and PMax as two inputs:** with the two joined, the forecast was a little better (holdout 7.8%, backtest 9.6%) and the joined ROI was 4.6. They were separated because PMax is a campaign type and not part of Shopping. Comparison: `model_selection.md`, Step 5.
 
 **Reliability of the ROIs** (`recovery_test.csv`, `prior_sensitivity.csv`):

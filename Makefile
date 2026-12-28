@@ -7,7 +7,7 @@ DATA_BRAND ?= aquaveil_india
 export DATA_BRAND
 
 .PHONY: data schema er er-simple validate validate-er dictionary tables external synthetic dataset lift check-data \
-        features evaluate-features check-features test train evaluate-model select-model backtest recovery sensitivity contributions baselines \
+        features evaluate-features check-features test train evaluate-model select-model backtest recovery sensitivity contributions baselines macro-test \
         export-model plan stress-test dashboard-data architecture api docker
 
 data:      ## Download the Conjura dataset into data/raw/
@@ -80,6 +80,9 @@ backtest:   ## Rolling backtest of the final model setup: 5 windows of 12 weeks 
 
 baselines:  ## Phase 5: linear and ridge regression on the same weeks as the MMM -> docs/model/baseline_models.md
 	$(PY) src/model/baseline_models.py
+
+macro-test: ## Test: the final model with and without the 7 macro factors (~20 min) -> docs/model/macro_test.md
+	$(PY) src/model/macro_test.py
 
 recovery:   ## Parameter recovery test: can the model find known ROIs in fake sales? (~3 min)
 	$(PY) src/model/recovery_test.py

@@ -1,0 +1,10 @@
+input,correlation_with_trend,vif_without_macro,vif_with_macro
+trend,,15.57,191.4
+google_pmax,,10.45,23.07
+cpi,0.99,,193.33
+unemployment,-0.85,,16.57
+confidence,0.97,,105.42
+retail_sales,-0.15,,4.19
+interest_rate,0.95,,55.49
+fuel_price,0.25,,4.4
+covid_stringency,-0.93,,24.82

@@ -5,12 +5,16 @@ into one zone, India, or a single brand) are summed into Monday weeks;
 incomplete first and last weeks are dropped. A blank spend, click or
 impression value means the channel was not running that day and is read as 0.
 
+The India dataset then gets an Indian sales season (indian_season.py): the Black Friday peak moves to the weeks before
+Diwali and becomes smaller. The original weekly values are kept in data/processed/<dataset>/season_adjustment.csv.
+
 Tables with no real data (distribution, competitor) and tables that need
 public downloads (festival, macro) are written with headers only.
 """
 import pandas as pd
 
-from common import (BRAND, COUNTRY_CODES, INTERIM, MODEL_GROUP, OFFLINE_CHANNELS, ONLINE_CHANNELS, OUTLETS, ROOT,
+import indian_season
+from common import (BRAND, COUNTRY_CODES, INTERIM, MODEL_GROUP, OFFLINE_CHANNELS, ONLINE_CHANNELS, OUTLETS, PROCESSED, ROOT,
                     load_days, week_id, write)
 
 
@@ -90,6 +94,11 @@ def main(brand: str = BRAND) -> None:
     media["spend"] = media["spend"].round(2)
     media["impressions"] = media["impressions"].round().astype(int)
     media = media[["media_id", "zone_id", "week_id", "channel_id", "spend", "impressions"]]
+
+    # Indian sales season: sales, online media and discounts move together (India dataset only)
+    if brand == "aquaveil_india" and indian_season.ON:
+        sales, media, pp, change = indian_season.apply(weeks, sales, media, pp)
+        write(change, PROCESSED, "season_adjustment")
 
     # Headers only: no real data / waiting for public downloads
     dist = pd.DataFrame(columns=["distribution_id", "zone_id", "week_id", "numeric_distribution_pct",

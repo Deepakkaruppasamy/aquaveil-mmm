@@ -1,0 +1,13 @@
+import { $, COLOR, SYN, api, colorOf, cr, insights, nameOf, num, panel, swatch, table, wall } from "../lib.js";
+import { rangeChart } from "../charts.js";
+
+export async function show(root, { alive }) {
+  const [channels, d] = await Promise.all([api("/channels"), insights()]);
+  if (!alive()) return;
+  const media = channels.media, sorted = media.toSorted((a, b) => b.roi - a.roi), lift = d.model_checks.find((c) => c.group === "Lift test").detail.match(/model ([\d.]+) \(90%: ([\d.]+)–([\d.]+)\) vs lift test ([\d.]+) \(90%: (-?[\d.]+) to ([\d.]+)/).slice(1).map(Number);
+  root.innerHTML = wall("What does ₹1 of ads bring back?", `The best estimate is highest for ${nameOf(sorted[0].media)}: about ₹${num(sorted[0].roi, 1)} of sales for each ₹1.`, "lavender")
+    + panel({ id: "roi", title: "Return on ad spend (ROI)", lead: "The dot is the best estimate. The bar shows where the true value is with 90% probability. The bars are wide and overlap, so the order is not certain.", chart: "k1", note: `Below ₹1, the ads bring back less in sales than they cost. Sales are net sales, not profit. ${SYN} PMax is a campaign type, not a channel.`, numbers: table(["Media input", "Spend", "Sales added", "ROI", "90% range"], sorted.map((m) => [swatch(nameOf(m.media)), cr(m.spend_cr), cr(m.sales_cr), num(m.roi, 2), `${num(m.roi_low_90, 2)} to ${num(m.roi_high_90, 2)}`])) })
+    + panel({ id: "lift", title: "Does it agree with a real test?", lead: `One of the brands switched its Meta ads on in the US and changed nothing in the UK. The difference measured ₹${num(lift[3], 2)} of sales for each ₹1. The model says ₹${num(lift[0], 2)}.`, chart: "k5", note: "Meta = Facebook and Instagram together. The test helped to set the model, so this shows that they fit together. It is not an independent proof. The test itself is not very exact: its range starts below zero." });
+  rangeChart($("#k1"), { label: "Sales for each ₹1 of ads with 90% ranges", max: 7.2, ticks: [[0, "₹0"], [2, "₹2"], [4, "₹4"], [6, "₹6"]], line: { at: 1, text: "₹1 back for ₹1" }, fmt: (v) => `₹${num(v, 2)}`, rows: sorted.map((m) => ({ name: nameOf(m.media), color: colorOf(m.media), mid: m.roi, low: m.roi_low_90, high: m.roi_high_90 })) });
+  rangeChart($("#k5"), { label: "Meta return: model and lift test", min: -2, max: 6, row: 62, ticks: [[-1, "−₹1", true], [0, "₹0"], [2, "₹2"], [4, "₹4"]], fmt: (v) => (v < 0 ? `−₹${num(-v, 2)}` : `₹${num(v, 2)}`), rows: [{ name: "Model", color: COLOR.Facebook, mid: lift[0], low: lift[1], high: lift[2] }, { name: "Lift test", color: "#07364a", mid: lift[3], low: lift[4], high: lift[5] }] });
+}

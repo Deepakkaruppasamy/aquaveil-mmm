@@ -101,3 +101,30 @@ def test_recovery_channel_response_formula():
     assert out[0, 1] > 0 and np.allclose(out[1:, 1], 0)     # alpha 0: no carry-over
     assert np.all(np.diff(out[:C.L_MAX, 0]) < 0)            # alpha 0.5: effect decays week by week
     assert np.allclose(out[C.L_MAX:, 0], 0)                 # nothing after L_MAX weeks
+
+
+def test_baselines_get_the_same_inputs_weeks_and_level_correction_as_the_mmm():
+    import baseline_models as B
+    import backtest_mmm
+    from train_mmm import festive_weeks, load, residual_level
+    f, X, y = B.load()
+    _, X_mmm, y_mmm = load()
+    assert len(B.INPUTS) == 28 and set(X.columns) == set(X_mmm.columns) - {"week_start_date"}
+    assert np.allclose(X, X_mmm[B.INPUTS]) and np.allclose(y, y_mmm)
+    assert B.CUTOFFS == tuple(backtest_mmm.CUTOFFS) and B.HORIZON == backtest_mmm.HORIZON
+    n = int((f["split"] == "train").sum())
+    model = B.fit("linear", X.iloc[:n], y.iloc[:n])
+    miss = y.iloc[:n].to_numpy() - model.predict(X.iloc[:n])
+    assert np.isclose(B.level(model, X.iloc[:n], y.iloc[:n]), residual_level(miss, festive_weeks(X.iloc[:n])))
+
+
+def test_saved_baselines_give_the_reported_forecast():
+    import joblib
+    import baseline_models as B
+    f, X, y = B.load()
+    n = int((f["split"] == "train").sum())
+    table = pd.read_csv(C.DOCS / "baseline_comparison.csv").set_index("model")["test_12_weeks_MAPE_%"]
+    for kind, path in B.FILES.items():
+        model = joblib.load(path)
+        pred = model.predict(X.iloc[n:]) + B.level(model, X.iloc[:n], y.iloc[:n])
+        assert abs(B.accuracy_table(y.iloc[n:], pred)["MAPE_%"] - table[B.NAMES[kind]]) < 0.01

@@ -7,8 +7,8 @@ DATA_BRAND ?= aquaveil_india
 export DATA_BRAND
 
 .PHONY: data schema er er-simple validate validate-er dictionary tables external synthetic dataset lift check-data \
-        features evaluate-features check-features test train evaluate-model select-model backtest recovery sensitivity \
-        export-model plan stress-test dashboard-data api
+        features evaluate-features check-features test train evaluate-model select-model backtest recovery sensitivity contributions baselines \
+        export-model plan stress-test dashboard-data architecture api docker
 
 data:      ## Download the Conjura dataset into data/raw/
 	bash scripts/download_data.sh
@@ -78,11 +78,17 @@ select-model: ## Choose trend, ROI prior (3 windows) and level correction (5 win
 backtest:   ## Rolling backtest of the final model setup: 5 windows of 12 weeks vs naive forecasts (~5 min)
 	$(PY) src/model/backtest_mmm.py
 
+baselines:  ## Phase 5: linear and ridge regression on the same weeks as the MMM -> docs/model/baseline_models.md
+	$(PY) src/model/baseline_models.py
+
 recovery:   ## Parameter recovery test: can the model find known ROIs in fake sales? (~3 min)
 	$(PY) src/model/recovery_test.py
 
 sensitivity: ## Prior sensitivity: refit with one assumption changed at a time (~5 min)
 	$(PY) src/model/sensitivity.py
+
+contributions: ## What made the sales of each week (base, season, sale weeks, price, ads ...) -> docs/model/weekly_contributions.csv
+	$(PY) src/model/export_contributions.py
 
 export-model: ## Phase 6: save the media effects of the fitted model to models/response_<dataset>.npz (used by the planner and API)
 	$(PY) src/planner/export_response.py
@@ -95,6 +101,13 @@ stress-test: ## Phase 6: is the plan still good if the model is a little wrong? 
 
 dashboard-data: ## Phase 6: write the EDA numbers and checks for the dashboard -> dashboard/data/insights.json
 	$(PY) src/dashboard/export_data.py
+
+architecture: ## Phase 6: draw the architecture diagram -> docs/architecture
+	$(PY) src/architecture/draw_architecture.py
+
+docker:     ## Phase 6: build the image and start it on http://127.0.0.1:8000 (Docker Desktop must be running)
+	docker build -t aquaveil .
+	docker run --rm -p 8000:8000 aquaveil
 
 api:        ## Phase 6: start the dashboard (http://127.0.0.1:8000) and the API (http://127.0.0.1:8000/docs)
 	$(PY) -m uvicorn api.main:app --reload

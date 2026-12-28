@@ -1,6 +1,7 @@
 pandas>=2.0
 numpy>=1.26
 matplotlib>=3.8
+scikit-learn>=1.4      # Phase 5: baseline models (linear and ridge regression)
 pytest>=8.0
 ipykernel>=6.29   # Jupyter kernel for the notebooks in VS Code
 pymc-marketing>=1.6    # Phase 5: Bayesian MMM (tested with 1.6.0, PyMC 6.4)

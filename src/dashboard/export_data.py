@@ -64,9 +64,17 @@ def model_checks():
     return [dict(zip(["group", "criterion", "result", "detail"], r)) for r in rows]
 
 
+def baselines():
+    """Linear and ridge regression next to the MMM: forecast error, Meta ROI and share of sales from ads."""
+    d = pd.read_csv(MODEL / "baseline_comparison.csv").merge(pd.read_csv(MODEL / "baseline_checks.csv"), on="model")
+    names = {"test_12_weeks_MAPE_%": "test_mape", "backtest_5_windows_MAPE_%": "backtest_mape", "ads_share_of_sales_%": "ads_share_pct"}
+    return d.rename(columns=names)[["model", *names.values(), "meta_roi", "negative_channels"]].to_dict("records")
+
+
 def main() -> None:
     m, _, _ = load()
     split = read("05_budget_split")
+    weekly = pd.read_csv(MODEL / "weekly_contributions.csv")
     holdout = pd.read_csv(MODEL / "holdout_vs_naive.csv")
     out = {
         "facts": {"weeks": len(m), "first_week": f"{m['date'].min():%Y-%m-%d}", "last_day": f"{m['date'].max() + pd.Timedelta(days=6):%Y-%m-%d}",
@@ -84,7 +92,9 @@ def main() -> None:
         "holdout_weeks": 12,
         "quality": quality(),
         "model_checks": model_checks(),
+        "week_parts": {c: weekly[c].round(2).tolist() if c != "week_start_date" else weekly[c].tolist() for c in weekly},
         "simple_forecasts": holdout[["forecast", "MAPE_%"]].rename(columns={"MAPE_%": "mape"}).round(1).to_dict("records"),
+        "baselines": baselines(),
         "stress": {"assumptions": records(pd.read_csv(PLANNER / "stress_assumptions.csv", index_col=0)),
                    "known_truth": pd.read_csv(PLANNER / "stress_known_truth.csv").to_dict("records")},
     }

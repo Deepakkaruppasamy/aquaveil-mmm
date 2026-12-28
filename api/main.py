@@ -1,7 +1,7 @@
 """Phase 6 API: the Aquaveil media mix model and the spend planner as a web service (FastAPI).
 
 Run:   make api   (uvicorn api.main:app --reload)
-Open:  http://127.0.0.1:8000       (the dashboard)
+Open:  http://127.0.0.1:8000       (the dashboard, after "make site")
        http://127.0.0.1:8000/docs  (try every endpoint in the browser)
 
 It uses only models/response_aquaveil_india.npz and the result tables in docs/model/, so it starts in seconds and does
@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -66,7 +66,7 @@ def rounded(x, digits: int = 3):
 
 def answer(plan: Plan) -> dict:
     totals = rounded(plan.totals())
-    # 100 equally likely results of the gain, from bad to good (the bubbles of the dashboard)
+    # 100 equally likely results of the gain, from bad to good (the bubbles of the dashboard, after "make site")
     totals["gain_100_cr"] = np.percentile(plan.gain / CR, np.arange(0.5, 100)).round(1).tolist()
     return {"totals": totals, "media": rows(plan.table().rename(columns={"change_%": "change_pct"})), "notes": plan.notes + [NOTE]}
 
@@ -181,13 +181,26 @@ def budget_curve(max_change_pct: float = MAX_CHANGE * 100, include_synthetic: bo
     return {"points": list(_budget_curve(max_change_pct, include_synthetic)), "note": NOTE}
 
 
-# The dashboard: the files in dashboard/ are served at the same address. It stays last, so the endpoints above win.
+# The dashboard: "npm run build" writes the Next.js site to dashboard/out, and it is served at the same address.
+# It stays last, so the endpoints above win.
+SITE = Path(os.getenv("DASHBOARD_DIR", ROOT / "dashboard" / "out"))
+NOT_BUILT = """<!doctype html><html lang="en"><title>Aquaveil API</title><body style="font:18px/1.6 sans-serif;max-width:40em;margin:3em auto;padding:0 1em">
+<h1>The API is running. The dashboard is not built yet.</h1><p>Build it once in the project folder (Node.js 20.9 or newer), then start the API again:</p>
+<pre style="background:#eff8fa;padding:1em">cd dashboard\nnpm ci\nnpm run build</pre><p>The API itself: <a href="/docs">/docs</a></p></body></html>"""
+
+
 class Dashboard(StaticFiles):
-    def file_response(self, *args, **kwargs):
-        response = super().file_response(*args, **kwargs)
-        response.headers["Cache-Control"] = "no-cache"      # after an update, browsers ask for the new files
+    def file_response(self, full_path, *args, **kwargs):
+        response = super().file_response(full_path, *args, **kwargs)
+        fixed = f"{os.sep}_next{os.sep}static{os.sep}" in str(full_path)      # these names change with their content
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable" if fixed else "no-cache"
         return response
 
 
 mimetypes.add_type("text/javascript", ".js")   # some Windows computers call .js files plain text, and then browsers refuse them
-app.mount("/", Dashboard(directory=ROOT / "dashboard", html=True), name="dashboard")
+if (SITE / "index.html").exists():
+    app.mount("/", Dashboard(directory=SITE, html=True), name="dashboard")
+else:
+    @app.get("/", include_in_schema=False)
+    def not_built() -> HTMLResponse:
+        return HTMLResponse(NOT_BUILT, status_code=503)

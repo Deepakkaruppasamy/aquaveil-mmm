@@ -79,13 +79,13 @@ def main() -> None:
     h_mean, lo, hi = hd.mean(axis=0), np.percentile(hd, 5, axis=0), np.percentile(hd, 95, axis=0)
     hold_mape = mape(h_mean, actual[ho])
     cover = float(((actual[ho] >= lo) & (actual[ho] <= hi)).mean() * 100)
-    bf = f.loc[tr, "black_friday_week"].to_numpy() == 1
+    bf = f.loc[tr, "pre_diwali_week"].to_numpy() == 1
     check("Forecast", "MAPE ≤ 10% on the last 12 weeks (holdout)", hold_mape <= 10,
           f"{hold_mape:.1f}%" + (f" with level correction ({LEVEL_CORRECTION_WEEKS} weeks, ₹{shift / CR:+.1f} crore a week); "
                                  f"{mape(raw, actual[ho]):.1f}% without" if LEVEL_CORRECTION_WEEKS else ""))
     check("Forecast", "Holdout weeks inside the 90% interval (≥ 75%)", cover >= 75, f"{cover:.0f}% of 12 weeks")
     check("Forecast", "Training fit R² ≥ 0.8", r2 >= 0.8, f"R² {r2:.2f}, training MAPE {mape(fit_mean, actual[tr]):.1f}%, "
-          f"Black Friday weeks {mape(fit_mean[bf], actual[tr][bf]):.1f}%")
+          f"Pre-Diwali weeks {mape(fit_mean[bf], actual[tr][bf]):.1f}%")
     pred = pd.DataFrame({"week_start_date": f.loc[ho, "week_start_date"].dt.strftime("%Y-%m-%d"),
                          "actual_cr": actual[ho] / CR, "predicted_cr": h_mean / CR, "low_90_cr": lo / CR, "high_90_cr": hi / CR})
     pred["error_%"] = (pred["predicted_cr"] / pred["actual_cr"] - 1) * 100

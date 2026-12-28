@@ -17,7 +17,7 @@ MODEL = ROOT / "models" / "mmm_aquaveil_india.nc"
 OUT = ROOT / "docs" / "model" / "weekly_contributions.csv"
 CR = 1e7
 GROUPS = {                                       # the business drivers of the project brief
-    "season": ["season_"], "sale_weeks": ["black_friday_week", "cyber_week", "nov_buildup"], "festivals": ["diwali_week"],
+    "season": ["season_"], "sale_weeks": ["pre_diwali_week", "diwali_week", "festive_buildup"], "festivals": ["small_festival_week"],
     "price_promotions": ["promo_", "z_discount_rate"], "distribution": ["z_distribution_pct", "z_stockout_days"],
     "competitors": ["z_competitor_ad_spend"],
 }
@@ -29,11 +29,12 @@ def main() -> None:
     scale = float(np.asarray(const["target_scale"]).ravel()[0]) / CR
     mean = lambda v: post[v].mean(("chain", "draw")) * scale
     controls, media = mean("control_contribution").to_pandas(), mean("channel_contribution").to_pandas()
+    growth = [c for c in controls.columns if c.startswith("trend")]        # the trend line and its change points
     out = pd.DataFrame({"week_start_date": pd.to_datetime(post["date"].values).strftime("%Y-%m-%d")})
     out["actual"] = np.asarray(const["target_data"]).ravel() * (1 if float(np.max(const["target_data"])) < 1e4 else 1 / CR)
     out["model"] = mean("mu").values
-    out["base"] = float(mean("intercept_contribution")) + controls["trend"].values        # normal sales and growth
-    used = {"trend"}
+    out["base"] = float(mean("intercept_contribution")) + controls[growth].sum(axis=1).values   # normal sales and growth
+    used = set(growth)
     for name, starts in GROUPS.items():
         cols = [c for c in controls.columns if any(c.startswith(s) for s in starts)]
         used |= set(cols)

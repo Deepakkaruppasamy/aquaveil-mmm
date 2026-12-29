@@ -41,6 +41,17 @@ def test_the_model_card_is_about_the_live_model():
         assert f"| {g.weeks} | {g[2]:.1f}% |" in card, g.group
 
 
+def test_the_season_test_is_in_the_model_card_and_the_dashboard():
+    t = pd.read_csv(registry.DOCS / "season_test.csv").set_index("version")
+    assert (t["media_share_%"] + t["non_media_share_%"]).round(6).eq(100).all() and t["max_rhat"].max() <= 1.01
+    assert t.loc["current", "media_share_%"] == pytest.approx(33.0, abs=1.0)                 # the live model, trained again
+    card = (registry.DOCS / "model_card.md").read_text(encoding="utf-8")
+    order = ["current", "sales_only", "original"]
+    assert "| **Sales from non-media** | " + " | ".join(f"**{t.loc[v, 'non_media_share_%']:.0f}%**" for v in order) + " |" in card
+    shown = json.loads((ROOT / "dashboard" / "data" / "insights.json").read_text(encoding="utf-8"))["season_test"]
+    assert [(s["version"], s["media_pct"]) for s in shown] == [(v, t.loc[v, "media_share_%"]) for v in order]
+
+
 def test_another_model_file_is_refused(tmp_path):
     other = tmp_path / registry.SMALL
     other.write_bytes(b"not the model")

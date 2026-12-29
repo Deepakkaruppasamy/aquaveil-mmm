@@ -31,6 +31,16 @@ def test_the_registry_agrees_with_the_evaluation():
     assert [v[0] for v in registry.live()["roi"].values()] == pytest.approx(roi, abs=0.01)
 
 
+def test_the_model_card_is_about_the_live_model():
+    card = (registry.DOCS / "model_card.md").read_text(encoding="utf-8")
+    assert f"| **Version** | {registry.live()['version']}, live" in card
+    status = json.loads((ROOT / "docs" / "mlops" / "monitoring.json").read_text(encoding="utf-8"))["status"]
+    assert f"| **Monitoring** | {status}" in card
+    groups = pd.read_csv(registry.DOCS / "accuracy_by_group.csv")
+    for g in groups.itertuples(index=False):
+        assert f"| {g.weeks} | {g[2]:.1f}% |" in card, g.group
+
+
 def test_another_model_file_is_refused(tmp_path):
     other = tmp_path / registry.SMALL
     other.write_bytes(b"not the model")

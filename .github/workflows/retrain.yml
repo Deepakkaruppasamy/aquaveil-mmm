@@ -1,0 +1,28 @@
+# Trains a new model on GitHub's computers. Start it by hand: Actions > retrain > Run workflow.
+# The live model does not change: the new one can be downloaded with its comparison, and a person decides.
+name: retrain
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the data, train, test and compare
+        run: docker compose run --rm pipeline
+      - name: Keep the new model and its reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: candidate-model
+          path: |
+            models/candidate/
+            docs/mlops/pipeline_run.json
+            logs/pipeline/
+          retention-days: 14

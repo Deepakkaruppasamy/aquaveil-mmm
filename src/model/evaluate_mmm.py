@@ -92,6 +92,14 @@ def main() -> None:
     fit_lo, fit_hi = np.percentile(fit, 5, axis=0) * fit_scale, np.percentile(fit, 95, axis=0) * fit_scale
     acc = pd.DataFrame({"training weeks (in-sample)": accuracy_table(actual[tr], fit_mean, fit_lo, fit_hi),
                         "holdout: last 12 weeks": accuracy_table(actual[ho], h_mean, lo, hi)}).T
+    # the same error for groups of training weeks: is the model weaker in some of them?
+    t = f[tr]
+    diwali = (t[["pre_diwali_week", "diwali_week", "festive_buildup"]] != 0).any(axis=1).to_numpy()
+    small, year = (t["small_festival_week"] != 0).to_numpy() & ~diwali, t["week_start_date"].dt.year.to_numpy()
+    groups = {"All training weeks": np.ones(len(t), bool), "Diwali season": diwali, "Only the week before Diwali": bf, "Small festivals": small,
+              "All other weeks": ~diwali & ~small, **{str(y): year == y for y in np.unique(year) if (year == y).sum() >= 26}}
+    by_group = pd.DataFrame([{"group": g, "weeks": int(k.sum()), "MAPE_%": mape(fit_mean[k], actual[tr][k]),
+                              "bias_%": float((fit_mean[k] / actual[tr][k] - 1).mean() * 100)} for g, k in groups.items()])
     naive = pd.DataFrame({name: accuracy_table(actual[ho], p) for name, p in naive_forecasts(actual[tr], int(ho.sum())).items()}).T
     mmm_rows = {"MMM forecast" + (" + level correction" if LEVEL_CORRECTION_WEEKS else ""): accuracy_table(actual[ho], h_mean)}
     if LEVEL_CORRECTION_WEEKS:
@@ -154,6 +162,7 @@ def main() -> None:
     par.round(3).to_csv(DOCS / "channel_parameters.csv", index=False)
     ctrl.round(4).to_csv(DOCS / "control_coefficients.csv", index=False)
     acc.round(3).to_csv(DOCS / "accuracy.csv", index_label="data")
+    by_group.round(2).to_csv(DOCS / "accuracy_by_group.csv", index=False)
     naive.round(3).to_csv(DOCS / "holdout_vs_naive.csv", index_label="forecast")
 
     n_fail = sum(r[2] == "FAIL" for r in results)

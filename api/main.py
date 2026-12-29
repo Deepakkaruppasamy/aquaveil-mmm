@@ -7,9 +7,13 @@ Open:  http://127.0.0.1:8000       (the dashboard, after "make site")
 It uses only models/response_aquaveil_india.npz and the result tables in docs/model/, so it starts in seconds and does
 not need PyMC. Money goes in and out in ₹ crore for 52 weeks unless a name says otherwise.
 """
+import json
 import mimetypes
 import os
 import sys
+import time
+from collections import deque
+from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -23,10 +27,12 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src" / "planner"))
+sys.path[:0] = [str(ROOT / "src" / "planner"), str(ROOT / "src" / "mlops")]
 from planner import BUDGET_RANGE, CR, MAX_CHANGE, Plan, PlanError, Planner  # noqa: E402
+from response import RESPONSE_FILE  # noqa: E402
+import registry  # noqa: E402
 
-RESULTS = ROOT / "docs" / "model"
+RESULTS, MLOPS = ROOT / "docs" / "model", ROOT / "docs" / "mlops"
 Media = Literal["google_shopping", "google_pmax", "meta_facebook", "meta_instagram", "google_search",
                 "google_display_video", "tv", "outdoor", "sampling"]
 NOTE = ("Sales are net sales, not profit. TV, Outdoor and Sampling are synthetic. PMax is a campaign type that runs "
@@ -53,7 +59,28 @@ class SimulateRequest(BaseModel):
 
 @lru_cache(maxsize=1)
 def planner() -> Planner:
-    return Planner()
+    """The planner with the live model. A model file that is not the one in the registry is refused (WrongModel)."""
+    entry, p = registry.verify(RESPONSE_FILE), Planner()
+    p.version = entry["version"]
+    return p
+
+
+STARTED, SERVICE, TIMES = datetime.now(timezone.utc), {"requests": 0, "errors": 0}, deque(maxlen=1000)
+
+
+@app.middleware("http")
+async def count(request: Request, call_next):
+    """Count the calls of the API (not the files of the dashboard) and how long they take. Kept in memory only."""
+    start, ok = time.perf_counter(), False
+    try:
+        response = await call_next(request)
+        ok = response.status_code < 500
+        return response
+    finally:
+        if getattr(request.scope.get("endpoint"), "__module__", "") == __name__ and request.url.path != "/health":
+            SERVICE["requests"] += 1
+            SERVICE["errors"] += not ok
+            TIMES.append((time.perf_counter() - start) * 1000)
 
 
 def rows(d: pd.DataFrame, digits: int = 3) -> list[dict]:
@@ -76,12 +103,28 @@ def plan_error(_: Request, error: PlanError) -> JSONResponse:
     return JSONResponse(status_code=422, content={"detail": str(error)})
 
 
+@app.exception_handler(registry.WrongModel)
+def wrong_model(_: Request, error: registry.WrongModel) -> JSONResponse:
+    return JSONResponse(status_code=503, content={"detail": f"{error} The API does not use it."})
+
+
 @app.get("/health", tags=["service"])
 def health() -> dict:
     """Is the service running, and which model does it use?"""
     p = planner()
-    return {"status": "ok", "media_inputs": len(p.r.media), "draws": len(p.r.alpha),
+    return {"status": "ok", "model_version": p.version, "media_inputs": len(p.r.media), "draws": len(p.r.alpha),
             "trained_until": f"{p.r.weeks[p.r.n_train - 1] + pd.Timedelta(days=6):%Y-%m-%d}"}
+
+
+@app.get("/monitoring", tags=["service"])
+def monitoring() -> dict:
+    """Is the model still good? The last monitoring report, all model versions, the last training run, and the use of this API."""
+    planner()                                                                       # 503 when the model file is wrong
+    load = lambda path: json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+    models = [{k: m[k] for k in ("version", "status", "date", "note", "metrics")} for m in registry.read()["models"]]
+    return {"report": load(MLOPS / "monitoring.json"), "models": models, "live": registry.live()["version"], "pipeline": load(MLOPS / "pipeline_run.json"),
+            "service": {"running_since": f"{STARTED:%Y-%m-%dT%H:%M:%SZ}", **SERVICE,
+                        "slowest_5_pct_ms": round(float(np.percentile(TIMES, 95)), 1) if TIMES else None}}
 
 
 @app.get("/model", tags=["model"])

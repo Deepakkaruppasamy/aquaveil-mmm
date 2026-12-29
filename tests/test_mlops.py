@@ -52,6 +52,12 @@ def test_the_season_test_is_in_the_model_card_and_the_dashboard():
     assert [(s["version"], s["media_pct"]) for s in shown] == [(v, t.loc[v, "media_share_%"]) for v in order]
 
 
+def test_the_results_of_version_1_agree_with_the_registry():
+    old = json.loads((registry.DOCS / "version_1_results.json").read_text(encoding="utf-8"))
+    entry = next(m for m in registry.read()["models"] if m["version"] == old["version"])
+    assert (old["date"], old["test_mape"], old["meta_roi"]) == (entry["date"], entry["metrics"]["test_mape"], entry["metrics"]["meta_roi"])
+
+
 def test_another_model_file_is_refused(tmp_path):
     other = tmp_path / registry.SMALL
     other.write_bytes(b"not the model")

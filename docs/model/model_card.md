@@ -4,7 +4,7 @@
 |---|---|
 | **Model** | Bayesian media mix model, PyMC-Marketing 1.6 (`MMM`), file `models/mmm_aquaveil_india.nc` (built by `make train`; in Git, about 82 MB with lossless compression) |
 | **Version** | 2.0, live since 28 Dec 2026. Version 1.0 (23 Dec) was fitted on the sales with the Western season. All versions: [`models/registry.json`](../../models/registry.json) |
-| **Status** | Prototype on public data. Not hosted yet |
+| **Status** | Prototype on public data. The dashboard and the API are live: https://aquaveil-mmm.vercel.app |
 | **Monitoring** | Watch: the forecast is good, but the newest weeks have a different ad spend than before ([report](../mlops/monitoring.md)) |
 | **Purpose** | Estimate how much each advertising channel adds to Aquaveil's weekly net sales, its ROI and its diminishing returns, so the spend planner (Phase 6) can suggest a better budget split |
 | **Owner** | Deepak K, Kongu Engineering College (mentors: Madhav, Susilasha) |

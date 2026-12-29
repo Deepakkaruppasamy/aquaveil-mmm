@@ -1,0 +1,16 @@
+# The tools of the project: training pipeline, monitoring, MLflow and the tests.
+#
+#   docker compose run --rm pipeline       (see docker-compose.yml for the others)
+#
+# The image holds only Python and its packages. The project folder is connected when a container starts,
+# so it always uses the present code and data, and the results stay on the computer.
+FROM python:3.13-slim
+# g++: PyMC turns the model into fast C++ code. git: the registry writes down which code made a model.
+RUN apt-get update && apt-get install -y --no-install-recommends g++ git && rm -rf /var/lib/apt/lists/* \
+    && git config --system --add safe.directory /app
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUTF8=1 MPLBACKEND=Agg MLFLOW_DISABLE_TELEMETRY=true AQUAVEIL_MLFLOW_DIR=/mlflow
+RUN mkdir /mlflow
+WORKDIR /app
+COPY requirements.txt constraints.txt /tmp/
+RUN pip install --no-cache-dir -r /tmp/requirements.txt -c /tmp/constraints.txt
+CMD ["python", "src/mlops/run_pipeline.py"]

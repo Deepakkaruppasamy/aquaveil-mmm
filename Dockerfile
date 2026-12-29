@@ -1,7 +1,6 @@
 # The spend planner in one container: the API and the dashboard, at the same address.
 #
-#   docker build -t aquaveil .
-#   docker run --rm -p 8000:8000 aquaveil        then open http://localhost:8000
+#   docker compose up --build        then open http://localhost:8000
 #
 # The model is already trained. The image holds only the small response file (0.4 MB), so PyMC is not needed.
 
@@ -24,10 +23,15 @@ COPY api/requirements.txt api/constraints.txt api/
 RUN pip install --no-cache-dir -r api/requirements.txt -c api/constraints.txt
 
 COPY src/planner/planner.py src/planner/response.py src/planner/
-COPY models/response_aquaveil_india.npz models/
+COPY src/mlops/registry.py src/mlops/
+COPY models/response_aquaveil_india.npz models/registry.json models/
 COPY docs/model/accuracy.csv docs/model/backtest_summary.csv docs/model/holdout_forecast.csv docs/model/
+COPY docs/mlops/monitoring.json docs/mlops/pipeline_run.json docs/mlops/
 COPY api/ api/
 COPY --from=site /site/out/ dashboard/out/
+
+# the build fails here if the model file is not the one in the registry
+RUN python -c "import sys; sys.path[:0] = ['src/mlops']; import registry; print('model', registry.verify(registry.MODELS / registry.SMALL)['version'])"
 
 # the app does not run as administrator
 RUN useradd --create-home --uid 1000 aquaveil

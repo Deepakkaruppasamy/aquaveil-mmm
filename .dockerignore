@@ -4,7 +4,13 @@
 !dashboard
 !src/planner/planner.py
 !src/planner/response.py
+!src/mlops/registry.py
 !models/response_aquaveil_india.npz
+!models/registry.json
+!docs/mlops/monitoring.json
+!docs/mlops/pipeline_run.json
+!requirements.txt
+!constraints.txt
 !docs/model/accuracy.csv
 !docs/model/backtest_summary.csv
 !docs/model/holdout_forecast.csv

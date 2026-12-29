@@ -1,7 +1,7 @@
 {
- "started": "2026-12-29 04:50 UTC",
- "code_commit": "62f9ee8",
- "result": "ready, waiting for a person",
+ "started": "2026-12-29 05:02 UTC",
+ "code_commit": "dcbcb5c",
+ "result": "same data and settings as model 2.0, live model kept",
  "comparison": {
   "live_version": "2.0",
   "ready": true,
@@ -54,13 +54,13 @@
   {
    "step": "Check the data",
    "script": "src/data/validate_data.py",
-   "seconds": 1.9,
+   "seconds": 1.2,
    "ok": true
   },
   {
    "step": "Build the features",
    "script": "src/features/build_features.py",
-   "seconds": 0.7,
+   "seconds": 0.6,
    "ok": true
   },
   {
@@ -72,19 +72,19 @@
   {
    "step": "Train the model",
    "script": "src/model/train_mmm.py",
-   "seconds": 100.6,
+   "seconds": 95.6,
    "ok": true
   },
   {
    "step": "Test the model (10 checks)",
    "script": "src/model/evaluate_mmm.py",
-   "seconds": 6.0,
+   "seconds": 4.9,
    "ok": true
   },
   {
    "step": "Save the small response file",
    "script": "src/planner/export_response.py",
-   "seconds": 3.3,
+   "seconds": 3.9,
    "ok": true
   }
  ]

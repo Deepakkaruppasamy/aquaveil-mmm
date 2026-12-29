@@ -10,7 +10,7 @@ import { REPO } from "@/lib/pages";
 
 type Part = { id: string; name: string; short: string; group: keyof typeof GROUND; at: (number | string)[]; phone: (number | string)[]; does: string; facts: string[]; links: [string, string][] };
 type XY = [number, number];
-const GROUND = { data: ["var(--mint)", "#6fbf9e"], synthetic: ["#fff", "#9cc6d2"], model: ["var(--lavender)", "#9a8edb"], service: ["var(--water)", "#2b98b1"], user: ["var(--petal)", "#dc90a6"], next: ["#fff", "#fff"] };
+const GROUND = { data: ["var(--mint)", "#6fbf9e"], synthetic: ["#fff", "#9cc6d2"], model: ["var(--lavender)", "#9a8edb"], service: ["var(--water)", "#2b98b1"], user: ["var(--petal)", "#dc90a6"] };
 const parts = plan.parts as unknown as Part[], pipes = plan.pipes.map(([from, to, way]) => ({ id: `${from}-${to}`, from, to, up: way === "up" }));
 const EVERY = pipes.map((p) => p.id);
 // the order of the tour: a box is reached when the pipes before it are full
@@ -74,7 +74,7 @@ export default function Architecture() {
       <div className="caps" style={{ marginBottom: 24 }}><button className="cap" type="button" onClick={follow}>Follow the data</button></div>
       <div className="plant" ref={plant}>
         <svg className="pipes" aria-hidden="true">{ways.map((w, i) => <g key={EVERY[i]}><path className="tube" d={w.d} /><path className={`water${full.includes(EVERY[i]) ? " full" : ""}`} pathLength={1} d={w.d} /><path className="head" d={w.head} /></g>)}</svg>
-        <ol>{parts.map((p) => <li key={p.id} style={{ "--c": p.at[0], "--r": p.at[1], "--pc": p.phone[0], "--pr": p.phone[1] }}><button type="button" data-id={p.id} className={`part${p.group === "synthetic" ? " syn" : p.group === "next" ? " next" : ""}`} aria-pressed={p.id === open} style={{ "--ground": GROUND[p.group][0], "--edge": GROUND[p.group][1] }} onClick={() => pick(p.id)}><b>{p.name}</b><span>{p.short}</span></button></li>)}</ol>
+        <ol>{parts.map((p) => <li key={p.id} style={{ "--c": p.at[0], "--r": p.at[1], "--pc": p.phone[0], "--pr": p.phone[1] }}><button type="button" data-id={p.id} className={`part${p.group === "synthetic" ? " syn" : ""}`} aria-pressed={p.id === open} style={{ "--ground": GROUND[p.group][0], "--edge": GROUND[p.group][1] }} onClick={() => pick(p.id)}><b>{p.name}</b><span>{p.short}</span></button></li>)}</ol>
       </div>
       <div className="about" ref={about} aria-live="polite"><h3>{part.name}</h3><p>{part.does}</p><div><ul>{part.facts.map((f) => <li key={f}>{f}</li>)}</ul>
         {part.links.length > 0 && <p style={{ marginTop: 8 }}>{part.links.map(([name, to], i) => <span key={to}>{i > 0 && ", "}{to.startsWith("/") ? <Go href={to}>{name}</Go> : <a href={REPO + to}>{name}</a>}</span>)}</p>}</div></div>

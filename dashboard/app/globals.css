@@ -158,7 +158,6 @@ button, input, select { font: inherit; color: inherit; }
 .part:hover { transform: translateY(-2px); box-shadow: 0 8px 0 var(--edge); }
 .part[aria-pressed="true"] { transform: translateY(4px); box-shadow: 0 2px 0 var(--edge), 0 0 0 4px var(--ink); }
 .part.syn { background: repeating-linear-gradient(135deg, #fff 0 7px, #d3f0f7 7px 14px); }
-.part.next { background: #fff; border: 3px dashed #86a9b5; box-shadow: none; }
 .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px 40px; margin-top: 34px; padding: 22px 26px; border-radius: 18px; background: var(--foam); min-height: 176px; }
 .about h3 { grid-column: 1 / -1; font-size: 1.7rem; margin: 0; } .about ul { margin: 0; padding-left: 1.1em; }
 .plant-foot { margin: 26px 0 0; }

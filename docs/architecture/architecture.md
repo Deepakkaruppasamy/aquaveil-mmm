@@ -22,7 +22,7 @@ How the data becomes a spend plan. Written by `python src/architecture/draw_arch
 | **Dashboard** | It asks the API and draws the answers: contribution, return, response curves and the plan. | Next.js, React, TypeScript, three.js; The API serves it at the same address. [How it is made](../../dashboard/README.md) |
 | **Marketing head** | Sets a total budget, reads the recommended split and its range, and decides. A new lift test can then check the change. | Downloads the weekly plan as a CSV file |
 | **MLOps** | One command checks the data, trains a new model, tests it and compares it with the live one. The monitoring shows when the model gets old, and a person decides if a new one replaces it. | Model registry with a fingerprint of every file; MLflow for the experiments; GitHub runs all tests after every push. [How it works](../../docs/mlops/mlops.md) |
-| **Docker and hosting** | Docker packs the API and the dashboard into one container that runs the same on every computer. A second image has the tools for training. Hosting is the next step: it will give the app a live web address. | Docker Compose: done, tested on GitHub after every push; Live web address: not yet. [Run it with Docker](../../README.md) |
+| **Docker and hosting** | Docker packs the API and the dashboard into one container that runs the same on every computer. A second image has the tools for training. Vercel builds the app container again after every merge to the main branch and gives it a web address. | Docker Compose: done, tested on GitHub after every push; Live web address: aquaveil-mmm.vercel.app. [Run it with Docker](../../README.md), [Hosting settings](../../vercel.json) |
 
 ## What happens when someone plans a budget
 

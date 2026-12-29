@@ -8,7 +8,7 @@ import { insights as d, lift, rhat } from "@/lib/insights";
 import { COLOR } from "@/lib/media";
 import { cr, day, num, signed, ticksTo } from "@/lib/numbers";
 
-const load = () => Promise.all([api.plan(), api.model()]);
+const load = () => Promise.all([api.plan(), api.model(), api.channels()]);
 const NAMES: Record<string, string> = { "naive: repeat last week": "Repeat last week", "naive: average of last 12 weeks": "Average of 12 weeks", "naive: same weeks last year": "Same weeks last year" };
 const ASSUMED: Record<string, string> = { "same as the final model": "Same as this model", "ROI prior 2.0": "Lower returns expected", "ROI prior 5.0": "Higher returns expected", "wide adstock priors": "Freer carry-over", "no lift calibration": "Without the lift test", "synthetic not shrunk": "Freer TV and Outdoor" };
 
@@ -20,10 +20,10 @@ function Goal({ name, value, bar, mark, children }: { name: string; value: strin
 export default function Proof() {
   return <>
     <Wall title="Can we trust it?" lead="The four goals of the case study, and every test behind them." ground="water" />
-    <Loaded load={load}>{([plan, model]) => {
+    <Loaded load={load}>{([plan, model, media]) => {
       const t = plan.totals, f = model.test_forecast, mape = model.test_mape_pct, inside = model.accuracy["holdout: last 12 weeks"]["coverage_90_%"];
       const truth = d.stress.known_truth, better = truth.filter((x) => x.true_gain_cr > 0).length, best = Math.max(...truth.map((r) => r.true_gain_cr)), worst = Math.min(...truth.map((r) => r.true_gain_cr)), tries = d.stress.assumptions, most = Math.max(...tries.map((r) => r.gain_cr)), passed = d.model_checks.filter((c) => c.result === "Pass").length;
-      const regressions = d.baselines.filter((x) => x.model !== "Bayesian MMM"), bayes = d.baselines.find((x) => x.model === "Bayesian MMM")!, kind = (k: string) => regressions.find((x) => x.model.startsWith(k))!, own = model.backtest.MMM["MAPE_%"], plain = d.simple_forecasts.find((x) => x.forecast.includes("without"))!.mape, repeat = d.simple_forecasts.find((x) => x.forecast.includes("repeat"))!.mape;
+      const regressions = d.baselines.filter((x) => x.model !== "Bayesian MMM"), bayes = d.baselines.find((x) => x.model === "Bayesian MMM")!, kind = (k: string) => regressions.find((x) => x.model.startsWith(k))!, own = model.backtest.MMM["MAPE_%"], shopping = media.find((m) => m.media === "google_shopping")!.roi, v1 = d.version_1, guess = Math.min(...Object.entries(model.backtest).filter(([k]) => k !== "MMM").map(([, v]) => v["MAPE_%"])), plain = d.simple_forecasts.find((x) => x.forecast.includes("without"))!.mape, repeat = d.simple_forecasts.find((x) => x.forecast.includes("repeat"))!.mape;
       const guesses = Object.entries(model.backtest).filter(([k]) => k !== "MMM").map(([k, v]) => ({ name: NAMES[k] ?? k, value: v["MAPE_%"], color: "#a9bac1" })), missed = Number(d.model_checks.map((c) => c.detail.match(/Pre-Diwali weeks ([\d.]+)%/)?.[1]).find(Boolean));
       return <>
         <Panel id="goals" title="The four goals" lead="All four are met. The dark mark is the goal.">
@@ -57,6 +57,20 @@ export default function Proof() {
             ["Meta sales for ₹1", `₹${num(kind("Linear").meta_roi, 2)}, outside the test range`, `₹${num(bayes.meta_roi, 2)}, inside the test range`],
             ["Sales from ads", `${num(kind("Linear").ads_share_pct, 0)}%`, `${num(bayes.ads_share_pct, 0)}%`],
             ["Ads that seem to lower sales", `${kind("Linear").negative_channels} of 9`, `${bayes.negative_channels} of 9`]]} />
+        </Panel>
+        <Panel id="versions" title="Version 1.0 and version 2.0" lead="Version 2.0 is used because Aquaveil is an Indian brand and needs an Indian sales season. The brands in the data are mostly Western, so version 1.0 has its peak on Black Friday and not before Diwali."
+          note={`The lower error does not prove that version 2.0 knows the ads better. Sales without the very high Black Friday weeks are easier to forecast: the best simple guess also improved, from ${num(v1.backtest_simple)}% to ${num(guess)}%. The Indian season is an assumption, and it raises the share of sales from ads. So the ads and the plan of version 2.0 must be shown together with version 1.0.`}>
+          <Table kind="words" head={["", "Version 1.0 (23 Dec)", "Version 2.0 (28 Dec, in use)"]} rows={[
+            ["Sales and online ads", "Original", "Moved from Black Friday to before Diwali, and a smaller peak"],
+            ["Festivals as inputs", "Black Friday, Diwali week", "Diwali season, small festivals"],
+            ["Trend", "Straight line", "Can bend at 4 dates"],
+            ["Error, last 12 weeks", `${num(v1.test_mape)}% (${num(v1.test_mape_plain)}% without level correction)`, `${num(mape)}% (${num(plain)}% without level correction)`],
+            ["Error, five test periods", `${num(v1.backtest_mape)}%`, `${num(own)}%`],
+            ["Sales from ads", `${num(v1.media_pct, 0)}%`, `${num(bayes.ads_share_pct, 0)}%`],
+            ["Shopping sales for ₹1", `₹${num(v1.shopping_roi)}`, `₹${num(shopping)}`],
+            [`Meta sales for ₹1 (lift test ₹${num(lift.test.mid, 2)})`, `₹${num(v1.meta_roi, 2)}`, `₹${num(bayes.meta_roi, 2)}`],
+            ["Extra sales of the plan", `${signed(v1.plan_gain_cr)} crore (${signed(v1.plan_low_cr)} to ${signed(v1.plan_high_cr)})`, `${signed(t.gain_cr.mean)} crore (${signed(t.gain_cr.low_90)} to ${signed(t.gain_cr.high_90)})`],
+            ["Chance that the plan is better", `${v1.plan_chance_pct}%`, `${num(t.chance_plan_is_better * 100, 0)}%`]]} />
         </Panel>
         <Panel id="plan-test" title="Is the plan really better?" lead={`In ${truth.length} trial runs with made-up sales, where the true answer was known, the recommended plan was really better ${better} times.`}>
           <div className="two" style={{ marginTop: 6 }}>

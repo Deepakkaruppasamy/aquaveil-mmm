@@ -105,6 +105,7 @@ def main() -> None:
         "simple_forecasts": holdout[["forecast", "MAPE_%"]].rename(columns={"MAPE_%": "mape"}).round(1).to_dict("records"),
         "baselines": baselines(),
         "season_test": season_test(),
+        "version_1": json.loads((MODEL / "version_1_results.json").read_text(encoding="utf-8")),
         "stress": {"assumptions": records(pd.read_csv(PLANNER / "stress_assumptions.csv", index_col=0)),
                    "known_truth": pd.read_csv(PLANNER / "stress_known_truth.csv").to_dict("records")},
     }

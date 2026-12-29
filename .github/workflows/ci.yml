@@ -1,0 +1,45 @@
+# Runs by itself after every push and for every pull request. Everything runs in Docker, as on a computer at home.
+#   app     builds the image with the website and the API, starts it, and asks the most important addresses
+#   tests   builds the tools image, runs all tests, checks the model files and the monitoring
+name: checks
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:                    # a newer push stops the older run of the same branch
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and start the app
+        run: docker compose up -d --build --wait app
+      - name: Ask the running app
+        run: python3 scripts/smoke_test.py
+      - name: Size of the image
+        run: docker image ls aquaveil
+      - name: Messages of the app
+        if: always()
+        run: docker compose logs app
+
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the tools image
+        run: docker compose build tests
+      - name: All tests
+        run: docker compose run --rm tests
+      - name: Are the model files the live version?
+        run: docker compose run --rm pipeline python src/mlops/registry.py check
+      - name: Is the live model still good?
+        run: docker compose run --rm monitor python src/mlops/monitor.py --strict

@@ -1,6 +1,8 @@
 """Phase 6: the dashboard is served by the API, and its data file is up to date."""
 import json
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -21,20 +23,35 @@ def client():
     return TestClient(app)
 
 
+PAGES = [f.parent.name for f in (SITE / "app" / "(site)").glob("*/page.tsx")]
+built = pytest.mark.skipif(not (SITE / "out" / "index.html").exists(), reason="the dashboard is not built (npm run build)")
+
+
+@built
 def test_the_site_is_served_next_to_the_api(client):
-    home = client.get("/")
-    assert home.status_code == 200 and "js/main.js" in home.text
-    assert client.get("/js/main.js").headers["content-type"].startswith("text/javascript")   # browsers refuse other types
+    assert client.get("/").status_code == 200
+    for page in PAGES:
+        assert client.get(f"/{page}/").headers["content-type"].startswith("text/html"), page
+    script = next((SITE / "out" / "_next" / "static").rglob("*.js")).relative_to(SITE / "out").as_posix()
+    answer = client.get(f"/{script}")
+    assert answer.headers["content-type"].startswith("text/javascript") and "immutable" in answer.headers["cache-control"]
     assert client.get("/health").json()["status"] == "ok"
     assert client.get("/no-such-page").status_code == 404
 
 
-def test_every_file_a_page_needs_is_there():
-    for f in SITE.glob("js/**/*.js"):
-        for name in re.findall(r'(?:from|import)\s+"(\.[^"]+)"', f.read_text(encoding="utf-8")):
-            assert (f.parent / name).resolve().exists(), f"{f.name} needs {name}"
-    for name in re.findall(r"url\((\.\./[^)]+)\)", (SITE / "css" / "style.css").read_text(encoding="utf-8")):
-        assert (SITE / "css" / name).resolve().exists(), name
+def test_the_api_works_before_the_dashboard_is_built():
+    pytest.importorskip("fastapi")
+    code = "from fastapi.testclient import TestClient; from api.main import app; c = TestClient(app); h = c.get('/'); assert h.status_code == 503 and 'npm run build' in h.text; assert c.get('/health').status_code == 200"
+    subprocess.run([sys.executable, "-c", code], cwd=ROOT, env={**os.environ, "DASHBOARD_DIR": "not-built"}, check=True)
+
+
+def test_every_page_is_in_the_menu():
+    menu = re.findall(r'id: "([a-z]+)"', (SITE / "lib" / "pages.ts").read_text(encoding="utf-8"))
+    assert sorted(menu) == sorted(PAGES)
+    api = {route.split("/")[1] for route in re.findall(r'@app\.(?:get|post)\("([^"]+)"', (ROOT / "api" / "main.py").read_text(encoding="utf-8"))}
+    assert not api & set(PAGES)                                                                  # a page never hides an endpoint
+    config = (SITE / "next.config.ts").read_text(encoding="utf-8")
+    assert all(f'"{name}' in config for name in api if name)                                     # npm run dev finds every endpoint
 
 
 def test_data_file_is_up_to_date(monkeypatch):
@@ -65,10 +82,9 @@ def test_architecture_parts_pipes_and_links():
     ids = [p["id"] for p in a["parts"]]
     assert len(ids) == len(set(ids)) and all(start in ids and end in ids for start, end, *_ in a["pipes"])
     assert len({tuple(p["at"]) for p in a["parts"]}) == len(ids)                                # no two boxes in one place
-    pages = re.findall(r'\["([a-z]+)", "', (SITE / "js" / "main.js").read_text(encoding="utf-8"))
     for p in a["parts"]:
         for name, url in p["links"]:
-            assert url[1:] in pages if url.startswith("#") else (ROOT / url).exists(), f"{p['name']}: {name}"
+            assert url[1:] in PAGES if url.startswith("/") else (ROOT / url).exists(), f"{p['name']}: {name}"
 
 
 def test_own_split_against_the_recommended_split(client):

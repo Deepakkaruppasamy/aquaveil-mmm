@@ -1,0 +1,115 @@
+{
+  "live": "2.0",
+  "models": [
+    {
+      "version": "2.0",
+      "status": "live",
+      "date": "2026-12-28",
+      "note": "Sales with the Indian season (peak before Diwali), flexible trend",
+      "code_commit": "0f3d7e8",
+      "data": {
+        "file": "data/processed/aquaveil_india/features/features.csv",
+        "sha256": "054c8c3e560a33e214df011f6b11af5c566d10e661bfb969a4f1220bf4df588c",
+        "weeks": 182,
+        "training_weeks": 170,
+        "trained_until": "2024-02-25"
+      },
+      "settings": {
+        "seed": 20261217,
+        "chains": 4,
+        "draws": 1000,
+        "tune": 1500,
+        "target_accept": 0.99,
+        "carry_over_weeks": 8,
+        "roi_prior": 3.0,
+        "trend_changes": 4,
+        "trend_sigma": 0.3,
+        "level_correction_weeks": 4,
+        "lift_test": true,
+        "inputs": 28
+      },
+      "packages": {
+        "pymc-marketing": "1.6.0",
+        "pymc": "6.4.0",
+        "arviz": "1.3.0",
+        "numpy": "2.5.3",
+        "pandas": "3.0.5"
+      },
+      "metrics": {
+        "test_mape": 6.15,
+        "test_coverage_90": 83.3,
+        "rhat": 1.003,
+        "meta_roi": 2.59
+      },
+      "roi": {
+        "google_shopping": [
+          8.04,
+          4.07,
+          12.44
+        ],
+        "google_pmax": [
+          2.36,
+          0.34,
+          5.15
+        ],
+        "meta_facebook": [
+          3.03,
+          0.71,
+          5.49
+        ],
+        "meta_instagram": [
+          1.87,
+          0.23,
+          4.05
+        ],
+        "google_search": [
+          3.38,
+          0.27,
+          8.33
+        ],
+        "google_display_video": [
+          1.45,
+          0.08,
+          4.05
+        ]
+      },
+      "files": {
+        "mmm_aquaveil_india.nc": {
+          "sha256": "0426d2094863a0e6cc21ed8aa6ae7fd6729254b41fe7b3419a1160ebeff13f03",
+          "bytes": 82053855
+        },
+        "response_aquaveil_india.npz": {
+          "sha256": "b188b869ecb85138899da790359657f6986df2c8dbae7636ccd101fd50e4f7b4",
+          "bytes": 394990
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "status": "archived",
+      "date": "2026-12-23",
+      "note": "First model, on sales with the Western season (peak on Black Friday)",
+      "code_commit": "844a12e",
+      "data": {
+        "weeks": 182,
+        "training_weeks": 170
+      },
+      "metrics": {
+        "test_mape": 8.98,
+        "test_coverage_90": 91.7,
+        "rhat": 1.005,
+        "meta_roi": 1.98
+      },
+      "files": {
+        "mmm_aquaveil_india.nc": {
+          "sha256": "a7c5e88794a4cee69c743eb39e30a99b99fbedb06c1161623a450758444a1851",
+          "bytes": 74733902
+        },
+        "response_aquaveil_india.npz": {
+          "sha256": "9aaf2b6d7aad44a2a0417e1be9ae576168346030fc2025d57a427f11dc236bf6",
+          "bytes": 395792
+        }
+      }
+    }
+  ]
+}

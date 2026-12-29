@@ -66,7 +66,7 @@ def main() -> None:
     fig.savefig(OUT / "architecture_diagram.png", dpi=150, bbox_inches="tight", facecolor="white")
     fig.savefig(OUT / "architecture_diagram.svg", bbox_inches="tight", facecolor="white", metadata={"Date": None})
     rows = ["| Part | What it does | Details |", "|---|---|---|"]
-    link = lambda n, u: f"[{n}](../../{u})" if not u.startswith("#") else None
+    link = lambda n, u: f"[{n}](../../{u})" if not u.startswith("/") else None
     for p in a["parts"]:
         links = [x for x in (link(*i) for i in p["links"]) if x]
         rows.append(f"| **{p['name']}** | {p['does']} | {'; '.join(p['facts'])}{'. ' + ', '.join(links) if links else ''} |".replace("data*", "data\\*"))

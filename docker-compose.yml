@@ -1,0 +1,48 @@
+# Everything in Docker. Only Docker Desktop is needed on the computer.
+#
+#   docker compose up --build              the website and the API      http://localhost:8000
+#   docker compose up mlflow               the experiments in MLflow    http://localhost:5000
+#   docker compose run --rm pipeline       check the data, train a new model, test it, compare it with the live one
+#   docker compose run --rm monitor        is the live model still good?
+#   docker compose run --rm tests          all tests
+#   docker compose down                    stop everything
+#
+# Is a port taken? Choose another one: APP_PORT=8080 docker compose up
+
+x-tools: &tools                            # these four use one image (Dockerfile.pipeline) and start only when asked for
+  image: aquaveil-tools
+  build:
+    context: .
+    dockerfile: Dockerfile.pipeline
+  profiles: ["tools"]
+  volumes:
+    - ./:/app                              # the present code and data; results are written back
+    - mlflow:/mlflow
+
+services:
+  app:
+    image: aquaveil
+    build: .
+    ports: ["${APP_PORT:-8000}:8000"]
+    read_only: true                        # the app never writes files
+    tmpfs: ["/tmp"]
+    restart: unless-stopped
+
+  pipeline:
+    <<: *tools
+
+  monitor:
+    <<: *tools
+    command: ["python", "src/mlops/monitor.py"]
+
+  tests:
+    <<: *tools
+    command: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"]
+
+  mlflow:
+    <<: *tools
+    command: ["sh", "-c", "python src/mlops/track.py && exec mlflow server --backend-store-uri sqlite:////mlflow/mlflow.db --host 0.0.0.0 --port 5000"]
+    ports: ["${MLFLOW_PORT:-5000}:5000"]
+
+volumes:
+  mlflow:

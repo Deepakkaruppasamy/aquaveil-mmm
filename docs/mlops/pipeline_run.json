@@ -1,0 +1,91 @@
+{
+ "started": "2026-12-29 05:02 UTC",
+ "code_commit": "dcbcb5c",
+ "result": "same data and settings as model 2.0, live model kept",
+ "comparison": {
+  "live_version": "2.0",
+  "ready": true,
+  "rows": [
+   {
+    "check": "Forecast error is not clearly higher",
+    "live": "6.2%",
+    "new": "6.2%",
+    "ok": true
+   },
+   {
+    "check": "Return of google_shopping is inside the live model's 90% range",
+    "live": "8.04 (4.07 to 12.44)",
+    "new": "8.07",
+    "ok": true
+   },
+   {
+    "check": "Return of google_pmax is inside the live model's 90% range",
+    "live": "2.36 (0.34 to 5.15)",
+    "new": "2.35",
+    "ok": true
+   },
+   {
+    "check": "Return of meta_facebook is inside the live model's 90% range",
+    "live": "3.03 (0.71 to 5.49)",
+    "new": "3.01",
+    "ok": true
+   },
+   {
+    "check": "Return of meta_instagram is inside the live model's 90% range",
+    "live": "1.87 (0.23 to 4.05)",
+    "new": "1.91",
+    "ok": true
+   },
+   {
+    "check": "Return of google_search is inside the live model's 90% range",
+    "live": "3.38 (0.27 to 8.33)",
+    "new": "3.44",
+    "ok": true
+   },
+   {
+    "check": "Return of google_display_video is inside the live model's 90% range",
+    "live": "1.45 (0.08 to 4.05)",
+    "new": "1.45",
+    "ok": true
+   }
+  ]
+ },
+ "steps": [
+  {
+   "step": "Check the data",
+   "script": "src/data/validate_data.py",
+   "seconds": 1.2,
+   "ok": true
+  },
+  {
+   "step": "Build the features",
+   "script": "src/features/build_features.py",
+   "seconds": 0.6,
+   "ok": true
+  },
+  {
+   "step": "Check the features",
+   "script": "src/features/check_features.py",
+   "seconds": 0.4,
+   "ok": true
+  },
+  {
+   "step": "Train the model",
+   "script": "src/model/train_mmm.py",
+   "seconds": 95.6,
+   "ok": true
+  },
+  {
+   "step": "Test the model (10 checks)",
+   "script": "src/model/evaluate_mmm.py",
+   "seconds": 4.9,
+   "ok": true
+  },
+  {
+   "step": "Save the small response file",
+   "script": "src/planner/export_response.py",
+   "seconds": 3.9,
+   "ok": true
+  }
+ ]
+}

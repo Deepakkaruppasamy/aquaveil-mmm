@@ -85,7 +85,9 @@ Outdoor* 0.6, TV* 0.4 and Sampling* 0.2 are synthetic and are not findings. Medi
 - **Holdout was seen before the refinements.** The trend and level-correction choices were made on validation windows only, but after a first holdout check (12.1% with the old settings on the new data); the backtest windows were also used for the level-correction choice.
 - **Synthetic channels** (TV, Outdoor, Sampling) and controls must not be used for real budget decisions.
 - **Planning range.** Response curves are reliable only near the spend levels seen in training; the planner should limit changes to about ±50% per channel.
-- **Refit** when 12 or more new weeks arrive, or when a new lift test is run.
+- **Refit** when 13 new weeks (one quarter) have arrived, when the forecast error goes above 10%, or when a new lift test is run. The monitoring checks the first two: [`docs/mlops/`](../mlops/mlops.md).
+
+**Macro factors** (inflation, unemployment, confidence, interest rate, retail sales, fuel, COVID) are not in the model. They do not clearly improve the forecast and overlap with the trend: `macro_test.md`.
 
 ## Reproduce
 

@@ -1,6 +1,6 @@
 # API (Phase 6)
 
-A FastAPI service with the results of the media mix model and the spend planner. It uses only `models/response_aquaveil_india.npz` and the tables in `docs/model/`, so it does not need PyMC or the full model file (75 MB).
+A FastAPI service with the results of the media mix model and the spend planner. It uses only `models/response_aquaveil_india.npz` and the tables in `docs/model/`, so it does not need PyMC or the full model file (82 MB).
 
 ## Run it
 
@@ -11,6 +11,8 @@ pip install -r api/requirements.txt
 python -m uvicorn api.main:app --reload     # or: make api
 ```
 
+The dashboard has to be built once first (`cd dashboard`, `npm ci`, `npm run build`, see [`dashboard/README.md`](../dashboard/README.md)). The API works without it.
+
 Open http://127.0.0.1:8000 for the dashboard, or http://127.0.0.1:8000/docs to try every endpoint in the browser.
 
 Or with Docker, without Python on the computer: see [Running with Docker](../README.md#running-with-docker).
@@ -19,7 +21,8 @@ Or with Docker, without Python on the computer: see [Running with Docker](../REA
 
 | Endpoint | What it gives |
 |---|---|
-| `GET /health` | Is the service running, and which model it uses |
+| `GET /health` | Is the service running, and which model version it uses. Status 503 if the model file is not the one in `models/registry.json` |
+| `GET /monitoring` | Is the model still good: forecast error, drift, model versions, the last training run, and the use of this API |
 | `GET /model` | Accuracy, backtest and the forecast for the 12 test weeks |
 | `GET /channels` | Spend, sales added and ROI of each media input, with 90% ranges |
 | `GET /response-curves/{media}` | Weekly sales at each weekly spend |

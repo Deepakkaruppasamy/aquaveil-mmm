@@ -7,8 +7,8 @@ DATA_BRAND ?= aquaveil_india
 export DATA_BRAND
 
 .PHONY: data schema er er-simple validate validate-er dictionary tables external synthetic dataset lift check-data \
-        features evaluate-features check-features test train evaluate-model select-model backtest recovery sensitivity contributions baselines \
-        export-model plan stress-test dashboard-data architecture api docker
+        features evaluate-features check-features test train evaluate-model select-model backtest recovery sensitivity contributions baselines macro-test \
+        export-model plan stress-test dashboard-data architecture site site-dev api docker pipeline monitor registry mlflow smoke
 
 data:      ## Download the Conjura dataset into data/raw/
 	bash scripts/download_data.sh
@@ -81,6 +81,9 @@ backtest:   ## Rolling backtest of the final model setup: 5 windows of 12 weeks 
 baselines:  ## Phase 5: linear and ridge regression on the same weeks as the MMM -> docs/model/baseline_models.md
 	$(PY) src/model/baseline_models.py
 
+macro-test: ## Test: the final model with and without the 7 macro factors (~20 min) -> docs/model/macro_test.md
+	$(PY) src/model/macro_test.py
+
 recovery:   ## Parameter recovery test: can the model find known ROIs in fake sales? (~3 min)
 	$(PY) src/model/recovery_test.py
 
@@ -105,9 +108,31 @@ dashboard-data: ## Phase 6: write the EDA numbers and checks for the dashboard -
 architecture: ## Phase 6: draw the architecture diagram -> docs/architecture
 	$(PY) src/architecture/draw_architecture.py
 
-docker:     ## Phase 6: build the image and start it on http://127.0.0.1:8000 (Docker Desktop must be running)
-	docker build -t aquaveil .
-	docker run --rm -p 8000:8000 aquaveil
+docker:     ## Phase 6: build the app in Docker and start it on http://localhost:8000 (Docker Desktop must be running)
+	docker compose up --build
+
+pipeline:   ## MLOps: check the data, train a new model, test it and compare it with the live one (~2 min)
+	$(PY) src/mlops/run_pipeline.py
+
+monitor:    ## MLOps: is the live model still good? -> docs/mlops/monitoring.md
+	$(PY) src/mlops/monitor.py
+
+registry:   ## MLOps: list the model versions and check the model files
+	$(PY) src/mlops/registry.py list
+	$(PY) src/mlops/registry.py check
+
+mlflow:     ## MLOps: put all models into MLflow and open it on http://127.0.0.1:5000
+	$(PY) src/mlops/track.py
+	mlflow ui --backend-store-uri sqlite:///mlflow.db
+
+smoke:      ## Phase 6: ask the most important addresses of the running app
+	$(PY) scripts/smoke_test.py
+
+site:       ## Phase 6: build the Next.js dashboard (needs Node.js) -> dashboard/out
+	cd dashboard && npm ci && npm run build
+
+site-dev:   ## Phase 6: change the dashboard and see it at once on http://localhost:3000 (keep 'make api' running)
+	cd dashboard && npm run dev
 
 api:        ## Phase 6: start the dashboard (http://127.0.0.1:8000) and the API (http://127.0.0.1:8000/docs)
 	$(PY) -m uvicorn api.main:app --reload

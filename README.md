@@ -23,7 +23,7 @@ Every phase runs as plain Python scripts (`src/`) or as notebooks in VS Code or 
 | 2 | Data sourcing | Done | [Data-sourcing note](docs/data_sourcing_note.md), [data README](data/README.md), [synthetic data assumptions](docs/data/synthetic_data_assumptions.md), [brand and zone choice](docs/data/brand_and_zone_choice.md), [dataset (Google Drive)](https://drive.google.com/drive/folders/1JM67wYaawPvdN8RCBeOW728bROsBfqU3?usp=sharing) |
 | 3 | Data validation and quality | Done | [Quality report: 137 checks in 11 quality dimensions, 0 failed](docs/data/data_quality_report_aquaveil_india.md) · script: [`src/data/validate_data.py`](src/data/validate_data.py) |
 | 4 | EDA and feature engineering | Done | Scripts: [`src/eda/run_eda.py`](src/eda/run_eda.py), [`src/features/`](src/features/) · [EDA notebook](notebooks/01_eda.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb)) · [EDA findings](docs/eda/eda_findings.md) · [Feature notebook](notebooks/02_feature_engineering.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/02_feature_engineering.ipynb)) · [Feature engineering](docs/features/feature_engineering.md): 28 model inputs, 23 checks (3 warnings, 0 failed), screening MAPE 5.0% validation / 9.4% holdout |
-| 5 | Bayesian MMM | Done | Scripts: [`src/model/`](src/model/) · [Model notebook](notebooks/03_mmm.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/03_mmm.ipynb)) · [Model card](docs/model/model_card.md) · [Evaluation](docs/model/model_evaluation.md): 10 of 10 criteria passed, 9 media inputs (8 channels and PMax, a campaign type), holdout MAPE 6.2% (accuracy 93.6%), rolling backtest 8.0%, Meta ROI 2.59 vs lift test 1.86 · [Baselines](docs/model/baseline_models.md): linear and ridge regression forecast as well as the MMM, but their channel ROIs do not agree with the lift test · ROIs checked with a recovery test and prior sensitivity · [Model selection](docs/model/model_selection.md) · [Improvements](docs/model/model_improvements.md) |
+| 5 | Bayesian MMM | Done | Scripts: [`src/model/`](src/model/) · [Model notebook](notebooks/03_mmm.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/03_mmm.ipynb)) · [Model card](docs/model/model_card.md) · [Evaluation](docs/model/model_evaluation.md): 10 of 10 criteria passed, 9 media inputs (8 channels and PMax, a campaign type), holdout MAPE 6.2% (accuracy 93.6%), rolling backtest 8.0%, Meta ROI 2.59 vs lift test 1.86 · [Baselines](docs/model/baseline_models.md): linear and ridge regression forecast as well as the MMM, but their channel ROIs do not agree with the lift test · [Macro test](docs/model/macro_test.md): 7 macro factors do not clearly improve the forecast and overlap with the trend, so they are left out · ROIs checked with a recovery test and prior sensitivity · [Model selection](docs/model/model_selection.md) · [Improvements](docs/model/model_improvements.md) |
 | 6 | Planner, API, dashboard, Docker | In progress: planner, API, dashboard and Docker done, hosting to do | [`Dockerfile`](Dockerfile) · [Dashboard](dashboard/README.md) · [Architecture](docs/architecture/architecture.md) · Scripts: [`src/planner/`](src/planner/) · [Planner report](docs/planner/planner_report.md): recommended plan against the current plan at the same budget, with 90% ranges and two stress tests · [API](api/README.md) |
 | 7 | Business readout | To do | |
 
@@ -73,9 +73,10 @@ aquaveil-mmm/
 ├── .vscode/         VS Code settings and recommended extensions
 ├── src/planner/     spend planner: small response file, best plan, what-if, report
 ├── models/          fitted MMM (mmm_aquaveil_india.nc, about 82 MB) and the small response file for the planner
+├── src/mlops/       training pipeline, model registry, MLflow tracking, monitoring (see docs/mlops/mlops.md)
 ├── api/             FastAPI service (see api/README.md)
-├── dashboard/       the website: results, 10 insights and the budget planner (see dashboard/README.md)
-├── tests/           unit tests (pytest)
+├── dashboard/       the website in Next.js: results, 10 insights and the budget planner (see dashboard/README.md)
+├── tests/           unit tests (pytest), run by GitHub after every push (.github/workflows/)
 ├── deck/            weekly progress slides
 ├── Makefile
 └── requirements.txt
@@ -105,6 +106,7 @@ make evaluate-model            # 10 model checks: convergence, holdout MAPE, con
 make select-model              # compare model settings on validation windows (about 35 minutes)
 make backtest                  # rolling backtest: 5 windows of 12 weeks vs naive forecasts
 make baselines                 # baseline models: linear and ridge regression on the same weeks as the MMM
+make macro-test                # the final model with and without the 7 macro factors (about 20 minutes)
 make recovery                  # parameter recovery test: does the model find known ROIs?
 make sensitivity               # prior sensitivity: how much do ROIs depend on the assumptions?
 make export-model              # Phase 6: save the small response file the planner and the API use
@@ -113,7 +115,10 @@ make stress-test               # is the plan still good if the model is a little
 make contributions             # what made the sales of each week (base, season, price, ads ...), from the fitted model
 make dashboard-data            # write the EDA numbers and checks for the dashboard
 make architecture              # draw the architecture diagram -> docs/architecture
+make site                      # build the Next.js dashboard once (needs Node.js)
 make api                       # start the dashboard (http://127.0.0.1:8000) and the API (http://127.0.0.1:8000/docs)
+make pipeline                  # MLOps: train a new model, test it and compare it with the live one (about 2 minutes)
+make monitor                   # MLOps: is the live model still good?
 make test                      # unit tests
 python scripts/test_india_dataset.py  # forecast test of the built dataset
 python scripts/test_brand_zones.py    # brand and zone screening test
@@ -142,6 +147,7 @@ Every phase is a set of plain Python scripts. Run them from the repository folde
 | 5 Model | `python src/model/train_mmm.py` | `make train` | `models/mmm_aquaveil_india.nc` |
 | | `python src/model/evaluate_mmm.py` | `make evaluate-model` | `docs/model/model_evaluation.md` |
 | | `python src/model/backtest_mmm.py` | `make backtest` | `docs/model/backtest.csv` |
+| | `python src/model/macro_test.py` | `make macro-test` | `docs/model/macro_test.md` |
 | | `python src/model/baseline_models.py` | `make baselines` | `docs/model/baseline_models.md`, `models/baseline_*.joblib` |
 | | `python src/model/recovery_test.py` | `make recovery` | `docs/model/recovery_test.csv` |
 | | `python src/model/sensitivity.py` | `make sensitivity` | `docs/model/prior_sensitivity.csv` |
@@ -149,31 +155,46 @@ Every phase is a set of plain Python scripts. Run them from the repository folde
 | 6 Planner | `python src/planner/export_response.py` (only after training the model again) | `make export-model` | `models/response_aquaveil_india.npz` |
 | | `python src/planner/run_planner.py` | `make plan` | `docs/planner/` |
 | | `python src/planner/stress_test.py` (about 10 minutes) | `make stress-test` | `docs/planner/stress_*.csv` |
+| 6 Dashboard | `cd dashboard`, then `npm ci`, `npm run build`, then `cd ..` ([Node.js](https://nodejs.org) 20.9 or newer; once, and again after a change) | `make site` | `dashboard/out/` (not in Git) |
 | 6 Dashboard and API | `python -m uvicorn api.main:app --reload` | `make api` | http://127.0.0.1:8000 (dashboard), http://127.0.0.1:8000/docs (API) |
+| 6 MLOps | `python src/mlops/run_pipeline.py` | `make pipeline` | `models/candidate/` (not in Git), `docs/mlops/pipeline_run.json` |
+| | `python src/mlops/monitor.py` | `make monitor` | `docs/mlops/monitoring.md` |
+| | `python src/mlops/registry.py list` | `make registry` | model versions in the terminal |
+| | `python src/mlops/track.py`, then `mlflow ui --backend-store-uri sqlite:///mlflow.db` | `make mlflow` | http://127.0.0.1:5000 |
 | Tests | `python -m pytest -q tests` | `make test` | pass / fail in the terminal |
 
 Run them in this order: each phase uses the output of the one before it. Phase 2 first needs the raw data downloads (`make data` and the two `python scripts/...` download lines in [Quick start](#quick-start)).
 
 ## Running with Docker
 
-The [`Dockerfile`](Dockerfile) puts the API and the dashboard into one container. Python is not needed on the computer, only [Docker Desktop](https://www.docker.com/products/docker-desktop/), and it must be running.
+Only [Docker Desktop](https://www.docker.com/products/docker-desktop/) is needed on the computer, and it must be running. Python and Node.js are not needed.
 
 ```bash
-docker build -t aquaveil .
-docker run --rm -p 8000:8000 aquaveil
+docker compose up --build
 ```
 
 Open http://localhost:8000 for the dashboard, or http://localhost:8000/docs for the API. Press Ctrl+C to stop it.
 
+| What | Command |
+|---|---|
+| Website and API | `docker compose up --build` |
+| Train a new model and compare it with the live one | `docker compose run --rm pipeline` |
+| Is the live model still good? | `docker compose run --rm monitor` |
+| MLflow with all models, http://localhost:5000 | `docker compose up mlflow` |
+| All tests | `docker compose run --rm tests` |
+| Stop everything | `docker compose down` |
+
 | Question | Answer |
 |---|---|
-| What is inside? | Only what the app needs: `api/`, `dashboard/`, the planner and the small response file (0.4 MB). No PyMC, no raw data and no 82 MB model |
-| Does it train the model? | No. The model is already trained |
-| Is it always the same? | Yes. `api/constraints.txt` fixes the version of every package |
-| Which port? | 8000. A hosting service can choose another one with `PORT` |
-| How is it checked? | Docker asks `/health` every 30 seconds |
+| What is inside the app? | Only what it needs: `api/`, the built dashboard, the planner, the small response file (0.4 MB) and the model registry. No Node.js, no PyMC, no raw data and no 82 MB model |
+| Why a second image? | Training needs PyMC-Marketing and MLflow (`Dockerfile.pipeline`). The live app stays small without them. This image is built the first time you use one of the other commands, which takes some minutes |
+| Is it always the same? | Yes. `api/constraints.txt`, `constraints.txt` and `dashboard/package-lock.json` fix the version of every package |
+| Which port? | 8000. If it is taken: `APP_PORT=8080 docker compose up`. A hosting service can choose one with `PORT` |
+| How is it checked? | Docker asks `/health` every 30 seconds, and GitHub builds and tests the image after every push |
 
-After a change in the code or the model, build the image again.
+## MLOps
+
+Pipeline, model registry, MLflow, monitoring and automatic checks: see [`docs/mlops/mlops.md`](docs/mlops/mlops.md). The state of the live model: [`docs/mlops/monitoring.md`](docs/mlops/monitoring.md), or the page **Model health** of the dashboard.
 
 ## Running the notebooks
 

@@ -4,6 +4,7 @@
 |---|---|
 | `mmm_aquaveil_india.nc` | The fitted Bayesian MMM (PyMC-Marketing `MMM`), about 82 MB |
 | `response_aquaveil_india.npz` | The media effects of the same model (all 4,000 draws) with the weekly spend and sales, 387 KB, in normal Git. The planner and the API use only this file. Made by `make export-model`, which checks it against the full model |
+| `registry.json` | The model versions: which one is live, its data, settings, results and the fingerprint of its files. The API refuses a file that differs |
 | `baseline_linear_regression.joblib` | Main baseline: linear regression on the same 28 inputs, 3 KB. Only for comparison, the planner does not use it |
 | `baseline_ridge_regression.joblib` | Second baseline: ridge regression on the same 28 inputs, 3 KB. Only for comparison |
 
@@ -43,4 +44,4 @@ The settings and random seed are fixed, so the model is the same; tiny differenc
 
 ## Update it
 
-After changing the model, train it again and commit the new file as usual (`git add models/mmm_aquaveil_india.nc`), and run `make export-model` and `make plan`. Each new version adds about 82 MB to the repository for good, so commit a new model only when it changes.
+Use the pipeline: `python src/mlops/run_pipeline.py --promote` trains and tests a new model, compares it with the live one, and updates the files, the registry and the plan. Then commit everything. `make train` alone changes the model but not the registry, so the tests fail until the pipeline has run. More: [`docs/mlops/mlops.md`](../docs/mlops/mlops.md). Each new version adds about 82 MB to the repository for good, so commit a new model only when it changes.

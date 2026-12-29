@@ -73,9 +73,10 @@ aquaveil-mmm/
 ├── .vscode/         VS Code settings and recommended extensions
 ├── src/planner/     spend planner: small response file, best plan, what-if, report
 ├── models/          fitted MMM (mmm_aquaveil_india.nc, about 82 MB) and the small response file for the planner
+├── src/mlops/       training pipeline, model registry, MLflow tracking, monitoring (see docs/mlops/mlops.md)
 ├── api/             FastAPI service (see api/README.md)
 ├── dashboard/       the website in Next.js: results, 10 insights and the budget planner (see dashboard/README.md)
-├── tests/           unit tests (pytest)
+├── tests/           unit tests (pytest), run by GitHub after every push (.github/workflows/)
 ├── deck/            weekly progress slides
 ├── Makefile
 └── requirements.txt
@@ -116,6 +117,8 @@ make dashboard-data            # write the EDA numbers and checks for the dashbo
 make architecture              # draw the architecture diagram -> docs/architecture
 make site                      # build the Next.js dashboard once (needs Node.js)
 make api                       # start the dashboard (http://127.0.0.1:8000) and the API (http://127.0.0.1:8000/docs)
+make pipeline                  # MLOps: train a new model, test it and compare it with the live one (about 2 minutes)
+make monitor                   # MLOps: is the live model still good?
 make test                      # unit tests
 python scripts/test_india_dataset.py  # forecast test of the built dataset
 python scripts/test_brand_zones.py    # brand and zone screening test
@@ -154,30 +157,44 @@ Every phase is a set of plain Python scripts. Run them from the repository folde
 | | `python src/planner/stress_test.py` (about 10 minutes) | `make stress-test` | `docs/planner/stress_*.csv` |
 | 6 Dashboard | `cd dashboard`, then `npm ci`, `npm run build`, then `cd ..` ([Node.js](https://nodejs.org) 20.9 or newer; once, and again after a change) | `make site` | `dashboard/out/` (not in Git) |
 | 6 Dashboard and API | `python -m uvicorn api.main:app --reload` | `make api` | http://127.0.0.1:8000 (dashboard), http://127.0.0.1:8000/docs (API) |
+| 6 MLOps | `python src/mlops/run_pipeline.py` | `make pipeline` | `models/candidate/` (not in Git), `docs/mlops/pipeline_run.json` |
+| | `python src/mlops/monitor.py` | `make monitor` | `docs/mlops/monitoring.md` |
+| | `python src/mlops/registry.py list` | `make registry` | model versions in the terminal |
+| | `python src/mlops/track.py`, then `mlflow ui --backend-store-uri sqlite:///mlflow.db` | `make mlflow` | http://127.0.0.1:5000 |
 | Tests | `python -m pytest -q tests` | `make test` | pass / fail in the terminal |
 
 Run them in this order: each phase uses the output of the one before it. Phase 2 first needs the raw data downloads (`make data` and the two `python scripts/...` download lines in [Quick start](#quick-start)).
 
 ## Running with Docker
 
-The [`Dockerfile`](Dockerfile) puts the API and the dashboard into one container. Python and Node.js are not needed on the computer, only [Docker Desktop](https://www.docker.com/products/docker-desktop/), and it must be running.
+Only [Docker Desktop](https://www.docker.com/products/docker-desktop/) is needed on the computer, and it must be running. Python and Node.js are not needed.
 
 ```bash
-docker build -t aquaveil .
-docker run --rm -p 8000:8000 aquaveil
+docker compose up --build
 ```
 
 Open http://localhost:8000 for the dashboard, or http://localhost:8000/docs for the API. Press Ctrl+C to stop it.
 
+| What | Command |
+|---|---|
+| Website and API | `docker compose up --build` |
+| Train a new model and compare it with the live one | `docker compose run --rm pipeline` |
+| Is the live model still good? | `docker compose run --rm monitor` |
+| MLflow with all models, http://localhost:5000 | `docker compose up mlflow` |
+| All tests | `docker compose run --rm tests` |
+| Stop everything | `docker compose down` |
+
 | Question | Answer |
 |---|---|
-| What is inside? | Only what the app needs: `api/`, the built dashboard, the planner and the small response file (0.4 MB). No Node.js, no PyMC, no raw data and no 82 MB model |
-| Does it train the model? | No. The model is already trained |
-| Is it always the same? | Yes. `api/constraints.txt` and `dashboard/package-lock.json` fix the version of every package |
-| Which port? | 8000. A hosting service can choose another one with `PORT` |
-| How is it checked? | Docker asks `/health` every 30 seconds |
+| What is inside the app? | Only what it needs: `api/`, the built dashboard, the planner, the small response file (0.4 MB) and the model registry. No Node.js, no PyMC, no raw data and no 82 MB model |
+| Why a second image? | Training needs PyMC-Marketing and MLflow (`Dockerfile.pipeline`). The live app stays small without them. This image is built the first time you use one of the other commands, which takes some minutes |
+| Is it always the same? | Yes. `api/constraints.txt`, `constraints.txt` and `dashboard/package-lock.json` fix the version of every package |
+| Which port? | 8000. If it is taken: `APP_PORT=8080 docker compose up`. A hosting service can choose one with `PORT` |
+| How is it checked? | Docker asks `/health` every 30 seconds, and GitHub builds and tests the image after every push |
 
-After a change in the code or the model, build the image again.
+## MLOps
+
+Pipeline, model registry, MLflow, monitoring and automatic checks: see [`docs/mlops/mlops.md`](docs/mlops/mlops.md). The state of the live model: [`docs/mlops/monitoring.md`](docs/mlops/monitoring.md), or the page **Model health** of the dashboard.
 
 ## Running the notebooks
 

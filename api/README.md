@@ -1,6 +1,6 @@
 # API (Phase 6)
 
-A FastAPI service with the results of the media mix model and the spend planner. It uses only `models/response_aquaveil_india.npz` and the tables in `docs/model/`, so it does not need PyMC or the full model file (75 MB).
+A FastAPI service with the results of the media mix model and the spend planner. It uses only `models/response_aquaveil_india.npz` and the tables in `docs/model/`, so it does not need PyMC or the full model file (82 MB).
 
 ## Run it
 
@@ -21,7 +21,8 @@ Or with Docker, without Python on the computer: see [Running with Docker](../REA
 
 | Endpoint | What it gives |
 |---|---|
-| `GET /health` | Is the service running, and which model it uses |
+| `GET /health` | Is the service running, and which model version it uses. Status 503 if the model file is not the one in `models/registry.json` |
+| `GET /monitoring` | Is the model still good: forecast error, drift, model versions, the last training run, and the use of this API |
 | `GET /model` | Accuracy, backtest and the forecast for the 12 test weeks |
 | `GET /channels` | Spend, sales added and ROI of each media input, with 90% ranges |
 | `GET /response-curves/{media}` | Weekly sales at each weekly spend |

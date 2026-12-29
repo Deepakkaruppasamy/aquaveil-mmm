@@ -8,7 +8,7 @@
 | **Monitoring** | Watch: the forecast is good, but the newest weeks have a different ad spend than before ([report](../mlops/monitoring.md)) |
 | **Purpose** | Estimate how much each advertising channel adds to Aquaveil's weekly net sales, its ROI and its diminishing returns, so the spend planner (Phase 6) can suggest a better budget split |
 | **Owner** | Deepak K, Kongu Engineering College (mentors: Madhav, Susilasha) |
-| **Date** | 28 Dec 2026 (refitted with an Indian sales season; first version 17 Dec 2026) |
+| **Date** | 28 Dec 2026 (refitted with an Indian sales season; first version 17 Dec 2026). Card updated 29 Dec 2026 |
 
 ## Do not use it for
 
@@ -23,7 +23,7 @@
 - Dataset `aquaveil_india`: 15 brands of the Conjura MMM dataset summed and converted to INR (₹78.71 per $, ₹100.94 per £), 182 weeks (23 Nov 2020 – 19 May 2024).
 - Training: first 170 weeks. Holdout test: last 12 weeks (26 Feb – 19 May 2024).
 - Target: weekly net sales (₹). Inputs: the 28 Phase 4 features (`docs/features/feature_dictionary.csv`).
-- **Adjusted season:** the Black Friday peak of the source brands was moved before Diwali and made smaller, and small festivals got a small lift ([note](../data/indian_season.md)). The size of these lifts is an assumption.
+- **Adjusted season:** the Black Friday peak of the source brands was moved before Diwali and made smaller, and small festivals got a small lift ([note](../data/indian_season.md)). The online ads moved with the sales. This season is an assumption: it was added with rules and does not come from real Indian sales. The model did not discover it. The results without it are in [Media and non-media](#media-and-non-media).
 - **Synthetic parts:** TV, Outdoor and Sampling spend and the distribution, stock-out and competitor controls are generated to complete the business story. Results for these (marked *) describe the simulation, not the real market. TV follows a brand-like plan with a festive campaign every October–November ([assumptions](../data/synthetic_data_assumptions.md), rule 7).
 
 ## Structure
@@ -42,7 +42,7 @@
 
 | Success criterion | Result |
 |---|---|
-| MAPE ≤ 10% on the last 12 weeks | **6.2%** with the level correction (7.9% without); 10 of 12 weeks inside the 90% interval |
+| MAPE ≤ 10% on the last 12 weeks | **6.2%** with the level correction (7.9% without; repeating last week's sales gives 6.0%); 10 of 12 weeks inside the 90% interval |
 | Convergence | R-hat ≤ 1.003, ESS ≥ 1,450, 0 divergences, BFMI ≥ 0.80 |
 | Channel ROI agrees with the lift test | Meta ROI **2.59** (90%: 1.02–4.24) vs lift test 1.86 (90%: −1.28 to 4.99) |
 | Contributions add up to sales | Yes, every draw and week |
@@ -55,7 +55,17 @@
 | Holdout, last 12 weeks | 6.2% | 93.6% | −3.4% |
 | Rolling backtest, 60 weeks | 8.0% | 91.9% | +1.3% |
 
-Better than the naive forecasts on average across the backtest (best naive: 9.4%). On the holdout alone, repeating last week's sales is about as good (6.0%), because those weeks were steady.
+**With and without the level correction, next to simple forecasts** (MAPE; `holdout_vs_naive.csv`, `season_test.csv`):
+
+| Test | Model with level correction | Model without it | Best simple forecast |
+|---|---|---|---|
+| Last 12 weeks | 6.2% | 7.9% | 6.0% (repeat last week) |
+| Rolling backtest, 5 periods | 8.0% | 9.0% | 9.4% (average of 12 weeks) |
+
+- **On the last 12 weeks the model is not better than the simple forecast.** The backtest covers five periods, so it is the more useful result. There the model is better.
+- **Level correction:** the median miss of the last 4 training weeks is added to every week of the forecast. It uses only weeks before the forecast and does not change the channel results.
+- **The last 12 weeks are not a completely untouched test.** They were checked once before the settings were refined, and the backtest periods were also used to choose settings.
+- **The lower error of version 2.0 (6.2%, before 9.0%) is not proof of better ad results.** Sales without the large peaks are easier to forecast, and the trend and level-correction settings also changed.
 
 **Error by group of weeks** (`accuracy_by_group.csv`, training weeks):
 
@@ -95,6 +105,18 @@ The regressions forecast total sales as well as the MMM. Their channel numbers c
 
 Outdoor* 0.6, TV* 0.4 and Sampling* 0.2 are synthetic and are not findings. Media drives about **33%** of sales (90%: 21–47%).
 
+<a id="media-and-non-media"></a>
+**Media and non-media** ([`season_test.md`](season_test.md), `make season-test`): the same model on three versions of the data.
+
+| | Sales and ads moved (this model) | Only sales moved | Original sales and ads |
+|---|---|---|---|
+| **Sales from media (ads)** | **33%** (21–47%) | **12%** (6–23%) | **16%** (7–29%) |
+| **Sales from non-media** | **67%** | **88%** | **84%** |
+| Shopping ROI | 8.1 | 1.6 | 3.0 |
+| Meta ROI (lift test 1.86) | 2.6 | 1.9 | 1.9 |
+
+Non-media is normal demand, trend, season, festivals, offers, price and the other controls. Each version is a new training run, so small differences from the live model (Shopping 8.0) are normal. The ad money is the same in all three versions. **The channel results of this model depend on the assumed season, so do not show them without this table.** With the original data the model finds the Black Friday peak on its own and no increase around Diwali, because the source brands are mostly Western.
+
 **How far to trust the ROIs** (`recovery_test.csv`, `prior_sensitivity.csv`, `../data/indian_season.md`):
 - **Shopping is first under every assumption tested, but its size is not certain.** It is 5.6 with an ROI prior of 2 and 10.0 with a prior of 5; it is 7.0 with a smaller Diwali peak (1.3) and 9.6 with a bigger one (2.0). An ROI of 8 is high. Brands may spend more on Shopping when demand is already high, and the model cannot fully separate the two.
 - **Compared with the Western-season data (23 Dec), the media share rose from 17% to 33% and Shopping from 3.0 to 8.0.** Without the large peaks the model trusts the weekly link between spend and sales more. The result depends on how the season is treated, so it must be shown together with this note.
@@ -132,6 +154,7 @@ make evaluate-model    # checks -> docs/model/model_evaluation.md
 make backtest          # rolling backtest, 5 windows (about 5 minutes)
 make recovery          # parameter recovery test (about 3 minutes)
 make sensitivity       # prior sensitivity (about 5 minutes)
+make season-test       # results with and without the assumed season (about 15 minutes)
 make select-model      # optional: validation comparison (about 35 minutes)
 ```
 

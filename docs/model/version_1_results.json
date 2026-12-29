@@ -1,0 +1,16 @@
+{
+ "version": "1.0",
+ "date": "2026-12-23",
+ "source": "docs/model and docs/planner in Git before the Indian season was added (commits 4261ad1 and c94e4f9)",
+ "test_mape": 8.98,
+ "test_mape_plain": 11.58,
+ "backtest_mape": 10.11,
+ "backtest_simple": 18.77,
+ "media_pct": 16.6,
+ "shopping_roi": 3.03,
+ "meta_roi": 1.98,
+ "plan_gain_cr": 14,
+ "plan_low_cr": -20,
+ "plan_high_cr": 55,
+ "plan_chance_pct": 70
+}

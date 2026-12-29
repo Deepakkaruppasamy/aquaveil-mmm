@@ -49,6 +49,8 @@ export type Insights = {
   model_checks: { group: string; criterion: string; result: string; detail: string }[];
   week_parts: WeekParts;
   simple_forecasts: { forecast: string; mape: number }[];
-  baselines: { model: string; test_mape: number; backtest_mape: number; ads_share_pct: number; meta_roi: number }[];
+  version_1: { test_mape: number; test_mape_plain: number; backtest_mape: number; backtest_simple: number; media_pct: number; shopping_roi: number; meta_roi: number; plan_gain_cr: number; plan_low_cr: number; plan_high_cr: number; plan_chance_pct: number };
+  season_test: { version: "current" | "sales_only" | "original"; media_pct: number; media_low_pct: number; media_high_pct: number; non_media_pct: number; test_mape: number; test_mape_plain: number; shopping_roi: number; meta_roi: number }[];
+  baselines: { model: string; test_mape: number; backtest_mape: number; ads_share_pct: number; meta_roi: number; negative_channels: number }[];
   stress: { assumptions: { name: string; gain_cr: number }[]; known_truth: { test: number; true_gain_cr: number }[] };
 };

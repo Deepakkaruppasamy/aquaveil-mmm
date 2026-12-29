@@ -71,6 +71,13 @@ def baselines():
     return d.rename(columns=names)[["model", *names.values(), "meta_roi", "negative_channels"]].to_dict("records")
 
 
+def season_test():
+    """Media and non-media share of sales with and without the assumed Indian season."""
+    names = {"media_share_%": "media_pct", "media_low_90_%": "media_low_pct", "media_high_90_%": "media_high_pct", "non_media_share_%": "non_media_pct",
+             "last_12_MAPE_%": "test_mape", "last_12_MAPE_without_correction_%": "test_mape_plain"}
+    return pd.read_csv(MODEL / "season_test.csv").rename(columns=names)[["version", *names.values(), "shopping_roi", "meta_roi"]].to_dict("records")
+
+
 def main() -> None:
     m, _, _ = load()
     split = read("05_budget_split")
@@ -97,6 +104,8 @@ def main() -> None:
         "week_parts": {c: weekly[c].round(2).tolist() if c != "week_start_date" else weekly[c].tolist() for c in weekly},
         "simple_forecasts": holdout[["forecast", "MAPE_%"]].rename(columns={"MAPE_%": "mape"}).round(1).to_dict("records"),
         "baselines": baselines(),
+        "season_test": season_test(),
+        "version_1": json.loads((MODEL / "version_1_results.json").read_text(encoding="utf-8")),
         "stress": {"assumptions": records(pd.read_csv(PLANNER / "stress_assumptions.csv", index_col=0)),
                    "known_truth": pd.read_csv(PLANNER / "stress_known_truth.csv").to_dict("records")},
     }

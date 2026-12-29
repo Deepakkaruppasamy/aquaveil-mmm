@@ -7,7 +7,7 @@ DATA_BRAND ?= aquaveil_india
 export DATA_BRAND
 
 .PHONY: data schema er er-simple validate validate-er dictionary tables external synthetic dataset lift check-data \
-        features evaluate-features check-features test train evaluate-model select-model backtest recovery sensitivity contributions baselines macro-test \
+        features evaluate-features check-features test train evaluate-model select-model backtest recovery sensitivity contributions baselines macro-test season-test \
         export-model plan stress-test dashboard-data architecture site site-dev api docker pipeline monitor registry mlflow smoke
 
 data:      ## Download the Conjura dataset into data/raw/
@@ -83,6 +83,9 @@ baselines:  ## Phase 5: linear and ridge regression on the same weeks as the MMM
 
 macro-test: ## Test: the final model with and without the 7 macro factors (~20 min) -> docs/model/macro_test.md
 	$(PY) src/model/macro_test.py
+
+season-test: ## Test: the results with and without the assumed Indian season (~15 min) -> docs/model/season_test.md
+	$(PY) src/model/season_test.py
 
 recovery:   ## Parameter recovery test: can the model find known ROIs in fake sales? (~3 min)
 	$(PY) src/model/recovery_test.py

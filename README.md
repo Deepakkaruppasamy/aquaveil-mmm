@@ -109,6 +109,7 @@ make select-model              # compare model settings on validation windows (a
 make backtest                  # rolling backtest: 5 windows of 12 weeks vs naive forecasts
 make baselines                 # baseline models: linear and ridge regression on the same weeks as the MMM
 make macro-test                # the final model with and without the 7 macro factors (about 20 minutes)
+make season-test               # media and non-media with and without the assumed Indian season (about 15 minutes)
 make recovery                  # parameter recovery test: does the model find known ROIs?
 make sensitivity               # prior sensitivity: how much do ROIs depend on the assumptions?
 make export-model              # Phase 6: save the small response file the planner and the API use
@@ -150,6 +151,7 @@ Every phase is a set of plain Python scripts. Run them from the repository folde
 | | `python src/model/evaluate_mmm.py` | `make evaluate-model` | `docs/model/model_evaluation.md` |
 | | `python src/model/backtest_mmm.py` | `make backtest` | `docs/model/backtest.csv` |
 | | `python src/model/macro_test.py` | `make macro-test` | `docs/model/macro_test.md` |
+| | `python src/model/season_test.py` | `make season-test` | `docs/model/season_test.md` |
 | | `python src/model/baseline_models.py` | `make baselines` | `docs/model/baseline_models.md`, `models/baseline_*.joblib` |
 | | `python src/model/recovery_test.py` | `make recovery` | `docs/model/recovery_test.csv` |
 | | `python src/model/sensitivity.py` | `make sensitivity` | `docs/model/prior_sensitivity.csv` |

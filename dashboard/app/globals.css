@@ -377,6 +377,13 @@ tbody th { font-weight: 600; }
 code { font: 600 .94em ui-monospace, Consolas, monospace; background: var(--foam); padding: 2px 7px; border-radius: 6px; overflow-wrap: anywhere; }
 .plain-list { margin: 0; padding-left: 1.2em; display: grid; gap: 8px; max-width: 78ch; }
 
+/* Media and non-media share of sales, one bar for each version of the data */
+.halves { list-style: none; margin: 18px 0 4px; padding: 0; display: grid; gap: 20px; }
+.halves p { font-weight: 600; margin-bottom: 5px; }
+.halves div { display: flex; justify-content: flex-end; height: 38px; border-radius: 10px; overflow: hidden; background: var(--mint); }
+.halves i { background: #355a6a; }
+.halves .ends { display: flex; justify-content: space-between; margin: 4px 0 0; }
+
 @media (max-width: 1280px) {
   .board6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

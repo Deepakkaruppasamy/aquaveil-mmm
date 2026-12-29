@@ -12,7 +12,7 @@ import { Icon, Topics, type Topic } from "./ui";
 function ApiState({ here }: { here: string }) {
   const [state, set] = useState<Health | "bad" | null>(null);
   useEffect(() => { let on = true; api.health().then((h) => on && set(h), () => on && set("bad")); return () => { on = false; }; }, [here]);
-  return <div className={`api${state === "bad" ? " bad" : state ? " ok" : ""}`} role="status"><i /><span>{state === "bad" ? "API not reachable" : state ? `API ready, ${state.media_inputs} media inputs` : "Checking the API"}</span></div>;
+  return <div className={`api${state === "bad" ? " bad" : state ? " ok" : ""}`} role="status"><i /><span>{state === "bad" ? "API not reachable" : state ? `API ready, model ${state.model_version}` : "Checking the API"}</span></div>;
 }
 
 /** Links to the topics of this page, and which one is being read. */

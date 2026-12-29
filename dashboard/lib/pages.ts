@@ -8,6 +8,7 @@ export const PAGES: { id: string; title: string; icon: IconName }[] = [
   { id: "planner", title: "Plan next year", icon: "bottle" },
   { id: "try", title: "Try your own split", icon: "sliders" },
   { id: "proof", title: "Can we trust it?", icon: "check" },
+  { id: "monitor", title: "Model health", icon: "pulse" },
   { id: "sales", title: "Sales data (EDA)", icon: "chart" },
   { id: "architecture", title: "Architecture", icon: "pipes" },
   { id: "project", title: "How it was built", icon: "book" },

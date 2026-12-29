@@ -2,7 +2,7 @@
 // The calls to the Python API. An answer is kept, so the same question is asked only once.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MediaId } from "./media";
-import type { Behaviour, BudgetPoint, Channel, CurrentPlan, Health, Model, Plan, PlanWeek, ResponseCurve } from "./types";
+import type { Behaviour, BudgetPoint, Channel, CurrentPlan, Health, Model, Monitoring, Plan, PlanWeek, ResponseCurve } from "./types";
 
 /** Empty = the same address as the site. Set it when the API is hosted somewhere else. */
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
@@ -30,6 +30,7 @@ const forBudget = (budget?: number) => (budget == null ? {} : { budget_cr: budge
 
 export const api = {
   health: () => ask<Health>("/health"),
+  monitoring: () => ask<Monitoring>("/monitoring"),
   model: () => ask<Model>("/model"),
   channels: () => ask<{ media: Channel[] }>("/channels").then((r) => r.media),
   behaviour: () => ask<{ media: Behaviour[] }>("/behaviour").then((r) => r.media),

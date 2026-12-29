@@ -3,7 +3,7 @@ import type { MediaId } from "./media";
 // ---- the answers of the API (api/main.py) ------------------------------------------------------------------
 export type Range = { mean: number; low_90: number; high_90: number };
 type Input = { media: MediaId; label: string; synthetic: boolean };
-export type Health = { status: string; media_inputs: number; draws: number; trained_until: string };
+export type Health = { status: string; model_version: string; media_inputs: number; draws: number; trained_until: string };
 export type ForecastWeek = { week_start_date: string; actual_cr: number; predicted_cr: number; low_90_cr: number; high_90_cr: number; error_pct: number };
 export type Model = { accuracy: Record<string, Record<string, number>>; test_mape_pct: number; backtest: Record<string, Record<string, number>>; test_forecast: ForecastWeek[] };
 export type Channel = Input & { spend_cr: number; sales_cr: number; sales_low_90_cr: number; sales_high_90_cr: number; roi: number; roi_low_90: number; roi_high_90: number };
@@ -14,6 +14,19 @@ export type Plan = { totals: { budget_cr: number; current_sales_cr: Range; plan_
 export type PlanWeek = Record<MediaId, number> & { week_start_date: string; total: number };
 export type BudgetPoint = { budget_cr: number; current_split_sales_cr: number; plan_sales_cr: number; plan_low_90_cr: number; plan_high_90_cr: number; extra_sales_per_extra_rupee: number };
 export type CurvePoint = { weekly_spend: number; weekly_sales: number; low_90: number; high_90: number; seen_in_training: boolean };
+export type Status = "OK" | "Watch" | "Retrain";
+export type Monitoring = {
+  report: {
+    model_version: string; status: Status; summary: string; trained_until: string; new_weeks: { count: number; from: string; to: string };
+    checks: { name: string; value: string; limit: string; status: Status }[];
+    inputs: { input: string; synthetic: boolean; change_pct: number | null; weeks_outside: number; p_value: number; status: Status }[];
+    weeks: { week: string; actual_cr: number; predicted_cr: number; error_pct: number }[];
+  } | null;
+  models: { version: string; status: string; date: string; note: string; metrics: { test_mape: number; rhat: number; meta_roi: number } }[];
+  live: string;
+  pipeline: { started: string; result: string; steps: { step: string; seconds: number; ok: boolean }[] } | null;
+  service: { running_since: string; requests: number; errors: number; slowest_5_pct_ms: number | null };
+};
 export type ResponseCurve = Input & { current_weekly_spend: number; curve: CurvePoint[] };
 
 // ---- data/insights.json (src/dashboard/export_data.py) --------------------------------------------------------

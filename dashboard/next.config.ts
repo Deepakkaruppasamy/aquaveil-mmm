@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
 // The addresses of the Python API (api/main.py).
-const API = ["health", "model", "channels", "behaviour", "response-curves/:id", "current-plan", "plan", "plan/weekly", "simulate", "budget-curve", "history", "docs", "openapi.json"];
+const API = ["health", "model", "channels", "behaviour", "response-curves/:id", "current-plan", "plan", "plan/weekly", "simulate", "budget-curve", "history", "monitoring", "docs", "openapi.json"];
 
 export default function config(phase: string): NextConfig {
   // npm run dev: the pages come from Next.js, and the numbers from the API on port 8000

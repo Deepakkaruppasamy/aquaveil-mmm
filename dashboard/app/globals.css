@@ -372,7 +372,7 @@ tbody th { font-weight: 600; }
 .dot.syn { background: repeating-linear-gradient(135deg, var(--c) 0 3px, #fff 3px 5px); }
 .words td, .words th { white-space: normal; text-align: left; vertical-align: top; }
 .heat td { text-align: center; padding: 8px 6px; font-size: .9rem; }
-.up { color: #0b7a4e; font-weight: 600; } .down { color: #b3292b; font-weight: 600; }
+.up { color: #0b7a4e; font-weight: 600; } .down { color: #b3292b; font-weight: 600; } .watch { color: #8a5a00; font-weight: 600; } .watch::before { content: "!"; font-weight: 800; margin-right: 7px; }
 .pass::before { content: "✓"; font-weight: 700; color: #0b7a4e; margin-right: 7px; }
 .trouble { background: #fff; border-radius: 22px; padding: 30px; margin-top: 26px; display: grid; gap: 14px; justify-items: start; }
 code { font: 600 .94em ui-monospace, Consolas, monospace; background: var(--foam); padding: 2px 7px; border-radius: 6px; overflow-wrap: anywhere; }

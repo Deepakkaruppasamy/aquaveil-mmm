@@ -3,9 +3,20 @@
 | | |
 |---|---|
 | **Model** | Bayesian media mix model, PyMC-Marketing 1.6 (`MMM`), file `models/mmm_aquaveil_india.nc` (built by `make train`; in Git, about 82 MB with lossless compression) |
+| **Version** | 2.0, live since 28 Dec 2026. Version 1.0 (23 Dec) was fitted on the sales with the Western season. All versions: [`models/registry.json`](../../models/registry.json) |
+| **Status** | Prototype on public data. Not hosted yet |
+| **Monitoring** | Watch: the forecast is good, but the newest weeks have a different ad spend than before ([report](../mlops/monitoring.md)) |
 | **Purpose** | Estimate how much each advertising channel adds to Aquaveil's weekly net sales, its ROI and its diminishing returns, so the spend planner (Phase 6) can suggest a better budget split |
 | **Owner** | Deepak K, Kongu Engineering College (mentors: Madhav, Susilasha) |
 | **Date** | 28 Dec 2026 (refitted with an Indian sales season; first version 17 Dec 2026) |
+
+## Do not use it for
+
+- **Real budgets for TV, Outdoor and Sampling.** Their data is synthetic.
+- **Profit.** The model knows net sales, not costs or margins. A plan with more sales can still earn less.
+- **Very different spending.** It knows little about spend far from the past, so the planner changes no media input by more than 50%.
+- **One customer, shop, state or product.** The data is one weekly total.
+- **Proof that ads caused the sales.** Only a lift test can show that. So far only Meta has one.
 
 ## Data
 
@@ -45,6 +56,21 @@
 | Rolling backtest, 60 weeks | 8.0% | 91.9% | +1.3% |
 
 Better than the naive forecasts on average across the backtest (best naive: 9.4%). On the holdout alone, repeating last week's sales is about as good (6.0%), because those weeks were steady.
+
+**Error by group of weeks** (`accuracy_by_group.csv`, training weeks):
+
+| Weeks | Number | MAPE | Bias |
+|---|---|---|---|
+| All training weeks | 170 | 5.7% | +0.7% |
+| Diwali season (build-up, week before Diwali, Diwali week) | 12 | 5.2% | +1.1% |
+| Only the week before Diwali (also in the row above) | 3 | 7.6% | +1.9% |
+| Small festivals | 17 | 6.7% | +1.1% |
+| All other weeks | 141 | 5.7% | +0.6% |
+| 2021 | 52 | 6.3% | +0.3% |
+| 2022 | 52 | 5.9% | −0.1% |
+| 2023 | 52 | 5.6% | +2.0% |
+
+The error is similar in all groups. It is highest in the week before Diwali, and there are only three of those weeks, so this number is not certain. The model has seen all these weeks. For weeks it has not seen, use the holdout and backtest rows above.
 
 **Against regression baselines** (`baseline_models.md`; same 28 inputs, same weeks):
 
@@ -88,6 +114,13 @@ Outdoor* 0.6, TV* 0.4 and Sampling* 0.2 are synthetic and are not findings. Medi
 - **Refit** when 13 new weeks (one quarter) have arrived, when the forecast error goes above 10%, or when a new lift test is run. The monitoring checks the first two: [`docs/mlops/`](../mlops/mlops.md).
 
 **Macro factors** (inflation, unemployment, confidence, interest rate, retail sales, fuel, COVID) are not in the model. They do not clearly improve the forecast and overlap with the trend: `macro_test.md`.
+
+## Privacy and responsibility
+
+- **No personal data.** The dataset has only weekly totals: no customers, names or contact details. Three privacy checks run with the data checks ([quality report](../data/data_quality_report_aquaveil_india.md)).
+- **Licence.** Sales and online ad data come from the public Conjura MMM dataset (CC BY 4.0). All sources: [sourcing note](../data_sourcing_note.md).
+- **Aquaveil is a fictional brand.** With a real brand, sales, prices and budgets would be confidential. The fields are marked in the [schema note](../schema/schema_and_data_design.md).
+- **A person decides.** A new model goes live only after all checks and an approval, and the marketing head decides about the budget ([MLOps](../mlops/mlops.md)).
 
 ## Reproduce
 

@@ -1,0 +1,223 @@
+{
+ "model_version": "2.0",
+ "status": "Watch",
+ "summary": "The model can be used. Keep an eye on changed inputs: Shopping spend, PMax (campaign) spend, Search spend, Display + Video (YouTube) spend, Discount.",
+ "trained_until": "2024-02-25",
+ "new_weeks": {
+  "count": 12,
+  "from": "2024-02-26",
+  "to": "2024-05-13"
+ },
+ "checks": [
+  {
+   "name": "Forecast error (MAPE), all new weeks",
+   "value": "6.2%",
+   "limit": "10% or less",
+   "status": "OK"
+  },
+  {
+   "name": "Forecast error, last 4 weeks",
+   "value": "5.0%",
+   "limit": "10% or less",
+   "status": "OK"
+  },
+  {
+   "name": "Forecast always too high or too low (bias)",
+   "value": "3.4% too low",
+   "limit": "7.5% or less",
+   "status": "OK"
+  },
+  {
+   "name": "Weeks inside the 90% range",
+   "value": "83%",
+   "limit": "75% or more",
+   "status": "OK"
+  },
+  {
+   "name": "New weeks since the training",
+   "value": "12",
+   "limit": "fewer than 13 (one quarter)",
+   "status": "OK"
+  }
+ ],
+ "inputs": [
+  {
+   "input": "Shopping spend",
+   "synthetic": false,
+   "change_pct": -40.5,
+   "weeks_outside": 10,
+   "p_value": 0.0,
+   "status": "Watch"
+  },
+  {
+   "input": "PMax (campaign) spend",
+   "synthetic": false,
+   "change_pct": 99.9,
+   "weeks_outside": 8,
+   "p_value": 0.0,
+   "status": "Watch"
+  },
+  {
+   "input": "Facebook spend",
+   "synthetic": false,
+   "change_pct": 7.1,
+   "weeks_outside": 0,
+   "p_value": 0.062,
+   "status": "OK"
+  },
+  {
+   "input": "Instagram spend",
+   "synthetic": false,
+   "change_pct": 13.2,
+   "weeks_outside": 0,
+   "p_value": 0.0143,
+   "status": "OK"
+  },
+  {
+   "input": "Search spend",
+   "synthetic": false,
+   "change_pct": -39.1,
+   "weeks_outside": 1,
+   "p_value": 0.0,
+   "status": "Watch"
+  },
+  {
+   "input": "Display + Video (YouTube) spend",
+   "synthetic": false,
+   "change_pct": 92.4,
+   "weeks_outside": 1,
+   "p_value": 0.0021,
+   "status": "Watch"
+  },
+  {
+   "input": "TV* spend",
+   "synthetic": true,
+   "change_pct": -2.5,
+   "weeks_outside": 1,
+   "p_value": 0.9109,
+   "status": "Watch"
+  },
+  {
+   "input": "Outdoor* spend",
+   "synthetic": true,
+   "change_pct": 77.2,
+   "weeks_outside": 0,
+   "p_value": 0.1834,
+   "status": "OK"
+  },
+  {
+   "input": "Sampling* spend",
+   "synthetic": true,
+   "change_pct": -100.0,
+   "weeks_outside": 0,
+   "p_value": 0.9973,
+   "status": "OK"
+  },
+  {
+   "input": "Discount",
+   "synthetic": false,
+   "change_pct": 5.0,
+   "weeks_outside": 0,
+   "p_value": 0.0062,
+   "status": "Watch"
+  },
+  {
+   "input": "Distribution*",
+   "synthetic": true,
+   "change_pct": 1.1,
+   "weeks_outside": 0,
+   "p_value": 0.0006,
+   "status": "Watch"
+  },
+  {
+   "input": "Empty shelves*",
+   "synthetic": true,
+   "change_pct": 116.7,
+   "weeks_outside": 0,
+   "p_value": 0.9492,
+   "status": "OK"
+  },
+  {
+   "input": "Competitor ads*",
+   "synthetic": true,
+   "change_pct": -12.8,
+   "weeks_outside": 0,
+   "p_value": 0.0763,
+   "status": "OK"
+  }
+ ],
+ "weeks": [
+  {
+   "week": "2024-02-26",
+   "actual_cr": 38.85,
+   "predicted_cr": 32.41,
+   "error_pct": -16.6
+  },
+  {
+   "week": "2024-03-04",
+   "actual_cr": 36.21,
+   "predicted_cr": 32.99,
+   "error_pct": -8.9
+  },
+  {
+   "week": "2024-03-11",
+   "actual_cr": 36.47,
+   "predicted_cr": 32.81,
+   "error_pct": -10.0
+  },
+  {
+   "week": "2024-03-18",
+   "actual_cr": 32.57,
+   "predicted_cr": 32.16,
+   "error_pct": -1.3
+  },
+  {
+   "week": "2024-03-25",
+   "actual_cr": 34.66,
+   "predicted_cr": 34.03,
+   "error_pct": -1.8
+  },
+  {
+   "week": "2024-04-01",
+   "actual_cr": 32.28,
+   "predicted_cr": 32.65,
+   "error_pct": 1.1
+  },
+  {
+   "week": "2024-04-08",
+   "actual_cr": 31.21,
+   "predicted_cr": 34.17,
+   "error_pct": 9.5
+  },
+  {
+   "week": "2024-04-15",
+   "actual_cr": 30.93,
+   "predicted_cr": 32.38,
+   "error_pct": 4.7
+  },
+  {
+   "week": "2024-04-22",
+   "actual_cr": 35.51,
+   "predicted_cr": 32.73,
+   "error_pct": -7.8
+  },
+  {
+   "week": "2024-04-29",
+   "actual_cr": 35.7,
+   "predicted_cr": 33.04,
+   "error_pct": -7.4
+  },
+  {
+   "week": "2024-05-06",
+   "actual_cr": 33.62,
+   "predicted_cr": 32.37,
+   "error_pct": -3.7
+  },
+  {
+   "week": "2024-05-13",
+   "actual_cr": 32.28,
+   "predicted_cr": 32.58,
+   "error_pct": 1.0
+  }
+ ]
+}

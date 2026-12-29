@@ -1,0 +1,4 @@
+version,media_share_%,media_low_90_%,media_high_90_%,non_media_share_%,shopping_roi,meta_roi,last_12_MAPE_%,last_12_MAPE_without_correction_%,last_12_best_simple_%,backtest_MAPE_%,backtest_MAPE_without_correction_%,backtest_best_simple_%,max_rhat
+current,33.16,20.72,46.826,66.84,8.068,2.592,6.162,7.946,6.013,7.945,8.973,9.429,1.006
+sales_only,12.43,5.793,22.519,87.57,1.616,1.945,6.147,7.101,6.013,8.628,9.267,9.429,1.002
+original,16.36,7.433,28.66,83.64,3.002,1.936,7.035,11.707,7.156,10.7,10.462,18.771,1.005

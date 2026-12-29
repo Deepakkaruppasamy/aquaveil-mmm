@@ -1,0 +1,16 @@
+version,weeks,effect_%,low_90_%,high_90_%
+current,pre_diwali_week,39.02,27.56,50.45
+current,diwali_week,19.2,8.99,29.22
+current,festive_buildup,10.09,2.7,17.56
+current,small_festival_week,7.28,3.23,11.33
+sales_only,pre_diwali_week,48.16,36.14,60.53
+sales_only,diwali_week,28.6,17.96,39.07
+sales_only,festive_buildup,13.21,5.31,21.5
+sales_only,small_festival_week,7.02,2.67,11.44
+original,black_friday_week,192.99,171.54,215.39
+original,week_after_black_friday,45.42,25.78,65.17
+original,weeks_before_black_friday,-12.01,-31.88,7.39
+original,pre_diwali_week,5.48,-16.76,28.59
+original,diwali_week,-32.39,-54.38,-9.57
+original,festive_buildup,-7.1,-24.22,9.68
+original,small_festival_week,-0.07,-8.99,8.79

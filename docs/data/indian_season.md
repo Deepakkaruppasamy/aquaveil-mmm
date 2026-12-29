@@ -62,4 +62,6 @@ The forecast error hardly changes. **The Shopping ROI does**, so a part of it co
 - **Why the MAPE fell:** the very high November weeks are gone, so the model can follow the growth of sales with a trend that bends at 4 dates (chosen on earlier weeks, `docs/model/model_selection.md`). With the old settings the MAPE on the new data was 12.1%.
 - **Why the ROI of Shopping rose:** without the big peaks there is less noise, so the model trusts the weekly link between Shopping spend and sales more. That link can also mean that brands spend more on Shopping when demand is already high. An ROI of 8 is high, so it needs a lift test before anyone acts on it.
 
+**Without the season change, ads bring 16% of sales and not 33%.** The full comparison, with media and non-media side by side: [`docs/model/season_test.md`](../model/season_test.md) (`make season-test`).
+
 `INDIAN_SEASON=off make dataset` gives the earlier data.

@@ -3,14 +3,16 @@
 Inputs are the 28 features with role "model" or "use-case control" in
 docs/features/feature_dictionary.csv. Priors come from the EDA (docs/eda/eda_findings.md).
 """
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DATASET = "aquaveil_india"
 FEATURES = ROOT / "data" / "processed" / DATASET / "features" / "features.csv"
 LIFT = ROOT / "data" / "processed" / "lift_evidence.csv"
-MODEL_DIR = ROOT / "models"
-DOCS = ROOT / "docs" / "model"
+# The pipeline (src/mlops/run_pipeline.py) trains a new model in a folder of its own, so it cannot overwrite the live one.
+MODEL_DIR = Path(os.getenv("AQUAVEIL_MODEL_DIR", ROOT / "models"))
+DOCS = Path(os.getenv("AQUAVEIL_MODEL_DOCS", ROOT / "docs" / "model"))
 
 SEED = 20261217
 SAMPLER = {"chains": 4, "draws": 1000, "tune": 1500, "target_accept": 0.99, "cores": 2, "random_seed": SEED}

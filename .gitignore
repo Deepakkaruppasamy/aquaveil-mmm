@@ -30,3 +30,10 @@ id_*
 !.vscode/settings.json
 !.vscode/extensions.json
 .idea/
+
+# MLOps: a new model before it is checked, logs, and the MLflow results
+models/candidate/
+logs/
+mlflow.db*
+mlartifacts/
+mlruns/

@@ -19,7 +19,7 @@ SOURCE = ROOT / "dashboard" / "data" / "architecture.json"
 OUT = ROOT / "docs" / "architecture"
 INK, PIPE = "#07364a", "#2b98b1"
 GROUPS = {"data": ("#aee9cf", "Data"), "synthetic": ("#ffffff", "Synthetic data*"), "model": ("#cfc6ff", "Model"),
-          "service": ("#8fdcec", "Planner, API and dashboard"), "user": ("#ffc9d9", "User"), "next": ("#ffffff", "Hosting is the next step")}
+          "service": ("#8fdcec", "Planner, API and dashboard"), "user": ("#ffc9d9", "User")}
 W, H, DX, DY = 2.5, 1.12, 3.15, 1.85          # size of a box, distance between boxes
 
 
@@ -47,15 +47,14 @@ def main() -> None:
         x, y = centre(p["id"])
         colour = GROUPS[p["group"]][0]
         ax.add_patch(FancyBboxPatch((x - W / 2, y - H / 2), W, H, boxstyle="round,pad=0,rounding_size=.16", facecolor=colour, lw=1.6,
-                                    edgecolor="#7f9da8" if p["group"] == "next" else INK, linestyle="--" if p["group"] == "next" else "-"))
+                                    edgecolor=INK))
         if p["group"] == "synthetic":
             ax.add_patch(FancyBboxPatch((x - W / 2, y - H / 2), W, H, boxstyle="round,pad=0,rounding_size=.16", facecolor="none", lw=0,
                                         edgecolor="#d3f0f7", hatch="//"))
         lines = textwrap.wrap(p["short"], 25)
         ax.text(x, y + 0.1 + 0.1 * len(lines), p["name"], ha="center", va="center", fontsize=14 if len(p["name"]) < 16 else 12.5, fontweight="bold", color=INK)
         ax.text(x, y - 0.17, "\n".join(lines), ha="center", va="center", fontsize=10.5, color=INK, linespacing=1.3)
-    ax.legend(handles=[Patch(facecolor=c, edgecolor="#d3f0f7" if k == "synthetic" else "#7f9da8" if k == "next" else INK, hatch="//" if k == "synthetic" else None,
-                             linestyle="--" if k == "next" else "-", label=t) for k, (c, t) in GROUPS.items()],
+    ax.legend(handles=[Patch(facecolor=c, edgecolor="#d3f0f7" if k == "synthetic" else INK, hatch="//" if k == "synthetic" else None, label=t) for k, (c, t) in GROUPS.items()],
               loc="upper center", bbox_to_anchor=(0.5, 0.02), ncol=6, frameon=False, fontsize=11, handlelength=1.8, labelcolor=INK)
     ax.set_title(a["title"], fontsize=20, fontweight="bold", color=INK, loc="left", pad=16)
     ax.set_xlim(-W / 2 - 0.15, 4 * DX + W / 2 + 0.15)

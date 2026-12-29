@@ -11,6 +11,7 @@ MLOps means keeping a model reliable after it is built: train it the same way ev
 | **Experiment tracking** | All models next to each other in MLflow: linear regression, ridge regression, Bayesian MMM 1.0 and 2.0 | `src/mlops/track.py` |
 | **Monitoring** | Is the forecast still good? Did the inputs change (drift)? Is it time to train again? | `src/mlops/monitor.py`, [monitoring.md](monitoring.md) |
 | **Docker** | The same app and the same tools on every computer | `Dockerfile`, `Dockerfile.pipeline`, `docker-compose.yml` |
+| **Hosting** | The live app at https://aquaveil-mmm.vercel.app. A merge to `main` updates it | `vercel.json`, `Dockerfile` |
 | **Automatic checks (CI)** | After every push, GitHub builds the app, starts it, and runs all tests | `.github/workflows/ci.yml` |
 | **Dashboard page** | The state of the model for everyone | Model health (`/monitor`) |
 

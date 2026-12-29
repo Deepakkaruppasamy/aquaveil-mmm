@@ -58,6 +58,7 @@ def main() -> None:
     if mlflow.get_experiment_by_name(EXPERIMENT) is None:
         mlflow.create_experiment(EXPERIMENT, artifact_location=(HOME / "mlartifacts").as_uri())
     mlflow.set_experiment(EXPERIMENT)
+    mlflow.set_experiment_tag("mlflow.experimentKind", "custom_model_development")            # open the page for models, not the one for chatbots
     known = set(mlflow.search_runs(experiment_names=[EXPERIMENT]).get("tags.key", []))
     for r in runs("--candidate" in sys.argv):
         if r["key"] in known:

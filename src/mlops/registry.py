@@ -114,7 +114,8 @@ def promote(note: str = "") -> str:
     entry = json.loads((CANDIDATE / "entry.json").read_text(encoding="utf-8"))
     if entry["files"][SMALL]["sha256"] != sha256(CANDIDATE / SMALL) or entry["files"][FULL]["sha256"] != sha256(CANDIDATE / FULL):
         sys.exit("The candidate's files changed after they were checked. Run the pipeline again.")
-    registry, old = read(), live()
+    registry = read()
+    old = live(registry)
     if same_recipe(entry, old):
         sys.exit(f"The candidate has the same data and settings as the live model {old['version']}. Nothing to promote.")
     version = f"{max(int(m['version'].split('.')[0]) for m in registry['models']) + 1}.0"

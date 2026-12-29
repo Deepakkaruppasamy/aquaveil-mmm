@@ -155,3 +155,29 @@ def test_mlflow_gets_every_model():
     assert sum(r["tags"]["kind"] == "main model" for r in runs) == len(registry.read()["models"])
     assert all(f.exists() for r in runs for f in r["files"])
     assert min(runs, key=lambda r: r["metrics"]["meta_roi_gap_to_lift_test"])["tags"]["kind"] == "main model"
+
+
+def test_promote_makes_the_new_model_the_only_live_one(tmp_path, monkeypatch):
+    new, files = tmp_path / "candidate", {registry.FULL: b"full", registry.SMALL: b"small"}
+    (new / "docs").mkdir(parents=True)
+    (tmp_path / "docs").mkdir()
+    entry = copy.deepcopy(registry.live())
+    entry = {k: entry[k] for k in ("data", "settings", "packages", "metrics", "roi")} | {"files": {}}
+    entry["settings"]["seed"] = 1
+    for name, content in files.items():
+        (new / name).write_bytes(content)
+        entry["files"][name] = {"sha256": registry.sha256(new / name), "bytes": len(content)}
+    (new / "entry.json").write_text(json.dumps(entry))
+    (new / "comparison.json").write_text('{"ready": true}')
+    (new / "docs" / "accuracy.csv").write_text("new")
+    registry.write(registry.read(), tmp_path / "registry.json")
+    for name, value in {"CANDIDATE": new, "MODELS": tmp_path, "DOCS": tmp_path / "docs"}.items():
+        monkeypatch.setattr(registry, name, value)
+    read, write, path = registry.read, registry.write, tmp_path / "registry.json"
+    monkeypatch.setattr(registry, "read", lambda: read(path))
+    monkeypatch.setattr(registry, "write", lambda r: write(r, path))
+    version = registry.promote("test")
+    models = read(path)["models"]
+    assert read(path)["live"] == version == "3.0"
+    assert {m["version"]: m["status"] for m in models} == {"3.0": "live", "2.0": "archived", "1.0": "archived"}
+    assert (tmp_path / registry.SMALL).read_bytes() == b"small" and (tmp_path / "docs" / "accuracy.csv").read_text() == "new"

@@ -445,6 +445,7 @@ code { font: 600 .94em ui-monospace, Consolas, monospace; background: var(--foam
   .cap.big { font-size: 1.05rem; padding-inline: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .weeks8.run i { transform: none; } .weeks8.run b { opacity: 1; } .weeks8.run > div::before { display: none; }
   html { scroll-behavior: auto; }
   *, ::before, ::after { transition-duration: .01ms !important; transition-delay: 0s !important; animation: none !important; }
 }

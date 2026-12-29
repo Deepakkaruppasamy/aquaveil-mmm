@@ -40,6 +40,7 @@ Open http://localhost:3000. Every saved change shows at once. `npm run typecheck
 | Plan next year | `/planner` | **The best split for any total from ₹57 to ₹170 crore**, 100 possible results, the weekly plan (CSV download) | API (`/plan`, `/plan/weekly`, `/budget-curve`) |
 | Try your own split | `/try` | Type an amount for each media input: the expected sales, compared with the current split, and the recommended split of the same total | API (`/simulate`, `/plan`) |
 | Can we trust it? | `/proof` | The four goals, accuracy, simple guesses, tests of the plan, all checks, limits | API, `data/insights.json` |
+| Model health | `/monitor` | Is the model still good? Forecast error, drift, model versions, the last training run | API (`/monitoring`) |
 | Sales data (EDA) | `/sales` | The 10 EDA insights, with the same topics and chart types as `docs/eda/` | `data/insights.json` |
 | Architecture | `/architecture` | The parts of the project as boxes on water pipes, with a tour that follows the data | `data/architecture.json` |
 | How it was built | `/project` | The seven objectives, the method, real and synthetic data, data checks | `data/insights.json` |

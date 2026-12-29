@@ -14,7 +14,7 @@ const OBJECTIVES: [title: string, state: string, links: [string, string][]][] = 
   ["Data validation and quality", "Done", [["Quality report", "docs/data/data_quality_report_aquaveil_india.md"]]],
   ["EDA and feature engineering", "Done", [["10 insights", "/sales"], ["Features", "docs/features/feature_engineering.md"]]],
   ["Modelling", "Done", [["Model card", "docs/model/model_card.md"], ["Evaluation", "docs/model/model_evaluation.md"]]],
-  ["Planning, MLOps and hosting", "Planner, API, dashboard and Docker done. Hosting to do", [["Planner", "/planner"], ["Architecture", "/architecture"]]],
+  ["Planning, MLOps and hosting", "Planner, API, dashboard, MLOps and Docker done. Hosting to do", [["Planner", "/planner"], ["Model health", "/monitor"], ["MLOps", "docs/mlops/mlops.md"], ["Architecture", "/architecture"]]],
   ["Business readout", "To do", []],
 ];
 

@@ -23,7 +23,7 @@ export default function Proof() {
     <Loaded load={load}>{([plan, model]) => {
       const t = plan.totals, f = model.test_forecast, mape = model.test_mape_pct, inside = model.accuracy["holdout: last 12 weeks"]["coverage_90_%"];
       const truth = d.stress.known_truth, better = truth.filter((x) => x.true_gain_cr > 0).length, best = Math.max(...truth.map((r) => r.true_gain_cr)), worst = Math.min(...truth.map((r) => r.true_gain_cr)), tries = d.stress.assumptions, most = Math.max(...tries.map((r) => r.gain_cr)), passed = d.model_checks.filter((c) => c.result === "Pass").length;
-      const regressions = d.baselines.filter((x) => x.model !== "Bayesian MMM"), kind = (k: string) => regressions.find((x) => x.model.startsWith(k))!, own = model.backtest.MMM["MAPE_%"], repeat = d.simple_forecasts.find((x) => x.forecast.includes("repeat"))!.mape;
+      const regressions = d.baselines.filter((x) => x.model !== "Bayesian MMM"), bayes = d.baselines.find((x) => x.model === "Bayesian MMM")!, kind = (k: string) => regressions.find((x) => x.model.startsWith(k))!, own = model.backtest.MMM["MAPE_%"], plain = d.simple_forecasts.find((x) => x.forecast.includes("without"))!.mape, repeat = d.simple_forecasts.find((x) => x.forecast.includes("repeat"))!.mape;
       const guesses = Object.entries(model.backtest).filter(([k]) => k !== "MMM").map(([k, v]) => ({ name: NAMES[k] ?? k, value: v["MAPE_%"], color: "#a9bac1" })), missed = Number(d.model_checks.map((c) => c.detail.match(/Pre-Diwali weeks ([\d.]+)%/)?.[1]).find(Boolean));
       return <>
         <Panel id="goals" title="The four goals" lead="All four are met. The dark mark is the goal.">
@@ -34,7 +34,8 @@ export default function Proof() {
             <Goal name="Plan compared with today, with a range" value={`${num(t.chance_plan_is_better * 100, 0)}%`} bar={t.chance_plan_is_better * 100} mark={50}>Goal: show the extra sales at the same budget with uncertainty: {signed(t.gain_cr.mean)} crore (90%: {signed(t.gain_cr.low_90)} to {signed(t.gain_cr.high_90)}). The bar is the chance that the new split sells more. The mark is 50%, a coin toss.</Goal>
           </div>
         </Panel>
-        <Panel id="accuracy" title="Accuracy on the last 12 weeks" lead={`The model never saw these weeks. Its forecast was ${num(mape)}% off on average, and ${num(inside, 0)}% of the weeks fell inside its 90% range. It was a little too low, because sales had moved to a higher level from about December 2023.`}
+        <Panel id="accuracy" title="Accuracy on the last 12 weeks" lead={`The model did not learn from these weeks. Its forecast was ${num(mape)}% off on average, and ${num(inside, 0)}% of the weeks fell inside its 90% range. It was a little too low, because sales had moved to a higher level from about December 2023.`}
+          note={`This includes the level correction: the usual miss of the last 4 training weeks is added to the forecast. Without it the error is ${num(plain)}%. We had looked at these 12 weeks once before some settings were refined, so they are not a completely untouched test.`}
           numbers={<Table head={["Week", "Real sales", "Forecast", "90% range", "Difference"]} rows={f.map((r) => [day(r.week_start_date), cr(r.actual_cr), cr(r.predicted_cr), `${num(r.low_90_cr)} to ${num(r.high_90_cr)}`, `${signed(r.error_pct, 1)}%`])} />}>
           <LineChart label="Forecast and real sales in the 12 test weeks" height={380} x={{ min: 0, max: f.length - 1, ticks: f.map((r, i) => [i, day(r.week_start_date, { day: "numeric", month: "short" }), i % 4 !== 0] as [number, string, boolean]).filter(([i]) => i % 2 === 0) }} y={{ min: 0, max: 45, ticks: [[0, "0"], [15, "₹15 cr"], [30, "₹30 cr"], [45, "₹45 cr"]] }}
             areas={[{ name: "90% range of the forecast", color: "#bfe6f0", points: f.map((r, i) => [i, r.low_90_cr, r.high_90_cr]) }]} series={[{ name: "Forecast", color: COLOR.Shopping, points: f.map((r, i) => [i, r.predicted_cr]) }, { name: "Real sales", color: "#07364a", points: f.map((r, i) => [i, r.actual_cr]), dots: true }]}
@@ -44,8 +45,18 @@ export default function Proof() {
           note={`On the final 12 weeks alone, all of them were close: ridge regression ${num(kind("Ridge").test_mape)}%, "repeat last week" ${num(repeat)}%, linear regression ${num(kind("Linear").test_mape)}%, Bayesian MMM ${num(mape)}%. The lift test was given to the Bayesian MMM and not to the regressions.`}>
           <RowChart label="Average forecast error over five test periods" row={46} min={0} max={24} left={[230, 128]} ticks={[[0, "0%"], [5, "5%", true], [10, "10%"], [15, "15%", true], [20, "20%"]]} fmt={(v) => `${num(v)}%`}
             rows={[{ name: "Bayesian MMM", value: own, color: COLOR.Shopping }, ...regressions.map((x) => ({ name: x.model, value: x.backtest_mape, color: "#5f7f8c" })), ...guesses]} />
-          <h3 style={{ marginTop: 26 }}>Only the Bayesian MMM agrees with the lift test</h3><p>The test measured ₹{num(lift.test.mid, 2)} of sales for ₹1 of Meta ads. A plain regression gives the ads far too much credit, so it cannot plan a budget.</p>
-          <Table head={["Model", "Meta, for ₹1", "Sales from ads"]} rows={d.baselines.toReversed().map((x) => [x.model, `₹${num(x.meta_roi, 2)}`, `${num(x.ads_share_pct, 0)}%`])} />
+        </Panel>
+        <Panel id="why" title="Baseline or main model: why Bayesian?" lead="The regressions are the baseline. They forecast well, but they cannot tell what each ad brings. That is the question of this project, so the Bayesian MMM is the main model."
+          note={`The lift test measured ₹${num(lift.test.mid, 2)} for ₹1 of Meta ads (90%: ${num(lift.test.low, 2)} to ${num(lift.test.high, 2)}). Only the Bayesian MMM is inside this range, but it was also given the test, so this is a check and not independent proof. It also has a rule that an ad cannot lower sales.`}>
+          <Table kind="words" head={["", "Baseline: linear regression", "Main: Bayesian MMM"]} rows={[
+            ["Used for", "Comparison only", "Channel results and the budget plan"],
+            ["An ad works for some weeks (carry-over)", "No", "Yes"],
+            ["A channel can get full (saturation)", "No", "Yes"],
+            ["Uses the real lift test", "No", "Yes"],
+            ["Forecast error, five test periods", `${num(kind("Linear").backtest_mape)}%`, `${num(own)}%`],
+            ["Meta sales for ₹1", `₹${num(kind("Linear").meta_roi, 2)}, outside the test range`, `₹${num(bayes.meta_roi, 2)}, inside the test range`],
+            ["Sales from ads", `${num(kind("Linear").ads_share_pct, 0)}%`, `${num(bayes.ads_share_pct, 0)}%`],
+            ["Ads that seem to lower sales", `${kind("Linear").negative_channels} of 9`, `${bayes.negative_channels} of 9`]]} />
         </Panel>
         <Panel id="plan-test" title="Is the plan really better?" lead={`In ${truth.length} trial runs with made-up sales, where the true answer was known, the recommended plan was really better ${better} times.`}>
           <div className="two" style={{ marginTop: 6 }}>

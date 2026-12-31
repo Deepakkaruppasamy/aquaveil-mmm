@@ -88,7 +88,7 @@ def evaluate(f: pd.DataFrame, extra: list, channels: list) -> tuple:
     b = ridge(X[: n - HOLDOUT], y[: n - HOLDOUT], lam)
     pred = np.exp(X @ b)
     train_fit = mape(pred[: n - HOLDOUT], actual[: n - HOLDOUT])
-    peak = f["pre_diwali_week"].to_numpy()[: n - HOLDOUT] == 1
+    peak = f["diwali_week"].to_numpy()[: n - HOLDOUT] == 1
     peak_err = mape(pred[: n - HOLDOUT][peak], actual[: n - HOLDOUT][peak])
     return round(score, 1), round(mape(pred[n - HOLDOUT:], actual[n - HOLDOUT:]), 1), round(train_fit, 1), \
         round(peak_err, 1), decay, half, lam
@@ -112,7 +112,7 @@ def main() -> None:
     rows.append(["8 use-case set with Shopping and PMax as two inputs",
                  *evaluate(f, final + USE_CASE_CONTROLS, SEPARATE + ONLINE[1:] + OFFLINE)])
     table = pd.DataFrame(rows, columns=["features", "validation_mape", "holdout_mape", "train_fit_mape",
-                                        "pre_diwali_week_error", "decay", "half", "ridge"])
+                                        "diwali_week_error", "decay", "half", "ridge"])
     REPORT.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(REPORT, index=False)
     print(table.to_string(index=False))

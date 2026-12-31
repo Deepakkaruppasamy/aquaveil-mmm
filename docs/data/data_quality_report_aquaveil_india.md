@@ -176,7 +176,7 @@ Original totals equal the raw Conjura data after conversion to rupees, the India
 | Indian season changes total net sales by less than 3% | Pass | -1.3% |
 | Usual weeks keep their sales, times one common factor | Pass | 113 of 182 weeks × 1.0789 |
 | Every week of the original data is used once | Pass | 34 weeks moved |
-| The pre-Diwali week is the festive peak and Black Friday week is a usual week | Pass | pre-Diwali 1.41 times a usual week, Black Friday 1.02 |
+| Diwali week is the festive peak and Black Friday week is a usual week | Pass | Diwali week 1.44 times a usual week, the week before 1.17, Black Friday 1.02 |
 | Exchange rates equal the average of the monthly FRED rates | Pass | ₹78.7123 per $, ₹100.9351 per £ (43 months) |
 | All configured brands found, each in one currency with a known rate | Pass | 15 brands: GBP 10, USD 5 |
 
@@ -226,7 +226,7 @@ Generated data stays in its planned ranges and does not copy the patterns of the
 | Check | Result | Detail |
 |---|---|---|
 | Synthetic drivers other than TV unrelated to sales, trend, festivals and season (all |r| < 0.3) | Pass | largest |r| = 0.22 (distribution_pct vs net_sales) |
-| TV is not tied to the season | Warning | TV is on air in 79% of October–November weeks and 36% of other weeks; |r| with net sales 0.05, largest 0.30 (season_sin_1) |
+| TV is not tied to the season | Warning | TV is on air in 79% of October–November weeks and 36% of other weeks; |r| with net sales 0.02, largest 0.30 (season_sin_1) |
 | Offline channels run in bursts (some weeks on, some off) | Pass | OUTDOOR 30% of weeks, SAMPLING 9% of weeks, TV 43% of weeks |
 | Outlet shares in their planned ranges (kirana 75–92%, supermarket 9–16%, quick-commerce 0–8%) | Pass | KIRANA 80.5%–88.0%, SUPERMARKET 10.9%–14.4%, QUICK_COMMERCE 0.9%–5.7% |
 
@@ -246,9 +246,9 @@ Unusual weeks are flagged for review; they do not fail the build.
 
 | Check | Result | Detail |
 |---|---|---|
-| Weekly net sales without unusual weeks | Warning | 5 weeks: 19 Jul 2021, 25 Oct 2021, 11 Jul 2022, 10 Oct 2022, 30 Oct 2023 |
+| Weekly net sales without unusual weeks | Warning | 5 weeks: 19 Jul 2021, 01 Nov 2021, 11 Jul 2022, 17 Oct 2022, 06 Nov 2023 |
 | No week-on-week change in net sales above 50% | Pass |  |
-| Online spend per model group without unusual weeks | Warning | google_display_video: 9 weeks, google_pmax: 10 weeks, google_search: 7 weeks, google_shopping: 6 weeks, meta_instagram: 5 weeks |
+| Online spend per model group without unusual weeks | Warning | google_display_video: 9 weeks, google_pmax: 11 weeks, google_search: 7 weeks, google_shopping: 7 weeks, meta_instagram: 5 weeks |
 | Online channel groups spend in most weeks | Pass |  |
 | All brands cover the whole period (no sales steps from brands joining or leaving) | Warning | 3ddd8315 joins 20 Mar 2021; 200b4005 stops 03 Mar 2024 |
 
@@ -268,27 +268,27 @@ Each numeric column of the file the model uses: range, average, spread, share of
 
 | Column | Min | Max | Mean | Std | Zero weeks | Empty |
 |---|---|---|---|---|---|---|
-| net_sales | 158,477,911 | 431,826,649 | 236,860,920 | 53,100,184 | 0% | 0% |
-| spend_google_display_video | 1,535 | 663,194 | 133,514 | 126,571 | 0% | 0% |
-| spend_google_pmax | 0.0000 | 10,441,270 | 2,232,163 | 2,650,907 | 40% | 0% |
-| spend_google_search | 546,478 | 3,184,391 | 1,202,159 | 447,296 | 0% | 0% |
-| spend_google_shopping | 2,954,101 | 10,632,494 | 6,362,954 | 1,332,176 | 0% | 0% |
-| spend_meta_facebook | 1,411,718 | 5,293,614 | 3,306,230 | 801,787 | 0% | 0% |
-| spend_meta_instagram | 0.0000 | 5,483,150 | 2,104,631 | 1,408,373 | 5% | 0% |
+| net_sales | 158,475,992 | 435,674,679 | 236,858,255 | 53,197,375 | 0% | 0% |
+| spend_google_display_video | 1,535 | 663,186 | 133,523 | 126,600 | 0% | 0% |
+| spend_google_pmax | 0.0000 | 10,441,144 | 2,232,062 | 2,650,727 | 40% | 0% |
+| spend_google_search | 546,472 | 3,184,353 | 1,202,137 | 447,233 | 0% | 0% |
+| spend_google_shopping | 2,954,065 | 10,554,047 | 6,362,733 | 1,330,765 | 0% | 0% |
+| spend_meta_facebook | 1,411,701 | 5,332,832 | 3,306,342 | 802,510 | 0% | 0% |
+| spend_meta_instagram | 0.0000 | 5,483,084 | 2,104,854 | 1,409,046 | 5% | 0% |
 | spend_outdoor | 0.0000 | 2,250,360 | 481,410 | 748,842 | 70% | 0% |
 | spend_sampling | 0.0000 | 1,003,751 | 72,741 | 236,229 | 91% | 0% |
 | spend_tv | 0.0000 | 6,495,295 | 1,643,748 | 2,029,015 | 57% | 0% |
-| impressions_google_display_video | 9,221 | 7,034,840 | 562,133 | 884,205 | 0% | 0% |
-| impressions_google_pmax | 0.0000 | 10,493,551 | 3,118,309 | 3,296,217 | 40% | 0% |
-| impressions_google_search | 61,640 | 1,534,689 | 316,202 | 209,948 | 0% | 0% |
-| impressions_google_shopping | 4,090,815 | 24,878,896 | 13,515,342 | 4,418,459 | 0% | 0% |
-| impressions_meta_facebook | 1,167,075 | 7,447,407 | 4,015,568 | 1,566,107 | 0% | 0% |
-| impressions_meta_instagram | 0.0000 | 7,921,206 | 2,544,775 | 1,924,865 | 5% | 0% |
+| impressions_google_display_video | 9,221 | 7,034,755 | 562,130 | 884,205 | 0% | 0% |
+| impressions_google_pmax | 0.0000 | 10,493,424 | 3,118,177 | 3,295,953 | 40% | 0% |
+| impressions_google_search | 61,639 | 1,534,671 | 316,209 | 209,983 | 0% | 0% |
+| impressions_google_shopping | 4,090,766 | 24,878,595 | 13,514,981 | 4,417,841 | 0% | 0% |
+| impressions_meta_facebook | 1,167,061 | 7,447,317 | 4,015,589 | 1,566,180 | 0% | 0% |
+| impressions_meta_instagram | 0.0000 | 7,921,110 | 2,544,916 | 1,925,070 | 5% | 0% |
 | impressions_outdoor | 0.0000 | 48,711,342 | 9,681,774 | 15,064,805 | 70% | 0% |
 | impressions_sampling | 0.0000 | 68,160 | 4,891 | 15,903 | 91% | 0% |
 | impressions_tv | 0.0000 | 31,837,630 | 7,802,453 | 9,638,132 | 57% | 0% |
-| avg_unit_value | 3,543 | 12,392 | 6,928 | 1,780 | 0% | 0% |
-| discount_rate | 0.0342 | 0.1828 | 0.0784 | 0.0216 | 0% | 0% |
+| avg_unit_value | 3,543 | 12,393 | 6,928 | 1,780 | 0% | 0% |
+| discount_rate | 0.0342 | 0.1828 | 0.0817 | 0.0224 | 0% | 0% |
 | distribution_pct | 78 | 86 | 82 | 1.2939 | 0% | 0% |
 | stockout_days | 0.0000 | 5.0000 | 0.2747 | 0.8866 | 85% | 0% |
 | competitor_ad_spend | 11,219,564 | 46,703,704 | 28,195,497 | 7,783,762 | 0% | 0% |
@@ -317,11 +317,11 @@ A clean rebuild (`make dataset`) gives the same checksums: the build is reproduc
 | tables/dim_channel.csv | `609559d113593ba9d195e548f4733caf` |
 | tables/dim_outlet.csv | `a67e81fdb1bae430599aa9b1211ecaad` |
 | tables/dim_festival.csv | `c45af3741a79c4306206523c89ab6114` |
-| tables/fact_weekly_sales.csv | `999e204d29feba0bbbc21f293e64b300` |
-| tables/fact_media.csv | `b894ce4ae5c12a4c1f6f09085ea068d3` |
-| tables/fact_price_promotion.csv | `082be9b2fb3146012a9ffc84df0c4140` |
+| tables/fact_weekly_sales.csv | `4d4390056bfed8c770f1ddf074c853d5` |
+| tables/fact_media.csv | `55d38910a49693109b776f8fcd51411a` |
+| tables/fact_price_promotion.csv | `aa5b0b6512857f7d3d946b2039ec8f71` |
 | tables/fact_distribution.csv | `92ba66069d70826c5c0fba758e31754e` |
-| tables/fact_competitor.csv | `b79ddebe7817919e21827a21a42337f2` |
-| tables/fact_outlet_sales.csv | `ff033d1a665a53fcc49062499db3a4d1` |
+| tables/fact_competitor.csv | `24b56850fe5989a786ed72f32dfe103a` |
+| tables/fact_outlet_sales.csv | `7d7856f770b35ce4686e3d11302e338c` |
 | tables/fact_macro_monthly.csv | `86d8132aa25266871c8e35c42fa6fb74` |
-| weekly_modelling_dataset.csv | `ca13706c5849bf34b19f9e4d01909415` |
+| weekly_modelling_dataset.csv | `68e71def4f3d31fb44cceed2ca2a7848` |

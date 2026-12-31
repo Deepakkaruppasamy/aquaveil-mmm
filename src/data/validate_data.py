@@ -75,10 +75,10 @@ WARNING_REVIEW = {
         "TikTok is in the Conjura channel list but none of the 15 brands spent on it. Kept so the channel "
         "list stays complete; the model has no TikTok column.",
     "Weekly net sales without unusual weeks":
-        "The festive peak before Diwali (moved there from Black Friday, see indian_season.py) and real sale weeks of the "
+        "The festive peak in Diwali week (moved there from Black Friday, see indian_season.py) and real sale weeks of the "
         "brands, for example in July 2022. They are not errors; the model has Diwali features and season terms.",
     "No week-on-week change in net sales above 50%":
-        "The rise before Diwali and single sale weeks of the brands.",
+        "The rise around Diwali and single sale weeks of the brands.",
     "Online spend per model group without unusual weeks":
         "Real campaign bursts (mostly around the festive season and sale weeks). Carry-over and saturation in the "
         "model are meant for exactly this; no value is removed.",
@@ -295,10 +295,12 @@ def main() -> None:
         check("accuracy", "Every week of the original data is used once",
               sorted(z["values_from_week"]) == sorted(z["week_start_date"].dt.strftime("%Y-%m-%d")), f"{len(moved)} weeks moved")
         idx = z["net_sales"] / z["net_sales"].rolling(27, center=True, min_periods=13).median()
+        peak = z["week_start_date"].isin([indian_season.diwali_week(y) for y in indian_season.DIWALI])
         pre = z["week_start_date"].isin([indian_season.diwali_week(y) - pd.Timedelta(weeks=1) for y in indian_season.DIWALI])
         bf = z["week_start_date"].isin([indian_season.black_friday_week(y) for y in range(2020, 2025)])
-        check("accuracy", "The pre-Diwali week is the festive peak and Black Friday week is a usual week",
-              idx[pre].min() > 1.2 and idx[bf].max() < 1.2, f"pre-Diwali {idx[pre].mean():.2f} times a usual week, Black Friday {idx[bf].mean():.2f}")
+        check("accuracy", "Diwali week is the festive peak and Black Friday week is a usual week",
+              idx[peak].min() > 1.2 and (idx[peak].to_numpy() > idx[pre].to_numpy()).all() and idx[bf].max() < 1.2,
+              f"Diwali week {idx[peak].mean():.2f} times a usual week, the week before {idx[pre].mean():.2f}, Black Friday {idx[bf].mean():.2f}")
         pairs = []
     for name, a, b in pairs:
         check("accuracy", f"Weekly {name} total equals raw daily total", abs(a - b) <= max(1.0, 1e-6 * abs(a)),

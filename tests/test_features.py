@@ -20,16 +20,16 @@ def test_diwali_calendar():
     on = lambda c: [f"{d:%Y-%m-%d}" for d in dates[f[c] == 1]]
     assert on("diwali_week") == ["2021-11-01", "2022-10-17", "2023-11-06"]          # most of the 7 days up to Diwali
     assert on("pre_diwali_week") == ["2021-10-25", "2022-10-10", "2023-10-30"]
-    assert f["festive_buildup"].sum() == 6 and "2024-03-25" in on("small_festival_week")      # Holi 2024
+    assert f["festive_buildup"].sum() == 6 and "2024-03-18" in on("small_festival_week")      # Holi on Monday 25 March 2024: people shop the week before
     assert (f[["diwali_week", "pre_diwali_week", "festive_buildup", "small_festival_week"]].sum(axis=1) <= 1).all()
 
 
 def test_season_plan_uses_every_week_once():
     p = I.plan(pd.Series(pd.date_range("2020-11-23", "2024-05-13", freq="W-MON")))
     assert sorted(p["source"]) == list(range(182))
-    moved = p[p["week_start_date"].isin(pd.to_datetime(["2021-10-25", "2022-10-10", "2023-10-30"]))]
+    moved = p[p["week_start_date"].isin(pd.to_datetime(["2021-11-01", "2022-10-17", "2023-11-06"]))]
     source = p["week_start_date"].iloc[moved["source"]]
-    assert list(source) == [I.black_friday_week(y) for y in (2021, 2022, 2023)]     # Black Friday week -> week before Diwali
+    assert list(source) == [I.black_friday_week(y) for y in (2021, 2022, 2023)]     # Black Friday week -> Diwali week
 
 
 def test_season_table_matches_the_dataset():
@@ -39,6 +39,22 @@ def test_season_table_matches_the_dataset():
     assert abs(z["online_spend"].sum() / z["original_online_spend"].sum() - 1) < 1e-6          # same ad budget
     usual = z[(z["treatment"] == "usual") & (z["festival_uplift"] == 0)]
     assert (usual["net_sales"] / usual["original_net_sales"]).std() < 1e-6                      # usual weeks only scaled
+
+
+def test_festive_weeks_have_an_offer_and_diwali_week_is_the_peak():
+    z = pd.read_csv(I_DATA / "season_adjustment.csv", parse_dates=["week_start_date"]).set_index("week_start_date")
+    price = pd.read_csv(I_DATA / "tables" / "fact_price_promotion.csv")
+    offer = z["festive_offer"].to_numpy()
+    assert (price.loc[offer > 0, "promo_type"] == "percent_off").all() and (price["discount_rate"] >= offer - 1e-4).all()
+    for year in I.DIWALI:
+        week = I.diwali_week(year)
+        near = z.loc[week - pd.Timedelta(weeks=6): week + pd.Timedelta(weeks=6), "net_sales"]
+        assert near.idxmax() == week and z.loc[week, "festive_offer"] == 0.12
+
+
+def test_shopping_week():
+    assert I.shopping_week("2023-03-08") == pd.Timestamp("2023-02-27")          # Wednesday: most of the 7 days are in the week before
+    assert I.shopping_week("2022-08-11") == pd.Timestamp("2022-08-08")          # Thursday: this week
 
 
 def test_monday():

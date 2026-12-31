@@ -29,7 +29,8 @@ import os
 import numpy as np
 import pandas as pd
 
-from common import EXTERNAL, INTERIM, ROOT, SEED, SYNTHETIC, write
+import indian_season
+from common import BRAND, EXTERNAL, INTERIM, ROOT, SEED, SYNTHETIC, write
 
 rng = np.random.default_rng(SEED)
 
@@ -239,6 +240,8 @@ def zone_synthetic(zone_id: int, weeks: pd.DataFrame, sales: pd.DataFrame, media
     is_promo = dr > np.median(dr) + 1.5 * mad                             # real deep-discount weeks
     other = rng.choice(["percent_off", "bundle", "free_shipping"], size=n, p=[0.5, 0.3, 0.2])
     promo_type = np.where(is_promo, np.where(peak, "seasonal_sale", other), "none")
+    if BRAND == "aquaveil_india" and indian_season.ON:                  # festive offers are money off
+        promo_type = np.where(indian_season.festive_offer(weeks["week_start_date"]) > 0, "percent_off", promo_type)
     price_syn = pd.DataFrame({"price_promotion_id": pp["price_promotion_id"].to_numpy(),
                               "list_price": list_price.round(2), "promo_type": promo_type})
     return offline, dist, comp, price_syn

@@ -5,8 +5,8 @@ into one zone, India, or a single brand) are summed into Monday weeks;
 incomplete first and last weeks are dropped. A blank spend, click or
 impression value means the channel was not running that day and is read as 0.
 
-The India dataset then gets an Indian sales season (indian_season.py): the Black Friday peak moves to the weeks before
-Diwali and becomes smaller. The original weekly values are kept in data/processed/<dataset>/season_adjustment.csv.
+The India dataset then gets an Indian sales season (indian_season.py): the Black Friday peak moves to Diwali
+week and becomes smaller, and festive weeks get offers. The original weekly values are kept in data/processed/<dataset>/season_adjustment.csv.
 
 Tables with no real data (distribution, competitor) and tables that need
 public downloads (festival, macro) are written with headers only.

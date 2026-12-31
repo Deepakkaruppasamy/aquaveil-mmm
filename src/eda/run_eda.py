@@ -20,7 +20,7 @@ from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src" / "data"))
-from indian_season import DIWALI, SMALL_FESTIVALS, diwali_week, monday  # noqa: E402
+from indian_season import DIWALI, SMALL_FESTIVALS, diwali_week, shopping_week  # noqa: E402
 
 DATA = ROOT / "data" / "processed" / "aquaveil_india"
 TABLES = DATA / "tables"
@@ -29,7 +29,7 @@ OUT = ROOT / "docs" / "eda" / "tables"
 CR = 1e7   # 1 crore = 10 million rupees
 HOLDOUT = 12
 SEASON_MONTHS = [10, 11]        # Dussehra to Diwali
-PEAKS = [diwali_week(y) - pd.Timedelta(weeks=1) for y in DIWALI]     # week before Diwali week: the sales peak
+PEAKS = [diwali_week(y) for y in DIWALI]     # Diwali week: the sales peak
 
 # Chart style: one colour per channel, always the same (as in the notebook)
 INK, INK2, GRID = "#191919", "#666666", "#e6e6e6"
@@ -171,7 +171,7 @@ def q2_season(m):
     ax.axhline(1, color=INK2, linewidth=1)
     for d, dx, dy, ha in zip(PEAKS, (10, -8, 8), (-2, 4, 8), ("left", "right", "left")):
         i = m.index[m["date"] == d][0]
-        ax.annotate(f"before Diwali {d.year}: {m['sales_index'][i]:.1f}×", (week[i], m["sales_index"][i]), xytext=(dx, dy),
+        ax.annotate(f"Diwali week {d.year}: {m['sales_index'][i]:.1f}×", (week[i], m["sales_index"][i]), xytext=(dx, dy),
                     textcoords="offset points", ha=ha, fontsize=8.5, color=INK)
         ax.plot(week[i], m["sales_index"][i], "o", color="#257de0", markersize=5)
     starts = pd.date_range("2023-01-01", "2024-01-01", freq="MS").dayofyear.to_numpy()[:12] / 7 + 1
@@ -182,7 +182,7 @@ def q2_season(m):
     chart_title(ax, "Seasonality", "The Diwali season brings the highest weeks of most years, in October and early November")
     ax.legend(fontsize=8, loc="upper left")
     ax.text(0, -0.22, "Normal week = the middle (median) sales of the 13 weeks around it, so the brand's growth does not affect it.\n"
-            "The season follows an assumed Indian pattern: the November peak of the source brands was moved before Diwali and made smaller.",
+            "The season follows an assumed Indian pattern: the November peak of the source brands was moved to Diwali week and made smaller.",
             transform=ax.transAxes, fontsize=8, color=INK2)
     save(fig, "02_season")
     nd = m["month_of_year"].isin(SEASON_MONTHS)
@@ -303,12 +303,12 @@ def q6_size_and_growth(m):
     ax.text(pd.Timestamp(2024, 3, 15), 52, "2024\n(to May only)", ha="center", fontsize=8.5, color=INK2)
     ax.plot(m["date"], sales / CR, color="#257de0")
     for _, r in m[m["date"].isin(PEAKS)].iterrows():
-        ax.annotate(f"before Diwali\n₹{r['net_sales']/CR:.0f} crore", (r["date"], r["net_sales"] / CR), xytext=(0, 5),
+        ax.annotate(f"Diwali week\n₹{r['net_sales']/CR:.0f} crore", (r["date"], r["net_sales"] / CR), xytext=(0, 5),
                     textcoords="offset points", ha="center", va="bottom", fontsize=8.5, color=INK)
     ax.set_yticks([0, 10, 20, 30, 40, 50], ["0"] + [f"₹{v} crore" for v in range(10, 51, 10)]); ax.set_ylim(0, 60)
     ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=(1, 7))); ax.xaxis.set_major_formatter(mdates.DateFormatter("%b\n%Y"))
     ax.set_ylabel("sales in one week")
-    chart_title(ax, "Sales Growth", f"The business grows about {growth_avg:.0f}% a year, with a peak before Diwali")
+    chart_title(ax, "Sales Growth", f"The business grows about {growth_avg:.0f}% a year, with a peak in Diwali week")
     save(fig, "06_weekly_sales")
 
 
@@ -343,10 +343,12 @@ def q7_channel_correlation(m):
 
 def q8_festivals(m, festivals):
     heading("8. Festivals: which Indian festivals actually move sales?")
-    f = festivals.loc[festivals["festival_name"] != "Diwali", ["week_id", "festival_name"]]
-    week, known = m.set_index("date")["week_id"], set(f["festival_name"])
-    extra = [(week[monday(d)], n) for n, (_, days) in SMALL_FESTIVALS.items() if n not in known for d in days]
-    extra += [(week[d], "Week before Diwali") for d in PEAKS] + [(week[diwali_week(y)], "Diwali") for y in DIWALI]
+    # People shop before a festival, so each one counts for the week with most of the 7 days up to it
+    week, f = m.set_index("date")["week_id"], festivals.loc[festivals["festival_name"] != "Diwali", ["festival_date", "festival_name"]].copy()
+    f["week_id"] = [week.get(shopping_week(d)) for d in f.pop("festival_date")]
+    f, known = f.dropna(), set(f["festival_name"])
+    extra = [(week[shopping_week(d)], n) for n, (_, days) in SMALL_FESTIVALS.items() if n not in known for d in days]
+    extra += [(week[d - pd.Timedelta(weeks=1)], "Week before Diwali") for d in PEAKS] + [(week[d], "Diwali") for d in PEAKS]
     f = pd.concat([f, pd.DataFrame(extra, columns=["week_id", "festival_name"])]).merge(m[["week_id", "sales_index"]], on="week_id")
     fest = f.groupby("festival_name")["sales_index"].agg(["mean", "count"])
     fest["uplift_%"] = (fest["mean"] - 1) * 100
@@ -364,7 +366,7 @@ def q8_festivals(m, festivals):
     ax.set_xticks([-10, 0, 10, 20, 30, 40, 50], ["10% less", "normal\nweek", "10% more", "20% more", "30% more", "40% more", "50% more"], fontsize=9)
     ax.set_xlim(-24, 62); ax.tick_params(axis="y", labelsize=9)
     ax.set_xlabel("sales in the festival week compared with a normal week")
-    chart_title(ax, "Festivals", "The week before Diwali lifts sales the most; most other festivals are near a normal week")
+    chart_title(ax, "Festivals", "Diwali week lifts sales the most; most other festivals are near a normal week")
     fig.tight_layout()
     fig.text(0.02, -0.06, "Each bar is the average of 3–4 years (Maha Shivratri: 1 year). Grey band = within 6% of a normal week.\n"
              "Diwali and the small festivals follow the assumed Indian season pattern (docs/data/indian_season.md).", fontsize=8, color=INK2)
@@ -372,8 +374,7 @@ def q8_festivals(m, festivals):
     table(fest[["uplift_%", "count"]].sort_values("uplift_%", ascending=False).round(1), "08_festival_uplift",
           "Sales in festival weeks vs a normal week (%)")
     diwali = f[f["festival_name"] == "Diwali"].merge(m[["week_id", "year"]], on="week_id")
-    print("Diwali week by year:", ", ".join(f"{y}: {(r - 1) * 100:+.0f}%" for y, r in zip(diwali["year"], diwali["sales_index"])),
-          "(the peak is one week earlier)")
+    print("Diwali week by year:", ", ".join(f"{y}: {(r - 1) * 100:+.0f}%" for y, r in zip(diwali["year"], diwali["sales_index"])))
 
 
 def q9_price_promotions(m, price):
@@ -433,7 +434,7 @@ def q10_holdout(m):
     ax.axvspan(start, end, color="#cce3fd", alpha=0.6, linewidth=0)
     ax.plot(recent["date"], recent["net_sales"] / CR, color="#257de0")
     peak = recent.loc[recent["net_sales"].idxmax()]
-    ax.annotate(f"before Diwali\n₹{peak['net_sales']/CR:.0f} crore", (peak["date"], peak["net_sales"] / CR), xytext=(8, -2),
+    ax.annotate(f"Diwali week\n₹{peak['net_sales']/CR:.0f} crore", (peak["date"], peak["net_sales"] / CR), xytext=(8, -2),
                 textcoords="offset points", va="top", fontsize=9, color=INK)
     middle = start + (end - start) / 2
     ax.text(middle, 50, "TEST: last 12 weeks\n(the model did not learn from these)", ha="center", fontsize=9, fontweight="bold", color=INK)
@@ -450,7 +451,7 @@ def q10_holdout(m):
 
 INSIGHTS = [   # numbered by importance for the use case and the model (docs/eda/eda_findings.md)
     ("01_agency_claims", "Agency-style claims add up to 36% of sales", "estimate all channels together"),
-    ("02_season", "Week before Diwali ~1.4x a normal week", "pre-Diwali, Diwali and build-up flags"),
+    ("02_season", "Diwali week ~1.4x a normal week", "pre-Diwali, Diwali and build-up flags"),
     ("03_carry_over", "Only Shopping has a clear same-week link", "adstock priors per channel"),
     ("04_saturation", "Spend and sales grow together", "trend and Diwali flags"),
     ("05_budget_split", "Shopping money moved to PMax; others change slowly", "current plan for the planner"),

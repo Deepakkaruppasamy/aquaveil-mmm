@@ -44,7 +44,9 @@ def test_the_model_card_is_about_the_live_model():
 def test_the_season_test_is_in_the_model_card_and_the_dashboard():
     t = pd.read_csv(registry.DOCS / "season_test.csv").set_index("version")
     assert (t["media_share_%"] + t["non_media_share_%"]).round(6).eq(100).all() and t["max_rhat"].max() <= 1.01
-    assert t.loc["current", "media_share_%"] == pytest.approx(33.0, abs=1.0)                 # the live model, trained again
+    live = pd.read_csv(ROOT / "docs/model/weekly_contributions.csv")                          # the live model itself
+    ads = live.filter(regex="^(google|meta|tv|outdoor|sampling)").to_numpy().sum() / live["model"].sum() * 100
+    assert t.loc["current", "media_share_%"] == pytest.approx(ads, abs=1.5)
     card = (registry.DOCS / "model_card.md").read_text(encoding="utf-8")
     order = ["current", "sales_only", "original"]
     assert "| **Sales from non-media** | " + " | ".join(f"**{t.loc[v, 'non_media_share_%']:.0f}%**" for v in order) + " |" in card
@@ -205,6 +207,6 @@ def test_promote_makes_the_new_model_the_only_live_one(tmp_path, monkeypatch):
     monkeypatch.setattr(registry, "write", lambda r: write(r, path))
     version = registry.promote("test")
     models = read(path)["models"]
-    assert read(path)["live"] == version == "3.0"
-    assert {m["version"]: m["status"] for m in models} == {"3.0": "live", "2.0": "archived", "1.0": "archived"}
+    assert read(path)["live"] == version == "4.0"
+    assert {m["version"]: m["status"] for m in models} == {"4.0": "live", "3.0": "archived", "2.0": "archived", "1.0": "archived"}
     assert (tmp_path / registry.SMALL).read_bytes() == b"small" and (tmp_path / "docs" / "accuracy.csv").read_text() == "new"

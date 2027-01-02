@@ -41,6 +41,21 @@ def test_season_table_matches_the_dataset():
     assert (usual["net_sales"] / usual["original_net_sales"]).std() < 1e-6                      # usual weeks only scaled
 
 
+def test_no_festival_week_is_below_a_normal_week():
+    z = pd.read_csv(I_DATA / "season_adjustment.csv", parse_dates=["week_start_date"]).set_index("week_start_date")
+    fest = pd.read_csv(I_DATA / "tables" / "dim_festival.csv")
+    small = [d for *_, days in I.SMALL_FESTIVALS.values() for d in days]
+    weeks = sorted({I.shopping_week(d) for d in [*fest["festival_date"], *small]} & set(z.index))
+    index = z["net_sales"] / I.normal(z["net_sales"].to_numpy(), I.festival_weeks(z.index.to_series()))
+    assert (index.loc[weeks] > 1.01).all()
+    assert (index.loc[[I.shopping_week(d) for d in small]] > 1.03).all()
+    up = z[(z["festival_uplift"] > 0) & (z["treatment"] == "usual")]                       # sales and online ads rise by the same factor
+    usual = z[(z["festival_uplift"] == 0) & (z["treatment"] == "usual")]
+    factor = lambda t, a: (t[a] / t["original_" + a]).to_numpy()
+    assert np.allclose(factor(up, "net_sales"), factor(up, "online_spend"), rtol=1e-4) and len(usual) > 50
+    assert z["festival_uplift"].max() < 0.4                                # a correction of the season, not a new series
+
+
 def test_festive_weeks_have_an_offer_and_diwali_week_is_the_peak():
     z = pd.read_csv(I_DATA / "season_adjustment.csv", parse_dates=["week_start_date"]).set_index("week_start_date")
     price = pd.read_csv(I_DATA / "tables" / "fact_price_promotion.csv")

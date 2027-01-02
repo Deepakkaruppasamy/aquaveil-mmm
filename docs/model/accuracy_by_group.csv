@@ -1,9 +1,9 @@
 group,weeks,MAPE_%,bias_%
-All training weeks,170,5.74,0.65
-Diwali season,12,5.2,1.14
-Only the week before Diwali,3,7.59,1.86
-Small festivals,17,6.72,1.05
-All other weeks,141,5.67,0.55
-2021,52,6.29,0.27
-2022,52,5.93,-0.1
-2023,52,5.58,1.99
+All training weeks,170,5.21,0.57
+Diwali season,12,5.42,1.25
+Only the Diwali week,3,10.27,2.36
+Small festivals,17,3.59,0.26
+All other weeks,141,5.39,0.55
+2021,52,4.98,0.07
+2022,52,5.76,0.03
+2023,52,5.19,1.79

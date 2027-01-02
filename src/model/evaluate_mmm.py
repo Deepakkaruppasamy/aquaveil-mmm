@@ -118,8 +118,8 @@ def main() -> None:
     media_share = ch.sum(axis=(1, 2)) / mu.sum(axis=1) * 100
     total_fit = mu.sum(axis=1).mean()
     check("Contributions", "Media contribution is a plausible share of sales (5–50%)",
-          5 <= float(np.median(media_share)) <= 50,
-          f"{np.median(media_share):.1f}% (90%: {np.percentile(media_share, 5):.1f}–{np.percentile(media_share, 95):.1f}%) of "
+          5 <= float(media_share.mean()) <= 50,
+          f"{media_share.mean():.1f}% (90%: {np.percentile(media_share, 5):.1f}–{np.percentile(media_share, 95):.1f}%) of "
           f"₹{total_fit / CR:,.0f} crore fitted sales; actual ₹{actual[tr].sum() / CR:,.0f} crore")
 
     # 4. ROI and the lift test

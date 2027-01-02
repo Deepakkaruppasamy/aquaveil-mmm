@@ -1,5 +1,6 @@
 // The numbers of the EDA and the checks. They are part of the build: run "npm run build" again after a new insights.json.
 import raw from "@/data/insights.json";
+import { GOOGLE } from "./media";
 import type { Insights } from "./types";
 
 export const insights = raw as unknown as Insights;
@@ -14,6 +15,5 @@ export const lift = (() => {
   return { model: { mid, low, high }, test: { mid: testMid, low: testLow, high: testHigh } };
 })();
 export const rhat = check("R-hat").match(/[\d.]+/)![0];
-/** What the channels claim together, each counted for itself. PMax is a campaign type, so it is left out. */
-export const claims = insights.agency_claims.filter((c) => !c.name.startsWith("PMax"));
-export const claimed = claims.reduce((s, c) => s + c.claimed_share_of_sales_pct, 0);
+/** The parts of every week. Google Ads is the sum of its three ad types. */
+export const weekParts = { ...insights.week_parts, google_ads: insights.week_parts.model.map((_, i) => GOOGLE.reduce((s, m) => s + insights.week_parts[m][i], 0)) };

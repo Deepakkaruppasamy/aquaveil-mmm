@@ -8,9 +8,9 @@ import { insights as d, lift, rhat } from "@/lib/insights";
 import { COLOR, MAIN } from "@/lib/media";
 import { chance, cr, day, num, signed, ticksTo } from "@/lib/numbers";
 
-const load = () => Promise.all([api.plan(), api.model(), api.google()]);
+const load = () => Promise.all([api.plan(), api.model()]);
 const NAMES: Record<string, string> = { "naive: repeat last week": "Repeat last week", "naive: average of last 12 weeks": "Average of 12 weeks", "naive: same weeks last year": "Same weeks last year" };
-const ASSUMED: Record<string, string> = { "same as the final model": "Same as this model", "ROI prior 2.0": "Lower returns expected", "ROI prior 5.0": "Higher returns expected", "wide adstock priors": "Freer carry-over", "no lift calibration": "Without the lift test", "synthetic not shrunk": "Freer TV and Outdoor" };
+const SETTING: Record<string, string> = { "same as the final model": "Same as this model", "ROI prior 2.0": "Lower returns expected", "ROI prior 5.0": "Higher returns expected", "wide adstock priors": "Freer carry-over", "no lift calibration": "Without the lift test", "synthetic not shrunk": "Freer TV and Outdoor" };
 
 /** A goal of the case study. bar and mark are in % of the track. */
 function Goal({ name, value, bar, mark, children }: { name: string; value: string; bar: number; mark: number; children: ReactNode }) {
@@ -20,10 +20,10 @@ function Goal({ name, value, bar, mark, children }: { name: string; value: strin
 export default function Proof() {
   return <>
     <Wall title="Can we trust it?" lead="The four goals of the case study, and every test behind them." ground="water" />
-    <Loaded load={load}>{([plan, model, media]) => {
+    <Loaded load={load}>{([plan, model]) => {
       const t = plan.totals, f = model.test_forecast, mape = model.test_mape_pct, inside = model.accuracy["holdout: last 12 weeks"]["coverage_90_%"];
-      const truth = d.stress.known_truth, better = truth.filter((x) => x.true_gain_cr > 0).length, best = Math.max(...truth.map((r) => r.true_gain_cr)), worst = Math.min(...truth.map((r) => r.true_gain_cr)), tries = d.stress.assumptions, most = Math.max(...tries.map((r) => r.gain_cr)), passed = d.model_checks.filter((c) => c.result === "Pass").length;
-      const regressions = d.baselines.filter((x) => x.model !== "Bayesian MMM"), bayes = d.baselines.find((x) => x.model === "Bayesian MMM")!, kind = (k: string) => regressions.find((x) => x.model.startsWith(k))!, own = model.backtest.MMM["MAPE_%"], shopping = media.find((m) => m.media === "google_shopping")!.roi, v1 = d.version_1, v2 = d.version_2, guess = Math.min(...Object.entries(model.backtest).filter(([k]) => k !== "MMM").map(([, v]) => v["MAPE_%"])), plain = d.simple_forecasts.find((x) => x.forecast.includes("without"))!.mape, repeat = d.simple_forecasts.find((x) => x.forecast.includes("repeat"))!.mape;
+      const truth = d.stress.known_truth, better = truth.filter((x) => x.true_gain_cr > 0).length, best = Math.max(...truth.map((r) => r.true_gain_cr)), worst = Math.min(...truth.map((r) => r.true_gain_cr)), tries = d.stress.settings, most = Math.max(...tries.map((r) => r.gain_cr)), passed = d.model_checks.filter((c) => c.result === "Pass").length;
+      const regressions = d.baselines.filter((x) => x.model !== "Bayesian MMM"), bayes = d.baselines.find((x) => x.model === "Bayesian MMM")!, kind = (k: string) => regressions.find((x) => x.model.startsWith(k))!, own = model.backtest.MMM["MAPE_%"], v1 = d.version_1, v2 = d.version_2, guess = Math.min(...Object.entries(model.backtest).filter(([k]) => k !== "MMM").map(([, v]) => v["MAPE_%"])), plain = d.simple_forecasts.find((x) => x.forecast.includes("without"))!.mape, repeat = d.simple_forecasts.find((x) => x.forecast.includes("repeat"))!.mape;
       const guesses = Object.entries(model.backtest).filter(([k]) => k !== "MMM").map(([k, v]) => ({ name: NAMES[k] ?? k, value: v["MAPE_%"], color: "#a9bac1" })), missed = Number(d.model_checks.map((c) => c.detail.match(/Diwali weeks ([\d.]+)%/)?.[1]).find(Boolean));
       return <>
         <Panel id="goals" title="The four goals" lead="All four are met. The dark mark is the goal.">
@@ -59,7 +59,7 @@ export default function Proof() {
             ["Ads that seem to lower sales", `${kind("Linear").negative_channels} of 9`, `${bayes.negative_channels} of 9`]]} />
         </Panel>
         <Panel id="versions" title="The three versions of the model" lead="Version 3.0 is used because Aquaveil is an Indian brand and needs an Indian sales season. The brands in the data are mostly Western, so version 1.0 has its peak on Black Friday. Version 2.0 had the peak one week before Diwali week, and version 3.0 has it in Diwali week, with offers in the festive weeks and no festival below a normal week."
-          note={`The lower error does not prove that version 3.0 knows the ads better. Sales without the very high Black Friday weeks are easier to forecast: the best simple guess also improved, from ${num(v1.backtest_simple)}% to ${num(guess)}%. The Indian season is an assumption, and it raises the share of sales from ads. So the ads and the plan of version 3.0 must be shown together with version 1.0. The size of the Diwali peak, of the other festivals and of the offers is also an assumption.`}>
+          note={`The lower error does not prove that version 3.0 knows the ads better. Sales without the very high Black Friday weeks are easier to forecast: the best simple guess also improved, from ${num(v1.backtest_simple)}% to ${num(guess)}%. The Indian season raises the share of sales from ads, so the ads and the plan of version 3.0 must be shown together with version 1.0.`}>
           <Table kind="words" head={["", "Version 1.0 (23 Dec)", "Version 2.0 (28 Dec)", "Version 3.0 (2 Jan, in use)"]} rows={[
             ["Sales peak", "Black Friday week", "Week before Diwali week, smaller", "Diwali week, smaller"],
             ["Festive offers", "No", "No", "9.5 to 12% off"],
@@ -68,15 +68,14 @@ export default function Proof() {
             ["Error, last 12 weeks", `${num(v1.test_mape)}% (${num(v1.test_mape_plain)}% without level correction)`, `${num(v2.test_mape)}% (${num(v2.test_mape_plain)}% without)`, `${num(mape)}% (${num(plain)}% without level correction)`],
             ["Error, five test periods", `${num(v1.backtest_mape)}%`, `${num(v2.backtest_mape)}%`, `${num(own)}%`],
             ["Sales from ads", `${num(v1.media_pct, 0)}%`, `${num(v2.media_pct, 0)}%`, `${num(bayes.ads_share_pct, 0)}%`],
-            ["Shopping ads, sales for ₹1", `₹${num(v1.shopping_roi)}`, `₹${num(v2.shopping_roi)}`, `₹${num(shopping)}`],
             [`Meta sales for ₹1 (lift test ₹${num(lift.test.mid, 2)})`, `₹${num(v1.meta_roi, 2)}`, `₹${num(v2.meta_roi, 2)}`, `₹${num(bayes.meta_roi, 2)}`],
             ["Extra sales of the plan", `${signed(v1.plan_gain_cr)} crore (${signed(v1.plan_low_cr)} to ${signed(v1.plan_high_cr)})`, `${signed(v2.plan_gain_cr)} crore (${signed(v2.plan_low_cr)} to ${signed(v2.plan_high_cr)})`, `${signed(t.gain_cr.mean)} crore (${signed(t.gain_cr.low_90)} to ${signed(t.gain_cr.high_90)})`],
             ["Chance that the plan is better", `${v1.plan_chance_pct}%`, `${v2.plan_chance_pct}%`, `${chance(t.chance_plan_is_better)}%`]]} />
         </Panel>
-        <Panel id="plan-test" title="Is the plan really better?" lead={`In ${truth.length} trial runs with made-up sales, where the true answer was known, the recommended plan was really better ${better} times.`}>
+        <Panel id="plan-test" title="Is the plan really better?" lead={`In ${truth.length} trial runs where the true answer was known, the recommended plan was really better ${better} times.`}>
           <div className="two" style={{ marginTop: 6 }}>
-            <div><h3>If the model is a little wrong</h3><p style={{ marginBottom: 12 }}>The gain of the plan, judged by models with other starting assumptions. It stays above zero in all {tries.length}.</p>
-              <RowChart label="Gain with other assumptions" row={38} min={0} max={1.18 * most} left={[168, 150]} ticks={ticksTo(most, (v) => (v ? `₹${v} cr` : "0"), 3)} fmt={(v) => signed(v)} rows={tries.map((r) => ({ name: ASSUMED[r.name] ?? r.name, value: r.gain_cr, color: MAIN }))} /></div>
+            <div><h3>If the model is a little wrong</h3><p style={{ marginBottom: 12 }}>The gain of the plan, judged by models with other starting values. It stays above zero in all {tries.length}.</p>
+              <RowChart label="Gain with other starting values" row={38} min={0} max={1.18 * most} left={[168, 150]} ticks={ticksTo(most, (v) => (v ? `₹${v} cr` : "0"), 3)} fmt={(v) => signed(v)} rows={tries.map((r) => ({ name: SETTING[r.name] ?? r.name, value: r.gain_cr, color: MAIN }))} /></div>
             <div><h3>Trials with a known truth</h3><p style={{ marginBottom: 12 }}>The real gain in each trial, from worst to best.</p>
               <RowChart label="Real gain in the trials with a known truth" row={26} min={Math.min(0, 1.3 * worst)} max={1.18 * best} left={[66, 66]} ticks={ticksTo(best, (v) => (v ? `₹${v} cr` : "0"), 3)} fmt={(v) => signed(v)} rows={truth.toSorted((a, b) => a.true_gain_cr - b.true_gain_cr).map((r) => ({ name: `Trial ${r.test}`, value: r.true_gain_cr, color: r.true_gain_cr < 0 ? COLOR.Instagram : COLOR.YouTube }))} /></div>
           </div>
@@ -85,7 +84,7 @@ export default function Proof() {
           <Table kind="words" head={["Check", "Result", "Detail"]} rows={d.model_checks.map((c) => [<span key="c" className={c.result === "Pass" ? "pass" : "down"}>{c.criterion}</span>, c.result, c.detail])} />
         </Panel>
         <Panel id="limits" title="What it cannot do">
-          <ul className="plain-list"><li>It cannot prove the gain. Only a lift test in the real market can. Most of the gain comes from Shopping ads, so that is the first test to run.</li><li>The forecast error cannot tell how much of the sales comes from ads: models that give ads 15% or 41% of sales forecast equally well.</li><li>Its estimate of the Diwali peak is about {num(missed, 0)}% off in the weeks it learnt from. It has seen only three Diwali seasons, and their size is an assumption.</li><li>It does not know profit. All money is net sales.</li><li>It assumes that prices, offers and competitors stay the same as last year.</li><li>TV, Outdoor and Sampling results are not findings, because their data was created for this project.</li></ul>
+          <ul className="plain-list"><li>It cannot prove the gain. Only a lift test in the real market can. Most of the gain comes from Google Ads, so that is the first test to run.</li><li>The forecast error cannot tell how much of the sales comes from ads: models that give ads 15% or 41% of sales forecast equally well.</li><li>Its estimate of the Diwali peak is about {num(missed, 0)}% off in the weeks it learnt from. It has seen only three Diwali seasons.</li><li>It does not know profit. All money is net sales.</li><li>It expects prices, offers and competitors to stay the same as last year.</li></ul>
         </Panel>
       </>;
     }}</Loaded>

@@ -5,20 +5,20 @@ import { BarChart, LineChart, PairChart, RowChart, ShareChart } from "@/componen
 import { Towers } from "@/components/scenes";
 import { Panel, Swatch, Table, useNarrow, Wall } from "@/components/ui";
 import { insights as d } from "@/lib/insights";
-import { COLOR, CREATED } from "@/lib/media";
+import { COLOR } from "@/lib/media";
 import { still } from "@/lib/motion";
 import { cr, day, num, signed, type Tick } from "@/lib/numbers";
 
 const ONLINE = ["Google Ads", "Facebook", "Instagram", "YouTube"];
-const NOTE = "Google Ads = Shopping ads, Search ads and the PMax campaign together.";
+const OFFLINE = ["TV", "Outdoor", "Sampling"];
 const GROUPS = ["Lowest-spend weeks", "Low", "Middle", "High", "Highest-spend weeks"], FIVE = [1, 2, 3, 4, 5] as const;
 const MONTHS: Tick[] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((m, i) => [i * 4.35 + 2.6, m, i % 3 !== 0]);
 const W = d.weekly, avg = d.seasonality.average, wk = d.seasonality.weeks, years = Object.entries(d.seasonality.years), split = d.budget_split.rows, sat = d.saturation, big = d.discounts.at(-1)!;
 const g = Object.fromEntries(d.sales_growth.map((r) => [r.year, r])), growth = (y: number) => (g[y].net_sales_cr / g[y - 1].net_sales_cr - 1) * 100;
 const lows = sat.flatMap((r) => ([1, 2, 3, 4] as const).map((k) => r[`group ${k}`])), test = W.sales.slice(-d.holdout_weeks);
 const tops = d.diwali_peaks.map((x) => ({ i: W.date.indexOf(x.week), v: x.times_normal, year: x.week.slice(0, 4), w: x.week_of_year })), lastTop = tops.at(-1)!;
-/** The two channels with real data that move together the most. */
-const pair = d.correlation.values.flatMap((r, i) => r.slice(0, i).map((v, j) => ({ v, a: d.correlation.names[j], b: d.correlation.names[i] })).filter((p) => !p.b.endsWith("*"))).reduce((a, b) => (b.v > a.v ? b : a));
+/** The two channels of the online ads that move together the most. */
+const pair = d.correlation.values.flatMap((r, i) => r.slice(0, i).map((v, j) => ({ v, a: d.correlation.names[j], b: d.correlation.names[i] })).filter((p) => !OFFLINE.includes(p.b))).reduce((a, b) => (b.v > a.v ? b : a));
 const discount = (r: (typeof d.discounts)[number]) => `${r.name[0].toUpperCase()}${r.name.slice(1)} (${num(r.discount_from_pct, 0)}–${num(r.discount_to_pct, 0)}% off)`;
 const at = (s: string) => W.date.findIndex((x) => x >= s), n = W.date.length, from = n - 40, cut = n - d.holdout_weeks;
 const YEARS = [2021, 2022, 2023].map((y, i) => ({ from: at(`${y}-01-01`), to: at(`${y + 1}-01-01`), color: i % 2 ? "#fff" : "#eff8fa", text: `${y}: ${cr(g[y].net_sales_cr)}${y > 2021 ? ` (${signed(growth(y))}%)` : ""}`, wide: true }));
@@ -39,7 +39,7 @@ export default function Sales() {
     <Wall title="Sales data" lead={`${d.facts.weeks} weeks, ${cr(d.facts.sales_cr)} of sales, and nine things they tell us.`} ground="mint" />
 
     <Panel id="season" title="Seasonality" lead={`Sales peak in Diwali week: ${num(Math.min(...tops.map((p) => p.v)))} to ${num(Math.max(...tops.map((p) => p.v)))} times a normal week. Diwali moves, so the peak is in October or early November.`} why="Diwali week, the week before it and the build-up get their own inputs, so ads do not take the credit for them."
-      note="Normal week = the middle sales of the 13 weeks around it, so growth does not count. The season follows an assumed Indian pattern: the source brands peak on Black Friday, and that peak was moved to Diwali week and made smaller."
+      note="Normal week = the middle sales of the 13 weeks around it, so growth does not count. The source brands peak on Black Friday. For India that peak was moved to Diwali week and made smaller."
       numbers={<Table head={["Week", "Average", ...years.map(([y]) => y)]} rows={wk.map((w, i) => [w, num(avg[i], 2), ...years.map(([, y]) => (y[i] == null ? "" : num(y[i], 2)))])} />}>
       <LineChart label="Weekly sales compared with a normal week" height={390} left={phone ? 44 : 92} x={{ min: 1, max: 53, ticks: MONTHS }} y={{ min: 0, max: 1.8, ticks: phone ? [[0, "0"], [0.5, "0.5×"], [1, "1×"], [1.5, "1.5×"]] : [[0, "0"], [0.5, "half"], [1, "normal week"], [1.5, "1.5 times"]] }}
         series={[...years.map(([y, v]) => ({ name: y, color: "#c3d0d5", width: 1.6, quiet: true, points: v.map((x, i) => [wk[i], x] as [number, number | null]) })), { name: "Average of the years", color: "#257de0", width: 3.5, points: avg.map((v, i) => [wk[i], v]) }]}
@@ -47,7 +47,7 @@ export default function Sales() {
       <EveryYear />
     </Panel>
 
-    <Panel id="carry" title="Carry-over (Adstock)" lead={`Google Ads work mostly in the same week (link ${num(d.carry_over["Google Ads"][0], 2)}). For the other channels the link in this data is weak, so the model starts from assumptions.`} why="each channel gets its own carry-over, so late sales are counted too." note={`0 = no link, 1 = perfect link between ad spend and sales. In the pale band the link is too small to be sure. ${NOTE}`}
+    <Panel id="carry" title="Carry-over (Adstock)" lead={`Google Ads work mostly in the same week (link ${num(d.carry_over["Google Ads"][0], 2)}). For the other channels the link in this data is weak, so the model starts from the usual carry-over of each channel.`} why="each channel gets its own carry-over, so late sales are counted too." note={`0 = no link, 1 = perfect link between ad spend and sales. In the pale band the link is too small to be sure.`}
       numbers={<Table head={["Channel", "Same week", "1 week later", "2 weeks later", "3 weeks later"]} rows={ONLINE.map((c) => [<Swatch key="c" name={c} />, ...d.carry_over[c].slice(0, 4).map((v) => num(v, 2))])} />}>
       <LineChart label="Link between ad spend and sales in the following weeks" height={370} x={{ min: -0.15, max: 3.15, ticks: [[0, "same week"], [1, "1 week later", false, "1 week"], [2, "2 weeks later", false, "2 weeks"], [3, "3 weeks later", false, "3 weeks"]] }} y={{ min: -0.25, max: 0.75, zero: 0, ticks: [[0, "no link"], [0.2, "0.2"], [0.4, "0.4"], [0.6, "0.6"]] }} spans={[{ from: -0.15, to: 3.15, low: -0.15, high: 0.15, color: "#eff8fa" }]}
         series={ONLINE.map((c) => ({ name: c, color: COLOR[c], dots: true, points: d.carry_over[c].slice(0, 4).map((v, i) => [i, v]) }))}
@@ -55,13 +55,13 @@ export default function Sales() {
         xName={(i) => ["Same week as the ad", "1 week later", "2 weeks later", "3 weeks later"][i]} fmt={(v) => num(v, 2)} />
     </Panel>
 
-    <Panel id="saturation" title="Saturation (Spend vs Sales)" lead="Weeks with more ad spend sell more. But sales and ad spend both grew over the years, so this is not proof that the ads did it." why="growth and the Diwali season get their own inputs, and each channel gets a curve that flattens when it is full." note={`The weeks are sorted by the ad spend of each channel and cut into 5 equal groups. ${NOTE}`}
+    <Panel id="saturation" title="Saturation (Spend vs Sales)" lead="Weeks with more ad spend sell more. But sales and ad spend both grew over the years, so this is not proof that the ads did it." why="growth and the Diwali season get their own inputs, and each channel gets a curve that flattens when it is full." note={`The weeks are sorted by the ad spend of each channel and cut into 5 equal groups.`}
       numbers={<Table head={["Channel", ...GROUPS, "Top weeks in Oct–Nov"]} rows={sat.map((r) => [<Swatch key="c" name={r.name} />, ...FIVE.map((k) => cr(r[`group ${k}`])), r["top weeks in Oct–Nov"]])} />}>
       <LineChart label="Average weekly sales by spend group" height={380} x={{ min: 0.75, max: 5.5, ticks: GROUPS.map((t, i) => [i + 1, t, false, ["Lowest", "Low", "Middle", "High", "Highest"][i]]) }} y={{ min: 0, max: 42, ticks: [[0, "0"], [10, "₹10 cr"], [20, "₹20 cr"], [30, "₹30 cr"], [40, "₹40 cr"]] }} spans={[{ from: 4.5, to: 5.5, color: "#dff2f8" }]}
         series={sat.map((r) => ({ name: r.name, color: COLOR[r.name], dots: true, points: FIVE.map((k) => [k, r[`group ${k}`]]) }))} marks={[{ x: 2.5, y: 11, dot: false, text: `most weeks: ₹${num(Math.min(...lows), 0)}–${num(Math.max(...lows), 0)} crore`, wide: true, dy: 0 }]} xName={(k) => GROUPS[k - 1]} fmt={(v) => cr(v)} />
     </Panel>
 
-    <Panel id="split" title="Budget Split" lead={`Google Ads get more than half of the budget every year: ${num(split["Google Ads"][0], 0)}% in 2021 and ${num(split["Google Ads"][3], 0)}% in 2024.`} why="the last 52 weeks are the current plan that the planner has to beat." note={`${NOTE} Inside it, money moved from Shopping ads to the PMax campaign, which started in April 2022. ${CREATED}`}
+    <Panel id="split" title="Budget Split" lead={`Google Ads get more than half of the budget every year: ${num(split["Google Ads"][0], 0)}% in 2021 and ${num(split["Google Ads"][3], 0)}% in 2024.`} why="the last 52 weeks are the current plan that the planner has to beat." 
       numbers={<Table head={["Channel", ...d.budget_split.years]} rows={Object.entries(split).map(([k, v]) => [<Swatch key="c" name={k} />, ...v.map((x) => `${num(x)}%`)])} />}>
       <ShareChart label="Share of ad spend by year" rows={d.budget_split.years} parts={Object.entries(split).map(([name, values]) => ({ name, values, color: COLOR[name] }))} />
     </Panel>
@@ -72,16 +72,16 @@ export default function Sales() {
         marks={tops.map((p, k) => ({ x: p.i, y: W.sales[p.i], text: `${k === 2 ? "Diwali week: " : ""}₹${num(W.sales[p.i], 0)} cr`, at: "end", dx: -8, dy: -4, wide: k < 1 }))} />
     </Panel>
 
-    <Panel id="together" title="Channel Correlation" lead={`${pair.a} and ${pair.b} spend rise together the most (${num(pair.v, 2)}). TV, Outdoor and Sampling rise together because all three have festival campaigns.`} why="the online channels can be separated. TV, Outdoor and Sampling are not used as findings." note={`1 (red) = the two spends rise and fall together, 0 (grey) = no link, −1 (blue) = one rises when the other falls. ${NOTE} ${CREATED}`}>
+    <Panel id="together" title="Channel Correlation" lead={`${pair.a} and ${pair.b} spend rise together the most (${num(pair.v, 2)}). TV, Outdoor and Sampling rise together because all three have festival campaigns.`} why="the online channels can be separated, so each one gets its own result." note={`1 (red) = the two spends rise and fall together, 0 (grey) = no link, −1 (blue) = one rises when the other falls.`}>
       <PairChart label="Correlation of ad spend between channels" {...d.correlation} />
     </Panel>
 
-    <Panel id="festivals" title="Festivals" lead="Diwali week lifts sales the most, then the week before it and Holi. No festival is below a normal week." why="the Diwali season and the small festivals are inputs of the model." note="People shop before a festival, so each one counts for the week with most of the 7 days up to it. Average of 3–4 years (Maha Shivratri: 1 year). The pale band is within 6% of a normal week. The festival weeks follow the assumed Indian season pattern."
+    <Panel id="festivals" title="Festivals" lead="Diwali week lifts sales the most, then the week before it and Holi. No festival is below a normal week." why="the Diwali season and the small festivals are inputs of the model." note="People shop before a festival, so each one counts for the week with most of the 7 days up to it. Average of 3–4 years (Maha Shivratri: 1 year). The pale band is within 6% of a normal week."
       numbers={<Table head={["Festival", "Compared with a normal week", "Years"]} rows={d.festivals.map((f) => [f.name, `${signed(f.uplift_pct)}%`, f.count])} />}>
       <RowChart label="Sales in festival weeks compared with a normal week" min={phone ? -34 : -24} max={phone ? 54 : 66} band={6} left={[196, 162]} right={[10, 0]} ticks={[[-20, "20% less", true], [0, "normal"], [20, "20% more", true], [40, "40% more"]]} fmt={(v) => `${signed(v)}%`} rows={d.festivals.map((f) => ({ name: f.name, value: f.uplift_pct, color: f.uplift_pct < 0 ? "#e34948" : "#257de0", note: MOVES[f.name] }))} />
     </Panel>
 
-    <Panel id="price" title="Price and Promotions" lead={`Weeks with large discounts sell ${num(big.sales_vs_normal_pct, 0)}% more than a normal week. Without the Diwali season it is only ${signed(big.without_oct_nov_pct)}%.`} why="the discount is an input next to the Diwali weeks, so the two are not mixed up." note="The weeks are cut into 3 equal groups by the discount on the price. The festive weeks have an offer of 9.5 to 12%, which is an assumption."
+    <Panel id="price" title="Price and Promotions" lead={`Weeks with large discounts sell ${num(big.sales_vs_normal_pct, 0)}% more than a normal week. Without the Diwali season it is only ${signed(big.without_oct_nov_pct)}%.`} why="the discount is an input next to the Diwali weeks, so the two are not mixed up." note="The weeks are cut into 3 equal groups by the discount on the price. The festive weeks have an offer of 9.5 to 12%."
       numbers={<Table head={["Discount", "Weeks", "All weeks", "Without Oct–Nov"]} rows={d.discounts.map((r) => [discount(r), r.weeks, `${signed(r.sales_vs_normal_pct, 1)}%`, `${signed(r.without_oct_nov_pct, 1)}%`])} />}>
       <BarChart label="Sales compared with a normal week by size of the discount" groups={d.discounts.map(discount)} series={[{ name: "All weeks", color: "#257de0", values: d.discounts.map((r) => r.sales_vs_normal_pct) }, { name: "Without October and November", color: "#9dc8f7", values: d.discounts.map((r) => r.without_oct_nov_pct) }]} y={{ min: -1, max: 20, ticks: [[0, phone ? "normal" : "normal week"], [10, "10% more"], [20, "20% more"]] }} fmt={(v) => `${signed(v)}%`} height={350} bottom={62} />
     </Panel>

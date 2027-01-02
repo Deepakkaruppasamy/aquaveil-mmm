@@ -11,15 +11,14 @@ import type { Status } from "@/lib/types";
 
 const SAY: Record<Status, string> = { OK: "Yes, the model can be used", Watch: "Yes, but keep an eye on the inputs", Retrain: "No, train the model again" };
 const Result = ({ status }: { status: Status }) => <span className={status === "OK" ? "pass" : status === "Retrain" ? "down" : "watch"}>{status}</span>;
-const GOOGLE_NAMES: Record<string, string> = { Shopping: "Shopping ads", Search: "Search ads", "PMax (campaign)": "PMax campaign" };
-const input = (name: string) => { const n = name.replace("Display + Video (YouTube)", "YouTube").replace(" spend", ""); return GOOGLE_NAMES[n] ?? n; };
+const input = (name: string) => name.replace("Display + Video (YouTube)", "YouTube").replace(" spend", "").replace("*", "");
 const short = (s: string) => day(s, { day: "numeric", month: "short" });
 
 export default function Monitor() {
   return <>
     <Wall title="Is the model still good?" lead="A model gets old when the market changes. These checks show when to train it again." ground="mint" />
     <Loaded load={api.monitoring}>{({ report: r, models, live, pipeline, service }) => {
-      const watched = r?.inputs.filter((i) => i.status !== "OK" && !i.synthetic && i.change_pct != null) ?? [], real = r?.inputs.filter((i) => !i.synthetic) ?? [];
+      const inputs = r?.channels ?? [], watched = inputs.filter((i) => i.status !== "OK" && !i.synthetic && i.change_pct != null), real = inputs.filter((i) => !i.synthetic);
       const most = watched.filter((i) => i.weeks_outside > 2).toSorted((a, b) => b.weeks_outside - a.weeks_outside)[0];
       const seconds = pipeline?.steps.reduce((s, x) => s + x.seconds, 0) ?? 0, before = r && day(r.new_weeks.to);
       const spread = Math.max(20, ...(r?.weeks.map((w) => Math.abs(w.error_pct)) ?? [])) * 1.1;
@@ -37,8 +36,8 @@ export default function Monitor() {
               xName={(i) => `Week of ${day(r.weeks[i].week)}`} fmt={(v) => `${signed(v, 1)}%`} />
           </Panel>
           <Panel id="drift" title="Did the inputs change? (Drift)" lead={watched.length ? `Compared with the 52 weeks before: ${[up.length ? `more ${list(up)}` : "", down.length ? `less ${list(down)}` : ""].filter(Boolean).join(", ")}. The model has seen little of such weeks${most ? `: in ${most.weeks_outside} of ${r.new_weeks.count} weeks, ${input(most.input)} was outside everything it learnt from` : ""}.` : "The new weeks look like the weeks that the model learnt from."}
-            note="Change of the weekly average. Watch = some weeks are outside everything the model has seen, or the usual level has changed (KS test, p below 0.01). A part of it is normal, because these weeks have no Diwali season. Shopping ads, Search ads and the PMax campaign are the three parts of Google Ads. Inputs with data created for this project are only in the table."
-            numbers={<Table head={["Input", "Change", "Weeks outside the known range", "Result"]} rows={r.inputs.map((i) => [input(i.input), i.change_pct == null ? "" : `${signed(i.change_pct)}%`, `${i.weeks_outside} of ${r.new_weeks.count}`, <Result key="r" status={i.status} />])} />}>
+            note="Change of the weekly average. Watch = some weeks are outside everything the model has seen, or the usual level has changed (KS test, p below 0.01). A part of it is normal, because these weeks have no Diwali season."
+            numbers={<Table head={["Input", "Change", "Weeks outside the known range", "Result"]} rows={inputs.map((i) => [input(i.input), i.change_pct == null ? "" : `${signed(i.change_pct)}%`, `${i.weeks_outside} of ${r.new_weeks.count}`, <Result key="r" status={i.status} />])} />}>
             <RowChart label="Change of the inputs in the new weeks" min={-85} max={130} left={[150, 116]} ticks={[[-50, "50% less"], [0, "same"], [50, "50% more", true], [100, "double"]]} fmt={(v) => `${signed(v)}%`}
               rows={real.filter((i) => i.change_pct != null).map((i) => ({ name: input(i.input), value: i.change_pct!, color: i.status === "OK" ? "#a9bac1" : SECOND }))} />
           </Panel>

@@ -1,5 +1,5 @@
 /* Aquaveil dashboard. Colours: petrol ink on flat water, mint, petal and lavender grounds.
-   Lemon is used only for what can be pressed or dragged. * = data created for this project. */
+   Lemon is used only for what can be pressed or dragged. * = simulated data. */
 @font-face { font-family: "Baloo 2"; src: url(./fonts/baloo-2-latin-wght-normal.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+2212, U+2122; }
 @font-face { font-family: "Baloo 2"; src: url(./fonts/baloo-2-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0100-0130, U+0132-02BA, U+20A0-20C0; }
 @font-face { font-family: Mukta; src: url(./fonts/mukta-latin-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+2212, U+2122; }
@@ -362,7 +362,7 @@ td.left, th.left { text-align: left; white-space: normal; }
 thead th { font-weight: 600; vertical-align: bottom; position: sticky; top: 0; background: #fff; }
 tbody th { font-weight: 600; }
 .dot { display: inline-block; width: 13px; height: 13px; border-radius: 4px; background: var(--c); margin-right: 10px; vertical-align: -1px; }
-.inside { padding-left: 26px; font-weight: 400; } .own-group { display: flex; justify-content: space-between; font-weight: 600; }
+.inside { padding-left: 26px; font-weight: 400; }
 .words td, .words th { white-space: normal; text-align: left; vertical-align: top; }
 .heat td { text-align: center; padding: 8px 6px; font-size: .9rem; }
 .up { color: #0b7a4e; font-weight: 600; } .down { color: #b3292b; font-weight: 600; } .watch { color: #8a5a00; font-weight: 600; } .watch::before { content: "!"; font-weight: 800; margin-right: 7px; }

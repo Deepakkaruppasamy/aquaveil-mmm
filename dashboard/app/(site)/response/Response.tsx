@@ -6,7 +6,7 @@ import { Loaded, Trouble } from "@/components/Loaded";
 import { Bottles } from "@/components/scenes";
 import { Choice, Panel, Swatch, Table, useSeen, Wall } from "@/components/ui";
 import { api } from "@/lib/api";
-import { colorOf, CREATED, nameOf, type MediaId } from "@/lib/media";
+import { colorOf, nameOf, type MediaId } from "@/lib/media";
 import { num, type Tick } from "@/lib/numbers";
 import type { Behaviour, ResponseCurve } from "@/lib/types";
 
@@ -61,16 +61,16 @@ export default function Response() {
     <Loaded load={api.behaviour}>{(media) => {
       const real = media.filter((m) => !m.synthetic), full = real.toSorted((a, b) => b.full_pct - a.full_pct), late = real.toSorted((a, b) => b.after_first_week_pct - a.after_first_week_pct);
       return <>
-        <Panel id="carry" title="Carry-over (Adstock)" lead="One ad runs for one week. How much of its effect comes in that week, and how much later?" note={`The data says little about this, so the result stays close to our starting assumption for each channel. Google Ads = Shopping ads, Search ads and the PMax campaign together. ${CREATED}`}
+        <Panel id="carry" title="Carry-over (Adstock)" lead="One ad runs for one week. How much of its effect comes in that week, and how much later?" note="The data says little about this, so the result stays close to the usual carry-over that the model starts with."
           numbers={<Table head={["Channel", "Effect after the first week", "90% range"]} rows={[...late, ...media.filter((m) => m.synthetic)].map((m) => [<Swatch key="m" name={nameOf(m.media)} />, `${num(m.after_first_week_pct, 0)}%`, `${num(m.after_first_week_pct_low_90, 0)} to ${num(m.after_first_week_pct_high_90, 0)}%`])} />}>
           <CarryDrops media={media} />
         </Panel>
         <Panel id="saturation" title="Saturation: how full is each channel?" lead={`A full bottle means that more money adds nothing. ${nameOf(full[0].media)} is the fullest at ${num(full[0].full_pct, 0)}%, so more money brings little there. ${nameOf(full.at(-1)!.media)} has the most room. The planner looks at the room and the return together.`}
-          note={`Effect in an average week of the last 52 weeks, as a share of the largest effect that the input can reach. The marks are 20% steps. The ranges are wide. ${CREATED}`}
+          note={`Effect in an average week of the last 52 weeks, as a share of the largest effect that the input can reach. The marks are 20% steps. The ranges are wide.`}
           numbers={<Table head={["Channel", "How full", "90% range"]} rows={media.map((m) => [<Swatch key="m" name={nameOf(m.media)} />, `${num(m.full_pct, 0)}%`, `${num(m.full_pct_low_90, 0)} to ${num(m.full_pct_high_90, 0)}%`])} />}>
           <Fullness media={media} />
         </Panel>
-        <Panel id="curves" title="Response curves" lead="Move the weekly spend of one channel and see what the next rupee brings." note="For Google Ads, the three ad types keep their share. Average week with steady spend, 1 crore = 100 lakh. In the pale zone the model never saw such a high spend, so the curve is a guess there.">
+        <Panel id="curves" title="Response curves" lead="Move the weekly spend of one channel and see what the next rupee brings." note="Average week with steady spend, 1 crore = 100 lakh. In the pale zone the model never saw such a high spend, so the curve is a guess there.">
           <Curves media={media} />
         </Panel>
       </>;

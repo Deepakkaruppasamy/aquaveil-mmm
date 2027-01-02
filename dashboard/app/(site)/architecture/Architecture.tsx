@@ -70,11 +70,11 @@ export default function Architecture() {
 
   return <>
     <Wall title="Architecture" lead="How the data becomes a spend plan, and which part does what." ground="lavender" />
-    <Panel id="map" title="From the data to the plan" lead="Press a box to read about it, or follow the data from the start." note={<>Striped = synthetic data. Dashed = not finished yet. The same diagram as a picture: <a href={`${REPO}docs/architecture/architecture_diagram.png`}>architecture_diagram.png</a>.</>}>
+    <Panel id="map" title="From the data to the plan" lead="Press a box to read about it, or follow the data from the start." note={<>* Data created for this project. Dashed = not finished yet. The same diagram as a picture: <a href={`${REPO}docs/architecture/architecture_diagram.png`}>architecture_diagram.png</a>.</>}>
       <div className="caps" style={{ marginBottom: 24 }}><button className="cap" type="button" onClick={follow}>Follow the data</button></div>
       <div className="plant" ref={plant}>
         <svg className="pipes" aria-hidden="true">{ways.map((w, i) => <g key={EVERY[i]}><path className="tube" d={w.d} /><path className={`water${full.includes(EVERY[i]) ? " full" : ""}`} pathLength={1} d={w.d} /><path className="head" d={w.head} /></g>)}</svg>
-        <ol>{parts.map((p) => <li key={p.id} style={{ "--c": p.at[0], "--r": p.at[1], "--pc": p.phone[0], "--pr": p.phone[1] }}><button type="button" data-id={p.id} className={`part${p.group === "synthetic" ? " syn" : ""}`} aria-pressed={p.id === open} style={{ "--ground": GROUND[p.group][0], "--edge": GROUND[p.group][1] }} onClick={() => pick(p.id)}><b>{p.name}</b><span>{p.short}</span></button></li>)}</ol>
+        <ol>{parts.map((p) => <li key={p.id} style={{ "--c": p.at[0], "--r": p.at[1], "--pc": p.phone[0], "--pr": p.phone[1] }}><button type="button" data-id={p.id} className={`part`} aria-pressed={p.id === open} style={{ "--ground": GROUND[p.group][0], "--edge": GROUND[p.group][1] }} onClick={() => pick(p.id)}><b>{p.name}</b><span>{p.short}</span></button></li>)}</ol>
       </div>
       <div className="about" ref={about} aria-live="polite"><h3>{part.name}</h3><p>{part.does}</p><div><ul>{part.facts.map((f) => <li key={f}>{f}</li>)}</ul>
         {part.links.length > 0 && <p style={{ marginTop: 8 }}>{part.links.map(([name, to], i) => <span key={to}>{i > 0 && ", "}{to.startsWith("/") ? <Go href={to}>{name}</Go> : <a href={REPO + to}>{name}</a>}</span>)}</p>}</div></div>

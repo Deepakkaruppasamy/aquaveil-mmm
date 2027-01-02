@@ -4,14 +4,15 @@ import { LineChart, RowChart } from "@/components/charts";
 import { Loaded } from "@/components/Loaded";
 import { Panel, Table, Wall } from "@/components/ui";
 import { api } from "@/lib/api";
-import { COLOR } from "@/lib/media";
+import { MAIN, SECOND } from "@/lib/media";
 import { day, list, num, signed, type Tick } from "@/lib/numbers";
 import { REPO } from "@/lib/pages";
 import type { Status } from "@/lib/types";
 
 const SAY: Record<Status, string> = { OK: "Yes, the model can be used", Watch: "Yes, but keep an eye on the inputs", Retrain: "No, train the model again" };
 const Result = ({ status }: { status: Status }) => <span className={status === "OK" ? "pass" : status === "Retrain" ? "down" : "watch"}>{status}</span>;
-const input = (name: string) => name.replace("Display + Video (YouTube)", "YouTube").replace(" spend", "");
+const GOOGLE_NAMES: Record<string, string> = { Shopping: "Shopping ads", Search: "Search ads", "PMax (campaign)": "PMax campaign" };
+const input = (name: string) => { const n = name.replace("Display + Video (YouTube)", "YouTube").replace(" spend", ""); return GOOGLE_NAMES[n] ?? n; };
 const short = (s: string) => day(s, { day: "numeric", month: "short" });
 
 export default function Monitor() {
@@ -32,14 +33,14 @@ export default function Monitor() {
           <Panel id="error" title="Forecast error, week by week" lead="Each point is one new week. In the pale band the error is below 10%." numbers={<Table head={["Week", "Real sales, ₹ crore", "Forecast, ₹ crore", "Error"]} rows={r.weeks.map((w) => [day(w.week), num(w.actual_cr), num(w.predicted_cr), `${signed(w.error_pct, 1)}%`])} />}>
             <LineChart label="Forecast error of every new week in percent" height={320} x={{ min: 0, max: r.weeks.length - 1, ticks: r.weeks.map((w, i): Tick => [i, short(w.week), i % 4 !== 0]).filter(([i]) => i % 2 === 0) }}
               y={{ min: -spread, max: spread, zero: 0, ticks: [[-20, "20% too low"], [-10, "−10%", true], [0, "exact"], [10, "+10%", true], [20, "20% too high"]] }} left={104}
-              spans={[{ from: 0, to: r.weeks.length - 1, low: -10, high: 10, color: "#dff2f8" }]} series={[{ name: "Forecast error", color: COLOR.Shopping, dots: true, points: r.weeks.map((w, i) => [i, w.error_pct]) }]}
+              spans={[{ from: 0, to: r.weeks.length - 1, low: -10, high: 10, color: "#dff2f8" }]} series={[{ name: "Forecast error", color: MAIN, dots: true, points: r.weeks.map((w, i) => [i, w.error_pct]) }]}
               xName={(i) => `Week of ${day(r.weeks[i].week)}`} fmt={(v) => `${signed(v, 1)}%`} />
           </Panel>
           <Panel id="drift" title="Did the inputs change? (Drift)" lead={watched.length ? `Compared with the 52 weeks before: ${[up.length ? `more ${list(up)}` : "", down.length ? `less ${list(down)}` : ""].filter(Boolean).join(", ")}. The model has seen little of such weeks${most ? `: in ${most.weeks_outside} of ${r.new_weeks.count} weeks, ${input(most.input)} was outside everything it learnt from` : ""}.` : "The new weeks look like the weeks that the model learnt from."}
-            note="Change of the weekly average. Watch = some weeks are outside everything the model has seen, or the usual level has changed (KS test, p below 0.01). A part of it is normal, because these weeks have no Diwali season. PMax is a campaign type, not a channel. Synthetic inputs are only in the table."
+            note="Change of the weekly average. Watch = some weeks are outside everything the model has seen, or the usual level has changed (KS test, p below 0.01). A part of it is normal, because these weeks have no Diwali season. Shopping ads, Search ads and the PMax campaign are the three parts of Google Ads. Inputs with data created for this project are only in the table."
             numbers={<Table head={["Input", "Change", "Weeks outside the known range", "Result"]} rows={r.inputs.map((i) => [input(i.input), i.change_pct == null ? "" : `${signed(i.change_pct)}%`, `${i.weeks_outside} of ${r.new_weeks.count}`, <Result key="r" status={i.status} />])} />}>
             <RowChart label="Change of the inputs in the new weeks" min={-85} max={130} left={[150, 116]} ticks={[[-50, "50% less"], [0, "same"], [50, "50% more", true], [100, "double"]]} fmt={(v) => `${signed(v)}%`}
-              rows={real.filter((i) => i.change_pct != null).map((i) => ({ name: input(i.input), value: i.change_pct!, color: i.status === "OK" ? "#a9bac1" : COLOR.Search }))} />
+              rows={real.filter((i) => i.change_pct != null).map((i) => ({ name: input(i.input), value: i.change_pct!, color: i.status === "OK" ? "#a9bac1" : SECOND }))} />
           </Panel>
         </>}
         <Panel id="versions" title="Model versions" lead={`Model ${live} is in use. The API compares its file with the registry when it starts, and refuses any other file.`} note={<>The list is in <a href={`${REPO}models/registry.json`}>models/registry.json</a>, with the data, settings and package versions of each model. An older model can be taken back from Git.</>}>

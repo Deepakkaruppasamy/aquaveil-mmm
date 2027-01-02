@@ -182,7 +182,7 @@ def q2_season(m):
     chart_title(ax, "Seasonality", "The Diwali season brings the highest weeks of most years, in October and early November")
     ax.legend(fontsize=8, loc="upper left")
     ax.text(0, -0.22, "Normal week = the middle (median) sales of the 13 weeks around it, so the brand's growth does not affect it.\n"
-            "The season follows an assumed Indian pattern: the November peak of the source brands was moved to Diwali week and made smaller.",
+            "The season follows an Indian pattern that we added: the November peak of the source brands was moved to Diwali week and made smaller.",
             transform=ax.transAxes, fontsize=8, color=INK2)
     save(fig, "02_season")
     nd = m["month_of_year"].isin(SEASON_MONTHS)
@@ -369,7 +369,7 @@ def q8_festivals(m, festivals):
     chart_title(ax, "Festivals", "Diwali week lifts sales the most; most other festivals are near a normal week")
     fig.tight_layout()
     fig.text(0.02, -0.06, "Each bar is the average of 3–4 years (Maha Shivratri: 1 year). Grey band = within 6% of a normal week.\n"
-             "The festival weeks follow the assumed Indian season pattern (docs/data/indian_season.md).", fontsize=8, color=INK2)
+             "The festival weeks follow the Indian season pattern that we added (docs/data/indian_season.md).", fontsize=8, color=INK2)
     save(fig, "08_festivals")
     table(fest[["uplift_%", "count"]].sort_values("uplift_%", ascending=False).round(2), "08_festival_uplift",
           "Sales in festival weeks vs a normal week (%)")

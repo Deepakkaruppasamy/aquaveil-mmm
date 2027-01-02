@@ -151,7 +151,7 @@ def q1_agency_claims(m):
     ax.set_ylabel("%")
     chart_title(ax, "Agency Claims", f"Channels that grew together with sales claim the most: claims add up to {total:.0f}% of all sales")
     pmax_share = tab.loc[PMAX, "share_of_spend_%"]
-    ax.text(0, -0.34, "* synthetic data.  TV has a big festive campaign every October–November by our choice, so it claims some of the season's sales.\n"
+    ax.text(0, -0.34, "* synthetic data.  TV, Outdoor and Sampling run before festivals by our choice, so they claim some of the season's sales.\n"
             f"Not shown: Google PMax ({pmax_share:.0f}% of ad spend), a campaign type that runs across many channels.",
             transform=ax.transAxes, fontsize=8, color=INK2)
     ax.legend(fontsize=8)
@@ -317,7 +317,7 @@ def q7_channel_correlation(m):
     corr = m[SPEND].corr()
     corr.index = corr.columns = [CHANNELS[c.replace("spend_", "")][0].split(" (")[0].replace("Display + Video", "YouTube") for c in SPEND]
     low = corr.where(np.tril(np.ones(corr.shape, dtype=bool), -1)).iloc[1:, :-1]     # each pair once, without the 1.00 diagonal
-    a, b = low.stack().idxmax()
+    a, b = low.drop(index=[i for i in low.index if i.endswith("*")]).stack().idxmax()     # strongest pair of the real channels
     fig, ax = plt.subplots(figsize=(10, 5))
     ax.imshow(low.values, cmap=DIVERGING, vmin=-1, vmax=1, aspect="auto")
     ax.set_xticks(range(low.shape[1]), low.columns, fontsize=9.5); ax.set_yticks(range(low.shape[0]), low.index, fontsize=9.5)
@@ -332,7 +332,7 @@ def q7_channel_correlation(m):
             "near 1 (red): the two spends rise and fall together\n"
             "near 0 (grey): not linked\n"
             "near −1 (blue): one rises when the other falls", fontsize=9.5, color=INK, va="center", linespacing=1.6)
-    chart_title(ax, "Channel Correlation", f"{b} and {a} spend rise together the most ({low.loc[a, b]:.2f}), but no two channels move exactly together")
+    chart_title(ax, "Channel Correlation", f"Real channels: {b} and {a} rise together the most ({low.loc[a, b]:.2f}); the * channels share festival campaigns")
     fig.tight_layout()
     fig.text(0.02, -0.03, "* synthetic data.  " + NOT_SHOWN, fontsize=8, color=INK2)
     save(fig, "07_channel_correlation")
@@ -347,7 +347,7 @@ def q8_festivals(m, festivals):
     week, f = m.set_index("date")["week_id"], festivals.loc[festivals["festival_name"] != "Diwali", ["festival_date", "festival_name"]].copy()
     f["week_id"] = [week.get(shopping_week(d)) for d in f.pop("festival_date")]
     f, known = f.dropna(), set(f["festival_name"])
-    extra = [(week[shopping_week(d)], n) for n, (_, days) in SMALL_FESTIVALS.items() if n not in known for d in days]
+    extra = [(week[shopping_week(d)], n) for n, (*_, days) in SMALL_FESTIVALS.items() if n not in known for d in days]
     extra += [(week[d - pd.Timedelta(weeks=1)], "Week before Diwali") for d in PEAKS] + [(week[d], "Diwali") for d in PEAKS]
     f = pd.concat([f, pd.DataFrame(extra, columns=["week_id", "festival_name"])]).merge(m[["week_id", "sales_index"]], on="week_id")
     fest = f.groupby("festival_name")["sales_index"].agg(["mean", "count"])
@@ -369,9 +369,9 @@ def q8_festivals(m, festivals):
     chart_title(ax, "Festivals", "Diwali week lifts sales the most; most other festivals are near a normal week")
     fig.tight_layout()
     fig.text(0.02, -0.06, "Each bar is the average of 3–4 years (Maha Shivratri: 1 year). Grey band = within 6% of a normal week.\n"
-             "Diwali and the small festivals follow the assumed Indian season pattern (docs/data/indian_season.md).", fontsize=8, color=INK2)
+             "The festival weeks follow the assumed Indian season pattern (docs/data/indian_season.md).", fontsize=8, color=INK2)
     save(fig, "08_festivals")
-    table(fest[["uplift_%", "count"]].sort_values("uplift_%", ascending=False).round(1), "08_festival_uplift",
+    table(fest[["uplift_%", "count"]].sort_values("uplift_%", ascending=False).round(2), "08_festival_uplift",
           "Sales in festival weeks vs a normal week (%)")
     diwali = f[f["festival_name"] == "Diwali"].merge(m[["week_id", "year"]], on="week_id")
     print("Diwali week by year:", ", ".join(f"{y}: {(r - 1) * 100:+.0f}%" for y, r in zip(diwali["year"], diwali["sales_index"])))
@@ -450,7 +450,7 @@ def q10_holdout(m):
 
 
 INSIGHTS = [   # numbered by importance for the use case and the model (docs/eda/eda_findings.md)
-    ("01_agency_claims", "Agency-style claims add up to 36% of sales", "estimate all channels together"),
+    ("01_agency_claims", "Agency-style claims add up to 40% of sales", "estimate all channels together"),
     ("02_season", "Diwali week ~1.4x a normal week", "pre-Diwali, Diwali and build-up flags"),
     ("03_carry_over", "Only Shopping has a clear same-week link", "adstock priors per channel"),
     ("04_saturation", "Spend and sales grow together", "trend and Diwali flags"),

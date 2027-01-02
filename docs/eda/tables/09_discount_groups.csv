@@ -1,4 +1,4 @@
 ,discount_from_%,discount_to_%,weeks,sales_vs_normal_%,without_oct_nov_%
-small discount,3.4,7.5,61,0.3,0.1
-medium discount,7.5,8.9,60,0.4,0.5
-large discount,8.9,18.3,61,4.7,2.1
+small discount,3.4,7.5,61,-0.8,-0.8
+medium discount,7.5,8.9,60,-0.7,-0.8
+large discount,8.9,18.3,61,4.8,2.3

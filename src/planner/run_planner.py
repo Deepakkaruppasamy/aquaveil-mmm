@@ -68,7 +68,7 @@ def gain_chart(plan) -> None:
     ax.set_xlabel("extra sales of the recommended plan in a year (₹ crore)")
     ax.set_ylabel("chance (%)")
     ax.grid(axis="y", color="#e6e8eb", zorder=0)
-    title(ax, "Gain and Uncertainty", f"Dark blue: the recommended plan sells more ({(g > 0).mean() * 100:.0f}% chance). Light blue: it sells less")
+    title(ax, "Gain and Uncertainty", f"Dark blue: the recommended plan sells more ({min((g > 0).mean() * 100, 99):.0f}% chance). Light blue: it sells less")
     fig.savefig(FIG / "02_gain.png")
     plt.close(fig)
 
@@ -96,7 +96,7 @@ def stress_lines() -> list[str]:
         return []
     a, b = pd.read_csv(OUT / "stress_assumptions.csv"), pd.read_csv(OUT / "stress_known_truth.csv")
     ta = pd.DataFrame({"Model fitted with": a["assumption"], "Gain of the recommended plan": a["gain_cr"].map("{:+.0f} crore".format),
-                       "Chance it is better": a["chance_better_%"].map("{:.0f}%".format)})
+                       "Chance it is better": a["chance_better_%"].map(lambda v: f"{min(v, 99):.0f}%")})
     t = b["true_gain_cr"]
     return ["", "## Is the plan still good if the model is a little wrong?", "", "From `src/planner/stress_test.py` (`make stress-test`).", "",
             "**Test 1: other starting assumptions.** The same plan, judged by models fitted with other assumptions:", "", md(ta), "",
@@ -135,7 +135,7 @@ def main() -> None:
              "| | Sales from ads (₹ crore, 90% range) |", "|---|---|",
              f"| Current plan | {span(tot['current_sales_cr'])} |", f"| Recommended plan | {span(tot['plan_sales_cr'])} |",
              f"| **Gain at the same budget** | **{span(tot['gain_cr'], True)}** |",
-             f"| Chance that the recommended plan is better | {tot['chance_plan_is_better'] * 100:.0f}% |", "",
+             f"| Chance that the recommended plan is better | {min(tot['chance_plan_is_better'] * 100, 99):.0f}% |", "",
              md(show), "", "![Spend plan](figures/01_spend_plan.png)", "", "![Gain and uncertainty](figures/02_gain.png)", ""]
     lines += [f"- {n}" for n in best.notes]
     lines += stress_lines()
@@ -143,7 +143,7 @@ def main() -> None:
               "## How to use it", "",
               f"- **The gain is not certain.** The 90% range goes from {tot['gain_cr']['low_90']:+.0f} to {tot['gain_cr']['high_90']:+.0f} crore, so the plan can also sell less than the current one. "
               "Move in steps, and check each step with a lift test.",
-              "- **PMax is the least certain part.** In the recovery test, its ROI came out at about half of the true value, so a cut in PMax should be tested first. `fixed=[\"google_pmax\"]` keeps it unchanged.",
+              "- **PMax is the least certain part.** In the recovery test, its estimated ROI was 25% too low in one case and 45% too high in the other, so a cut in PMax should be tested first. `fixed=[\"google_pmax\"]` keeps it unchanged.",
               "- **Shopping, PMax and Facebook change places** when the model's starting assumptions change (`docs/model/prior_sensitivity.csv`), and the split changes with them.",
               "- **TV, Outdoor and Sampling** are synthetic. Do not use their results for a real budget.",
               "- **Most of the gain comes from Shopping.** Its ROI is high and depends on our starting assumptions and on the assumed size of the Diwali peak (`docs/data/indian_season.md`). The 99% is the chance *if the model is right*. Test Shopping with a lift test before moving money.",
@@ -154,7 +154,7 @@ def main() -> None:
               "| `stress_assumptions.csv`, `stress_known_truth.csv` | Results of the two tests |"]
     (OUT / "planner_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"budget ₹{tot['budget_cr']:.1f} crore: gain {span(tot['gain_cr'], True, 1)} crore, "
-          f"{tot['chance_plan_is_better'] * 100:.0f}% chance of being better; report: docs/planner/planner_report.md")
+          f"{min(tot['chance_plan_is_better'] * 100, 99):.0f}% chance of being better; report: docs/planner/planner_report.md")
 
 
 if __name__ == "__main__":

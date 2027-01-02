@@ -1,8 +1,8 @@
-"""Prior sensitivity: how much do the channel ROIs depend on our assumptions (priors)?
+"""Prior sensitivity: how much do the channel ROIs depend on our starting values (priors)?
 
-The model is refitted on the 170 training weeks with one assumption changed at a time; everything else stays as in
+The model is refitted on the 170 training weeks with one setting changed at a time; everything else stays as in
 mmm_config.py. If a channel's ROI hardly moves, it is driven by the data; if it moves a lot, it mostly reflects the
-assumption, and a lift test is the way to pin it down.
+starting value, and a lift test is the way to pin it down.
 
   base                  final settings (ROI prior 3.0, lift calibration, EDA adstock priors)
   ROI prior 2.0 / 5.0   weaker / stronger expected ROI
@@ -12,7 +12,7 @@ assumption, and a lift test is the way to pin it down.
 
 Reported per channel:
   roi_prior_effect_%   ROI change from ROI prior 2.0 to 5.0, as % of the base ROI (how much the level follows the prior)
-  other_assumptions_%  largest − smallest ROI over base, wide adstock, no lift and synthetic not shrunk, as % of base
+  other_settings_%  largest − smallest ROI over base, wide adstock, no lift and synthetic not shrunk, as % of base
   rank_range           the channel's ROI rank among the 5 online channels, lowest to highest over all 6 settings
 
 Usage (after make features): make sensitivity  (about 5 minutes) -> docs/model/prior_sensitivity.csv
@@ -56,7 +56,7 @@ def main() -> None:
     t = pd.DataFrame(roi, index=CHANNELS)
     t["roi_prior_effect_%"] = (t["ROI prior 5.0"] - t["ROI prior 2.0"]) / t["base"] * 100
     other = t[["base", "wide adstock priors", "no lift calibration", "synthetic not shrunk"]]
-    t["other_assumptions_%"] = (other.max(axis=1) - other.min(axis=1)) / t["base"] * 100
+    t["other_settings_%"] = (other.max(axis=1) - other.min(axis=1)) / t["base"] * 100
     ranks = t.loc[[c for c in CHANNELS if c not in OFFLINE], list(SETTINGS)].rank(ascending=False).astype(int)
     t["rank_range"] = [f"{ranks.loc[c].min()}–{ranks.loc[c].max()}" if c in ranks.index else "synthetic" for c in CHANNELS]
     t.index = [LABEL[c] for c in CHANNELS]

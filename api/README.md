@@ -40,11 +40,13 @@ Example:
 curl -X POST http://127.0.0.1:8000/plan -H "Content-Type: application/json" -d '{"budget_cr": 100, "max_change_pct": 25}'
 ```
 
+The answers of `/channels`, `/behaviour`, `/plan` and `/simulate` have two lists: `channels` (Google Ads is one channel) and `media` (the 9 inputs of the model). `/response-curves/google_ads` gives the curve of Google Ads.
+
 `media` is one of: `google_shopping`, `google_pmax`, `meta_facebook`, `meta_instagram`, `google_search`, `google_display_video`, `tv`, `outdoor`, `sampling`.
 
 ## Good to know
 
 - Money is in ₹ crore for 52 weeks (`/response-curves` in ₹ lakh a week, `/plan/weekly` in rupees). Sales are net sales, not profit.
 - A request that cannot be planned gets status 422 with the reason, for example a budget outside 50–150% of the current one.
-- TV, Outdoor and Sampling are synthetic and keep their share unless `include_synthetic` is true.
+- The data of TV, Outdoor and Sampling was created for this project. They keep their share unless `include_synthetic` is true.
 - `ALLOWED_ORIGINS` (environment variable, comma separated) limits which websites may call the API; the default allows all. There is no login, so do not add private data.

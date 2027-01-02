@@ -32,7 +32,7 @@ Open http://localhost:3000. Every saved change shows at once. `npm run typecheck
 
 | Page | Address | What it shows | Where the numbers come from |
 |---|---|---|---|
-| Home | `/` | The case study as one story. The bottles stay on the screen while you scroll, and their meaning changes: ad spend, claimed sales, real effect, return, recommended split | API, `data/insights.json` |
+| Home | `/` | The case study as one story. The bottles stay on the screen while you scroll, and their meaning changes: ad spend, effect of the ads, return, recommended split | API, `data/insights.json` |
 | Summary | `/summary` | The six questions of the marketing head, each with its answer | API |
 | What each channel adds | `/contribution` | What made the sales of any week (base, season, sale weeks, festivals, price, shops, competitors, ads), sales with and without ads | API, `data/insights.json` |
 | Return on ₹1 | `/returns` | ROI with 90% ranges, and the lift test | API (`/channels`) |
@@ -41,7 +41,7 @@ Open http://localhost:3000. Every saved change shows at once. `npm run typecheck
 | Try your own split | `/try` | Type an amount for each media input: the expected sales, compared with the current split, and the recommended split of the same total | API (`/simulate`, `/plan`) |
 | Can we trust it? | `/proof` | The four goals, accuracy, simple guesses, tests of the plan, all checks, limits | API, `data/insights.json` |
 | Model health | `/monitor` | Is the model still good? Forecast error, drift, model versions, the last training run | API (`/monitoring`) |
-| Sales data (EDA) | `/sales` | The 10 EDA insights, with the same topics and chart types as `docs/eda/` | `data/insights.json` |
+| Sales data (EDA) | `/sales` | Nine EDA insights, with the same topics and chart types as `docs/eda/`. Shopping, Search and PMax are joined to Google Ads | `data/insights.json` |
 | Architecture | `/architecture` | The parts of the project as boxes on water pipes, with a tour that follows the data | `data/architecture.json` |
 | How it was built | `/project` | The seven objectives, the method, real and synthetic data, data checks | `data/insights.json` |
 
@@ -67,8 +67,8 @@ If the API is hosted at another address, set it before the build: `NEXT_PUBLIC_A
 ## Design rules
 
 - Lemon green = you can press or drag it.
-- Stripes and * = synthetic data (TV, Outdoor, Sampling).
-- PMax is a campaign type, not a channel. It is grey, and it is left out of the channel charts of the EDA.
+- * = data created for this project (TV, Outdoor, Sampling).
+- Google Ads is one channel: Shopping ads, Search ads and the PMax campaign together. The model keeps them apart, because each has its own spend; the tables and the page Return on ₹1 show the three parts.
 - Every estimate is shown with its 90% range.
 - Every chart has its numbers in a table. Movement stops for people who turned it off on their computer, and without 3D graphics plain bars are shown.
 

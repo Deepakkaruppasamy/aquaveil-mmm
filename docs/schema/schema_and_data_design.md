@@ -67,7 +67,7 @@ Each ER attribute has a source code. Counts are for the 90 ER attributes.
 | D | Direct from Conjura (15 brands summed; money converted to INR) | 5 | [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841), CC BY 4.0 |
 | E | Easy derivation: keys, formulas and defined values (zone India, INR) | 61 | Calculated in `src/data/` |
 | J | Joined public data (India) | 7 | Gazetted holidays (DoPT), OECD via FRED (CPI, 3-month rate), MoSPI PLFS, RBI consumer confidence, Oxford COVID tracker |
-| S | Synthetic, generated like real-time data | 14 | `src/data/generate_synthetic.py`; [assumptions](../data/synthetic_data_assumptions.md) |
+| S | Synthetic, generated like real-time data | 14 | `src/data/generate_synthetic.py`; [rules](../data/synthetic_data_rules.md) |
 | D/S | Real for online channels, synthetic for offline | 2 | FACT_MEDIA spend and impressions |
 | J/S | Public data, synthetic for missing months | 1 | Petrol price: PPAC from December 2021, generated before |
 

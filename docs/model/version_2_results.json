@@ -1,0 +1,16 @@
+{
+ "version": "2.0",
+ "date": "2026-12-28",
+ "source": "docs/model and docs/planner in Git before the peak was moved to Diwali week (commit 9cc73a7)",
+ "test_mape": 6.15,
+ "test_mape_plain": 7.89,
+ "backtest_mape": 7.97,
+ "backtest_simple": 9.43,
+ "media_pct": 32.7,
+ "shopping_roi": 8.04,
+ "meta_roi": 2.59,
+ "plan_gain_cr": 59,
+ "plan_low_cr": 18,
+ "plan_high_cr": 100,
+ "plan_chance_pct": 99
+}

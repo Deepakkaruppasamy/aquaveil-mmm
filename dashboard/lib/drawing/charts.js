@@ -1,5 +1,5 @@
 // Flat charts, drawn as SVG at the real width of their box, so text keeps its size on a phone.
-import { clamp, esc, isSyn, num, still, tip, whenSeen } from "../motion";
+import { clamp, esc, num, still, tip, whenSeen } from "../motion";
 
 let ids = 0;
 const line = (pts) => pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("");
@@ -30,8 +30,7 @@ function mount(el, label, draw, legend = "", min = 0) {
   svg.onpointermove = move; svg.onpointerdown = move;
   svg.onpointerleave = () => { tip(); now?.leave?.(svg); };
 }
-const legendOf = (items) => `<ul class="legend">${items.map((i) => `<li><i class="${i.dash ? "dash" : i.syn ? "syn" : ""}" style="--c:${i.color}"></i>${esc(i.name)}</li>`).join("")}</ul>`;
-const stripe = (color) => { const id = `st${ids++}`; return [`<pattern id="${id}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fff"/><rect width="4.5" height="8" fill="${color}"/></pattern>`, `url(#${id})`]; };
+const legendOf = (items) => `<ul class="legend">${items.map((i) => `<li><i class="${i.dash ? "dash" : ""}" style="--c:${i.color}"></i>${esc(i.name)}</li>`).join("")}</ul>`;
 
 /**
  * Lines over a shared x. o: { label, height, x: {min, max, ticks: [[v, text]]}, y: {min, max, ticks, title},
@@ -85,7 +84,6 @@ export function barChart(el, o) {
       o.series.forEach((q, k) => {
         const v = q.values[i], x = cx + (k - o.series.length / 2) * bw + 1.5, y = Math.min(Y(v), Y(0));
         let fill = q.color;
-        if (o.stripe?.(g)) { const [d, u] = stripe(fill); defs += d; fill = u; }
         s += `<path class="mark rise" style="--d:${(i * 0.05 + k * 0.03).toFixed(2)}s" d="${rounded(x, y, bw - 3, Math.max(1.5, Math.abs(Y(v) - Y(0))), 6, "top")}" fill="${fill}"/>${text(x + bw / 2 - 1.5, y - 7, o.fmt(v), { cls: "strong late" })}`;
       });
     });
@@ -107,7 +105,6 @@ export function rowChart(el, o) {
     o.rows.forEach((r, i) => {
       const y = T + row * i, neg = r.value < 0, x0 = Math.min(X(0), X(r.value)), bw = Math.max(1.5, Math.abs(X(r.value) - X(0)));
       let fill = r.color;
-      if (isSyn(r.name)) { const [d, u] = stripe(fill); defs += d; fill = u; }
       s += `${text(L - 12, y + row / 2, r.name, { at: "end", dy: ".34em" })}<path class="mark reach${neg ? " neg" : ""}" style="--d:${(i * 0.035).toFixed(2)}s" d="${rounded(x0, y + 5, bw, row - 10, 6, neg ? "left" : "right")}" fill="${fill}"/>`;
       s += text(X(r.value) + (neg ? -8 : 8), y + row / 2, o.fmt(r.value) + (r.note && !small ? ` ${r.note}` : ""), { at: neg ? "end" : "start", dy: ".34em", cls: "strong late" });
     });
@@ -125,8 +122,8 @@ export function rangeChart(el, o) {
     for (const [v, t, wide] of o.ticks) if (!(small && wide)) s += `<line class="grid" x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${h - B}"/>${text(X(v), h - B + 21, t, { cls: "soft" })}`;
     if (o.line) s += `<line class="zero" stroke-dasharray="3 5" x1="${X(o.line.at)}" x2="${X(o.line.at)}" y1="${T - 6}" y2="${h - B}"/>${text(X(o.line.at), T - 13, o.line.text, { cls: "strong", at: small ? "middle" : "start" })}`;
     o.rows.forEach((r, i) => {
-      const y = T + row * (i + 0.5), syn = isSyn(r.name);
-      s += `${text(L - 12, y, r.name, { at: "end", dy: ".34em", cls: "strong" })}<line class="reach mark" style="--d:${i * 0.05}s" x1="${X(r.low)}" x2="${X(r.high)}" y1="${y}" y2="${y}" stroke="${r.color}" stroke-opacity=".38" stroke-width="13" ${syn ? 'stroke-dasharray="5 4"' : 'stroke-linecap="round"'}/>`
+      const y = T + row * (i + 0.5);
+      s += `${text(L - 12, y, r.name, { at: "end", dy: ".34em", cls: "strong" })}<line class="reach mark" style="--d:${i * 0.05}s" x1="${X(r.low)}" x2="${X(r.high)}" y1="${y}" y2="${y}" stroke="${r.color}" stroke-opacity=".38" stroke-width="13" stroke-linecap="round"/>`
         + `<g class="late"><circle cx="${X(r.mid)}" cy="${y}" r="9" fill="${r.color}" stroke="#fff" stroke-width="2.5"/>${text(X(r.mid), y - 15, o.fmt(r.mid), { cls: "strong" })}</g>`;
     });
     return { h, svg: s, hover(_, py) { const r = o.rows[Math.floor((py - T) / row)]; return r ? `<b>${esc(r.name)}</b><span>Estimate<i style="font-style:normal">${esc(o.fmt(r.mid))}</i></span><span>90% range<i style="font-style:normal">${esc(o.fmt(r.low))} to ${esc(o.fmt(r.high))}</i></span>` : ""; } };
@@ -148,9 +145,8 @@ export function shareChart(el, o) {
         at += v;
         if (v <= 0.02) return;
         let fill = p.color;
-        if (isSyn(p.name)) { const [d, u] = stripe(fill); defs += d; fill = u; }
         s += `<rect class="mark reach" style="--d:${i * 0.08}s" x="${x + 1}" y="${y}" width="${Math.max(0.5, pw - 2)}" height="50" rx="${Math.min(5, pw / 3)}" fill="${fill}"/>`;
-        if (pw > 34 && !isSyn(p.name)) s += `<text class="onfill late" x="${x + pw / 2}" y="${y + 30}" text-anchor="middle" ${p.dark ? 'style="fill:#07364a"' : ""}>${num(v, 0)}%</text>`;
+        if (pw > 34) s += `<text class="onfill late" x="${x + pw / 2}" y="${y + 30}" text-anchor="middle" ${p.dark ? 'style="fill:#07364a"' : ""}>${num(v, 0)}%</text>`;
       });
     });
     for (const v of [0, 50, 100]) s += text(X(v), h - 6, v === 50 ? "half of the budget" : v ? "100%" : "0%", { cls: "soft", at: v === 0 ? "start" : v === 100 ? "end" : "middle" });
@@ -161,7 +157,7 @@ export function shareChart(el, o) {
       for (const p of o.parts) { at += p.values[i]; if (v <= at) return `<b>${esc(p.name)}, ${esc(o.rows[i])}</b>${num(p.values[i])}% of ad spend`; }
       return "";
     } };
-  }, legendOf(o.parts.map((p) => ({ ...p, syn: isSyn(p.name) }))));
+  }, legendOf(o.parts));
 }
 
 /** Correlation of each pair, once. o: { label, names, values } */
@@ -196,5 +192,5 @@ export function layerChart(el, o) {
       const i = Math.round(Math.min(n - 1, Math.max(0, ((px - L) / (w - L - R)) * (n - 1)))), c = svg.querySelector(".cross"); c.removeAttribute("hidden"); c.firstChild.setAttribute("x1", X(i)); c.firstChild.setAttribute("x2", X(i));
       return `<b>${esc(o.xName(i))}</b>${[o.base, ...o.layers].map((q) => `<span>${esc(q.name)}<i style="font-style:normal">${esc(o.fmt(q.values[i]))}</i></span>`).join("")}`;
     }, leave: (svg) => svg.querySelector(".cross")?.setAttribute("hidden", "") };
-  }, legendOf([o.base, ...o.layers].map((q) => ({ ...q, syn: isSyn(q.name) }))));
+  }, legendOf([o.base, ...o.layers]));
 }

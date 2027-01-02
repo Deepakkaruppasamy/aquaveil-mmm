@@ -29,6 +29,14 @@ MAX_CHANGE = 0.5
 BUDGET_RANGE = (0.5, 1.5)      # allowed total budget, as a share of the current one
 TOP = BUDGET_RANGE[1] * 2      # largest multiplier the response table covers
 STEP = 0.02
+# One channel in the results: the model and the plan still keep the three ad types apart, because each has its own spend
+GOOGLE_ADS = ["google_shopping", "google_search", "google_pmax"]
+
+
+def channel_groups(media: list[str], labels: list[str]) -> list[tuple[str, str, list[int]]]:
+    """(id, name, inputs) of each channel: Google Ads (Shopping, Search and PMax together), then the other inputs."""
+    google = [media.index(m) for m in GOOGLE_ADS]
+    return [("google_ads", "Google Ads", google)] + [(m, l, [i]) for i, (m, l) in enumerate(zip(media, labels)) if i not in google]
 
 
 class PlanError(ValueError):
@@ -68,6 +76,15 @@ class Plan:
             "current_sales_cr": self.current_sales.mean(0) / CR, "plan_sales_cr": self.plan_sales.mean(0) / CR,
             "plan_sales_low_90_cr": pct(self.plan_sales, 5), "plan_sales_high_90_cr": pct(self.plan_sales, 95),
             "weeks_above_seen_spend": self.above_seen})
+
+    def by_channel(self) -> "Plan":
+        """The same plan with Shopping, Search and PMax added up to Google Ads."""
+        g = channel_groups(self.media, self.labels)
+        add = lambda x: np.stack([x[..., i].sum(-1) for _, _, i in g], -1)
+        now, new = add(self.current_spend), add(self.plan_spend)
+        return Plan([m for m, _, _ in g], [l for _, l, _ in g], np.array([bool(self.synthetic[i].all()) for _, _, i in g]), now, new,
+                    add(self.current_sales), add(self.plan_sales), new / np.where(now > 0, now, 1),
+                    np.array([self.above_seen[i].max() for _, _, i in g]), self.notes)
 
     def totals(self) -> dict:
         g = self.gain / CR
@@ -128,9 +145,9 @@ class Planner:
         notes = []
         if not include_synthetic:
             keep |= set(np.flatnonzero(self.r.synthetic))
-            notes.append("TV, Outdoor and Sampling keep their share of the budget, because their data is synthetic.")
+            notes.append("TV, Outdoor and Sampling keep their share of the budget, because their data was created for this project.")
         else:
-            notes.append("TV, Outdoor and Sampling may change, but their effects are synthetic assumptions, not evidence.")
+            notes.append("TV, Outdoor and Sampling may change, but their data was created for this project, so their effects are not evidence.")
         for i in keep:
             low[i] = high[i] = scale
         return self.compare(self._fill(low, high, scale * self.budget), scale, notes)
@@ -164,7 +181,7 @@ class Planner:
                 raise PlanError(f"{self.r.labels[i]}: use between ₹0 and ₹{TOP * self.last_year[i] / CR:.1f} crore "
                                 f"({TOP:.0f} times the current spend).")
             mult[i] = v / self.last_year[i]
-        notes = ["TV, Outdoor and Sampling results are synthetic assumptions, not evidence."] if any(
+        notes = ["The data of TV, Outdoor and Sampling was created for this project, so their results are not evidence."] if any(
             self.r.synthetic[i] for i in idx) else []
         return self.compare(mult, self._scale(float(mult @ self.last_year)), notes)
 
@@ -188,18 +205,37 @@ class Planner:
         return d
 
     # ---- facts about the model ------------------------------------------------------------------------------------
-    def channels(self) -> pd.DataFrame:
-        """Contribution and ROI of each media input in the training weeks (same numbers as docs/model/channel_roi.csv)."""
+    def channels(self, grouped: bool = False) -> pd.DataFrame:
+        """Contribution and ROI of each media input in the training weeks (same numbers as docs/model/channel_roi.csv).
+        grouped: Shopping, Search and PMax together as Google Ads."""
         s = self.r.spend[: self.r.n_train]
         c, total = self.r.contributions(s).sum(1), s.sum(0)
+        media, labels, synthetic = self.r.media, self.r.labels, self.r.synthetic
+        if grouped:
+            g = channel_groups(media, labels)
+            media, labels, synthetic = [m for m, _, _ in g], [l for _, l, _ in g], [bool(synthetic[i].all()) for _, _, i in g]
+            c, total = [np.stack([x[..., i].sum(-1) for _, _, i in g], -1) for x in (c, total)]
         roi = c / total
         q = lambda a, p: np.percentile(a, p, axis=0)
-        return pd.DataFrame({"media": self.r.media, "label": self.r.labels, "synthetic": self.r.synthetic, "spend_cr": total / CR,
+        return pd.DataFrame({"media": media, "label": labels, "synthetic": synthetic, "spend_cr": total / CR,
                              "sales_cr": c.mean(0) / CR, "sales_low_90_cr": q(c, 5) / CR, "sales_high_90_cr": q(c, 95) / CR,
                              "roi": roi.mean(0), "roi_low_90": q(roi, 5), "roi_high_90": q(roi, 95)})
 
+    def google_curve(self, points: int = 41) -> pd.DataFrame:
+        """The response curve of Google Ads: its three ad types grow together and keep their share of the last 52 weeks."""
+        i = self._index(GOOGLE_ADS)
+        share, seen = self.last_year[i] / self.last_year[i].sum(), float(self.r.spend[: self.r.n_train][:, i].sum(1).max())
+        x = np.linspace(0, 1.5 * seen, points)
+        grid = np.zeros((points, len(self.r.media)))
+        grid[:, i] = x[:, None] * share
+        y = self.r.weekly_curve(grid)[:, :, i].sum(-1)
+        return pd.DataFrame({"weekly_spend": x, "weekly_sales": y.mean(0), "low_90": np.percentile(y, 5, axis=0),
+                             "high_90": np.percentile(y, 95, axis=0), "seen_in_training": x <= seen * 1.0001})
+
     def response_curve(self, media: str, points: int = 41) -> pd.DataFrame:
         """Weekly sales at each constant weekly spend, up to 1.5 times the largest weekly spend seen in training."""
+        if media == "google_ads":
+            return self.google_curve(points)
         i = self._index([media])[0]
         x = np.linspace(0, 1.5 * self.seen_max[i], points)
         grid = np.zeros((points, len(self.r.media)))

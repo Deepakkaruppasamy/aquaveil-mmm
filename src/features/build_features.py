@@ -2,7 +2,7 @@
 
 Decisions come from the EDA (docs/eda/eda_findings.md):
   * a third yearly season wave (season_sin_3, season_cos_3): best validation MAPE in the screening test
-  * events from dates (Diwali moves every year): the week before Diwali (the peak), Diwali week, the festive build-up
+  * events from dates (Diwali moves every year): Diwali week (the peak), the week before it, the festive build-up
     (the two weeks before that) and the weeks of small festivals (Holi, Id-ul-Fitr, Raksha Bandhan, Onam, Ganesh
     Chaturthi, Pongal) from src/data/indian_season.py; Christmas week
   * brand activity: share of days in the week that a brand joining or leaving had data
@@ -125,10 +125,10 @@ DICTIONARY = (
     + [("trend", "calendar", "model", "0–1", "Week number ÷ 181: growth not explained by ads")]
     + [(f"season_{f}_{k}", "calendar", "model", "none (−1 to 1)", f"Yearly season wave {k} (sine/cosine of week of year)")
        for k in (1, 2, 3) for f in ("sin", "cos")]
-    + [("pre_diwali_week", "event", "model", "0/1", "Week before Diwali week: the sales peak of the year (≈ 1.5× a usual week)"),
-       ("diwali_week", "event", "model", "0/1", "Week with most of the 7 shopping days up to Diwali (≈ 1.2×)"),
+    + [("pre_diwali_week", "event", "model", "0/1", "Week before Diwali week: home cleaning starts (≈ 1.2× a usual week)"),
+       ("diwali_week", "event", "model", "0/1", "Week with most of the 7 shopping days up to Diwali: the sales peak of the year (≈ 1.5×)"),
        ("festive_buildup", "event", "model", "0/1", "Two weeks before the pre-Diwali week"),
-       ("small_festival_week", "event", "model", "0/1", "Holi, Id-ul-Fitr, Raksha Bandhan, Onam, Ganesh Chaturthi or Pongal, outside the Diwali season (+3–9%)"),
+       ("small_festival_week", "event", "model", "0/1", "Holi, Id-ul-Fitr, Raksha Bandhan, Onam, Ganesh Chaturthi or Pongal, outside the Diwali season (assumed 7–10% above a normal week)"),
        ("christmas_week", "event", "reference", "0/1", "Christmas week; worsened the validation MAPE"),
        ("brand_3ddd8315_active", "brand", "reference", "share of days 0–1", "Brand joining in March 2021; worsened the validation MAPE"),
        ("brand_200b4005_active", "brand", "reference", "share of days 0–1",

@@ -43,7 +43,7 @@ No public dataset has weekly sales *and* media spend for an Indian FMCG brand, b
 |---|---|---|
 | Sales by zone | Conjura, 15 brands summed, zone India | Real (converted to INR) |
 | Media spend and impressions, online | Conjura: 8 active online channels in 6 model groups (PMAX, a campaign type, is its own group) | Real (converted to INR) |
-| Media spend and impressions, offline (TV, outdoor, sampling) | Generated: random campaign bursts (TV also with a festive campaign every October–November), AR(1) noise, assumed Indian costs | Synthetic |
+| Media spend and impressions, offline (TV, outdoor, sampling) | Generated: campaigns before every Indian festival, largest in Diwali week, and small random bursts, AR(1) noise, assumed Indian costs | Synthetic |
 | Price and promotions | Conjura: discount rate, selling price, unit value; generated list price and promotion type | Real + synthetic |
 | Distribution and stock-outs | Generated: stable level, noise, rare listing changes, supply shocks | Synthetic |
 | Competitor activity | Generated: three fictional rivals | Synthetic |
@@ -94,6 +94,6 @@ The use case asks for TV, outdoor, sampling, distribution and promotion data. Co
 
 Conjura's brands are anonymous, so outside brand-level data cannot be linked to them; only country-level data (macro factors, holidays) can be joined.
 
-**Decision (mentor, 28 December):** sales follow an Indian season. The Black Friday peak of the source brands was moved before Diwali and made smaller, together with the online ads; its size is an assumption ([indian_season.md](data/indian_season.md)).
+**Decision (mentor, 28 December):** sales follow an Indian season. The Black Friday peak of the source brands was moved before Diwali and made smaller, together with the online ads; its size is an assumption ([indian_season.md](data/indian_season.md)). **Update (mentor, 31 December):** the peak is in Diwali week, festivals count for the week in which people shop for them, and festive weeks have offers. **Update (2 January):** festival weeks below a normal week were raised, with online ads by the same factor, and the offline ads rise before small festivals too.
 
 **Decision (mentor, 12 December):** generate the missing data synthetically, like real-time data with patterns and noise. Safeguards: the synthetic step never changes sales; synthetic series have random timing and are redrawn if they line up with sales, trend, festivals or season (largest link 0.24); they are labelled S in the ER diagram; the model is reported with and without them.

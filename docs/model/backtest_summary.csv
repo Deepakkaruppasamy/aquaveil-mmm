@@ -1,5 +1,5 @@
 forecast,MAPE_%,WAPE_%,accuracy_%,bias_%,MAE_cr,RMSE_cr,windows_won_vs_MMM
-MMM,7.971,8.124,91.876,1.254,2.142,2.541,
-naive: repeat last week,10.127,10.507,89.493,-0.61,2.864,3.52,1.0
-naive: average of last 12 weeks,9.429,9.951,90.049,-2.22,2.729,3.425,2.0
-naive: same weeks last year,19.284,19.831,80.169,-14.86,5.345,6.126,0.0
+MMM,7.846,7.908,92.092,1.455,2.064,2.475,
+naive: repeat last week,9.043,9.362,90.638,-1.724,2.545,3.218,1.0
+naive: average of last 12 weeks,8.411,8.801,91.199,-2.702,2.408,3.064,3.0
+naive: same weeks last year,18.51,19.089,80.911,-15.407,5.107,6.005,0.0

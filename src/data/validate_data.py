@@ -68,17 +68,17 @@ DIMENSIONS = {
 
 # Why each warning is acceptable (shown in the report next to the warnings)
 WARNING_REVIEW = {
-    "TV is not tied to the season":
-        "By choice: synthetic TV has a big festive campaign every October–November (realistic schedule). Its link with "
-        "sales is therefore an assumption, not a finding. TV_SCHEDULE=random gives the earlier schedule.",
+    "TV, Outdoor and Sampling are not tied to the festivals":
+        "By choice: these three have campaigns before every festival, with the largest one in Diwali week. Their link with "
+        "sales is therefore an assumption, not a finding. OFFLINE_PLAN=random gives campaigns at random times.",
     "Every channel in DIM_CHANNEL has media data":
         "TikTok is in the Conjura channel list but none of the 15 brands spent on it. Kept so the channel "
         "list stays complete; the model has no TikTok column.",
     "Weekly net sales without unusual weeks":
-        "The festive peak before Diwali (moved there from Black Friday, see indian_season.py) and real sale weeks of the "
+        "The festive peak in Diwali week (moved there from Black Friday, see indian_season.py) and real sale weeks of the "
         "brands, for example in July 2022. They are not errors; the model has Diwali features and season terms.",
     "No week-on-week change in net sales above 50%":
-        "The rise before Diwali and single sale weeks of the brands.",
+        "The rise around Diwali and single sale weeks of the brands.",
     "Online spend per model group without unusual weeks":
         "Real campaign bursts (mostly around the festive season and sale weeks). Carry-over and saturation in the "
         "model are meant for exactly this; no value is removed.",
@@ -295,10 +295,12 @@ def main() -> None:
         check("accuracy", "Every week of the original data is used once",
               sorted(z["values_from_week"]) == sorted(z["week_start_date"].dt.strftime("%Y-%m-%d")), f"{len(moved)} weeks moved")
         idx = z["net_sales"] / z["net_sales"].rolling(27, center=True, min_periods=13).median()
+        peak = z["week_start_date"].isin([indian_season.diwali_week(y) for y in indian_season.DIWALI])
         pre = z["week_start_date"].isin([indian_season.diwali_week(y) - pd.Timedelta(weeks=1) for y in indian_season.DIWALI])
         bf = z["week_start_date"].isin([indian_season.black_friday_week(y) for y in range(2020, 2025)])
-        check("accuracy", "The pre-Diwali week is the festive peak and Black Friday week is a usual week",
-              idx[pre].min() > 1.2 and idx[bf].max() < 1.2, f"pre-Diwali {idx[pre].mean():.2f} times a usual week, Black Friday {idx[bf].mean():.2f}")
+        check("accuracy", "Diwali week is the festive peak and Black Friday week is a usual week",
+              idx[peak].min() > 1.2 and (idx[peak].to_numpy() > idx[pre].to_numpy()).all() and idx[bf].max() < 1.2,
+              f"Diwali week {idx[peak].mean():.2f} times a usual week, the week before {idx[pre].mean():.2f}, Black Friday {idx[bf].mean():.2f}")
         pairs = []
     for name, a, b in pairs:
         check("accuracy", f"Weekly {name} total equals raw daily total", abs(a - b) <= max(1.0, 1e-6 * abs(a)),
@@ -401,15 +403,18 @@ def main() -> None:
         syn.append("retail_sales")              # generated macro factor (no official monthly index)
     ref = ["net_sales", "trend", "festival_flag", "season_sin_1", "season_cos_1", "season_sin_2", "season_cos_2"]
     r = pd.concat([g[syn + ref].corr().loc[syn, ref].abs() for _, g in model.groupby("zone_id")]).groupby(level=0).max()
-    tv, r = r.loc["spend_tv"], r.drop(index="spend_tv")        # TV follows the festive season by choice: checked apart
+    offline = ["spend_tv", "spend_outdoor", "spend_sampling"]
+    planned, r = r.loc[offline], r.drop(index=offline)         # they follow the festivals by choice: checked apart
     worst_pair = r.stack().idxmax()
-    check("synthetic", "Synthetic drivers other than TV unrelated to sales, trend, festivals and season (all |r| < 0.3)",
+    check("synthetic", "Synthetic drivers other than offline ads unrelated to sales, trend, festivals and season (all |r| < 0.3)",
           (r < 0.3).all().all(), f"largest |r| = {r.max().max():.2f} ({worst_pair[0]} vs {worst_pair[1]})")
-    tv_model = model.merge(t["dim_week"][["week_id", "month_of_year"]], on="week_id", suffixes=("", "_w"))
-    festive, tv_on = tv_model["month_of_year"].isin([10, 11]), tv_model["spend_tv"] > 0
-    check("synthetic", "TV is not tied to the season", tv_on[festive].mean() < 1.5 * tv_on[~festive].mean(),
-          f"TV is on air in {tv_on[festive].mean():.0%} of October–November weeks and {tv_on[~festive].mean():.0%} of "
-          f"other weeks; |r| with net sales {tv['net_sales']:.2f}, largest {tv.max():.2f} ({tv.idxmax()})", level="warn")
+    when = model.merge(t["dim_week"][["week_id", "week_start_date"]], on="week_id")["week_start_date"]
+    cal = indian_season.festive_calendar(when)
+    fest_week = (cal["diwali_week"] + cal["pre_diwali_week"] + cal["small_festival_week"]) > 0
+    times = {c: model.loc[fest_week, c].mean() / model.loc[~fest_week, c].mean() for c in offline}
+    check("synthetic", "TV, Outdoor and Sampling are not tied to the festivals", max(times.values()) < 1.5,
+          "Spend in festival weeks against the other weeks: " + ", ".join(f"{c[6:].capitalize() if c != 'spend_tv' else 'TV'} {v:.1f} times" for c, v in times.items())
+          + f"; largest |r| with net sales {planned['net_sales'].max():.2f}", level="warn")
     off = mc[mc["media_type"] == "Offline"]
     on_weeks = off.assign(on=off["spend"] > 0).groupby("channel_name")["on"].mean()
     check("synthetic", "Offline channels run in bursts (some weeks on, some off)", on_weeks.between(0.02, 0.9).all(),

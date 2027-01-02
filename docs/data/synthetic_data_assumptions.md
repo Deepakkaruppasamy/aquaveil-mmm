@@ -5,22 +5,28 @@ The Conjura dataset has no offline media, distribution, competitor, list price, 
 ## Rules
 
 1. **The synthetic data step does not change sales.** `net_sales`, `orders`, `units`, `gross_sales` and all online media come from Conjura. Since 28 December their **season** is adjusted to India in a separate step ([indian_season.md](indian_season.md)); the original weekly values are kept.
-2. **Synthetic drivers cannot copy real sales, except TV (rule 7).** Campaign timing is random; nothing follows the real sales trend, the retail season, festivals or real high-demand weeks. Any part of the distribution series that lines up with the trend or the yearly season by chance is removed, and any synthetic series whose |correlation| with net sales, trend, festival weeks or the season terms reaches 0.25 is drawn again. `validate_data.py` fails at 0.3 (largest now: 0.24, generated retail sales vs trend). Each zone gets its own series. The outlet split is not a model driver (it only divides real sales) and follows the real rise of quick-commerce, so it is not part of this check; its own checks are that the shares add up to 1 and the outlet sales to the real total.
+2. **Synthetic drivers cannot copy real sales, except TV, Outdoor and Sampling (rule 7).** For all others the timing is random; nothing follows the real sales trend, the retail season, festivals or real high-demand weeks. Any part of the distribution series that lines up with the trend or the yearly season by chance is removed, and any synthetic series whose |correlation| with net sales, trend, festival weeks or the season terms reaches 0.25 is drawn again. `validate_data.py` fails at 0.3 (largest now: 0.24, generated retail sales vs trend). Each zone gets its own series. The outlet split is not a model driver (it only divides real sales) and follows the real rise of quick-commerce, so it is not part of this check; its own checks are that the shares add up to 1 and the outlet sales to the real total.
    *Why:* a first version followed the retail season and a growth trend; synthetic distribution then correlated 0.74 with real sales, and synthetic TV 0.29. The model would have credited made-up data with real sales.
 3. **Kept separate.** Generated files are in `data/synthetic/`; real tables in `data/interim/`. `data/processed/tables/` combines both. Offline rows in `fact_media` are recognised through `dim_channel.media_type = Offline`.
 4. **Repeatable.** Fixed random seed `20261212`: every run gives the same numbers.
 5. **Anchored to real scales.** Spend levels come from the real average weekly online spend (₹1.53 crore); prices from the real prices; petrol from official PPAC figures. All money is in rupees.
 6. **Results reported both ways:** with real data only, and with synthetic data added. The model is expected to find little or no effect for synthetic drivers; any effect it reports for them is not a measured result.
 
-7. **Exception: TV follows a realistic brand plan (choice made on 23 December 2026).** The rules were fixed before looking at the result, and the plan was generated once:
-   - **Festive campaign:** one a year, starting in the first three weeks of October and lasting 7–9 weeks. The random bursts stay in the other months.
-   - **Campaign budgets:** each campaign has its own size (sd 20%), starts strong and tapers (125% → 75%); festive campaigns are 40% bigger.
-   - **Noise:** week-to-week noise (AR(1), sd about 15%) and 8% of campaign weeks off air.
-   - **Ad rates:** 20% higher in the festive campaign (₹240 instead of ₹200 per 1,000 impressions).
-   - **Level:** an on-air week still costs 25% of the average weekly online spend on average (₹38 lakh; from ₹19 to ₹65 lakh).
-   - **What it changes:** TV is on air in 78 of 182 weeks (before: 71), 79% of October–November weeks and 36% of the others; TV spend ₹27 → ₹30 crore. In the agency-claims view TV goes from −1.2% to +2.3% of sales.
-   - **What it means:** the +2.3% comes from the sale season, not from TV. Outside October and November, TV weeks sell slightly less than weeks without TV (₹21.4 against ₹22.2 crore). No TV result may be presented as a finding.
-   - **Earlier versions:** random TV weeks (−1.2%; `TV_SCHEDULE=random make synthetic`) and, for a short time on 23 December, TV in every October and November week (+6.9%), replaced because a real plan is not that regular. The data check "TV is not tied to the season" shows a warning.
+7. **Exception: TV, Outdoor and Sampling follow the festivals (choice made on 31 December 2026, made stronger for the small festivals on 2 January 2027).** Brands advertise more before festivals. The sizes were chosen from the plan alone (the small festivals about two thirds of Diwali, Diwali the largest), not from a model result. BARC India shows TV ad peaks at Pongal, Holi, Id-ul-Fitr, Ganesh Chaturthi, Onam, Janmashtami, Dussehra, Diwali and Christmas ([report](https://barcindia.co.in/newsletter/advertising-during-festivals.pdf)). The real size is smaller than ours: in 2021 TV ad time in the week of Ganesh Chaturthi was 4% above the four weeks before ([source](https://businessinsider.in/advertising/media/news/festive-season-brings-cheer-as-ad-volumes-on-tv-climb-to-highest-levels-in-2021/amp_articleshow/87182092.cms)):
+   - **Campaigns:** each channel has a campaign before every festival. It grows to its largest week, the shopping week of the festival. The table shows the spend against a usual campaign week; the last number is the festival week.
+
+   | Channel | Diwali | Holi | Small festivals | Dussehra, Christmas, Independence Day, Janmashtami, Republic Day |
+   |---|---|---|---|---|
+   | TV | 1.0, 1.2, 1.6, 2.0, 2.7, **3.3** | 1.8, **2.3** | 1.5, **2.0** | **1.0** |
+   | Outdoor | 1.2, 1.6, 2.3, **3.0** | 1.7, **2.1** | 1.4, **1.9** | **1.0** |
+   | Sampling | 2.1, **2.8** | **1.9** | **1.6** | — |
+
+   - **Other weeks:** the random campaigns stay, at 0.3 of the size, so the channel also runs without a festival. None in the four weeks after Diwali week.
+   - **Noise:** each campaign has its own size (sd 7%) and each week has noise (sd about 8%).
+   - **Same budget:** the spend of each channel in each plan year is the same as before (last year: TV ₹8.0 crore, Outdoor ₹2.6 crore, Sampling ₹0.5 crore). The money only moves between weeks.
+   - **Ad rates:** TV rates are 20% higher in the Diwali campaign (₹240 instead of ₹200 per 1,000 impressions).
+   - **What it means:** the three channels now rise in the same weeks as the sales, because we planned it so. Their results describe our plan and the model's starting assumptions. **No result for TV, Outdoor or Sampling may be presented as a finding.**
+   - **Earlier versions:** only TV had a festive campaign (23 to 31 December), and it was off air in Diwali week 2023. `OFFLINE_PLAN=random make synthetic` gives campaigns at random times. The data check "TV, Outdoor and Sampling are not tied to the festivals" shows a warning.
 
 ## How each series is built
 
@@ -28,9 +34,9 @@ Each weekly series combines a **stable level**, **week-to-week memory** (AR(1) n
 
 | Data | Attributes | Pattern | Anchor / assumption |
 |---|---|---|---|
-| TV | spend, impressions | A festive campaign every October–November and random bursts of 4–6 weeks in the other months, with campaign budgets, noise and off-air weeks (rule 7) | When on: 25% of the average weekly online spend; assumed ₹200 per 1,000 impressions (±5%) |
-| Outdoor | spend, impressions | Campaigns of 4–5 weeks, 8–12 weeks apart, at random times | 10% of average online spend; assumed ₹50 per 1,000 impressions |
-| Sampling | spend, impressions (= samples handed out) | Pushes of 2–3 weeks, 20–30 weeks apart | 5% of average online spend; assumed ₹15 per sample |
+| TV | spend, impressions | Campaigns before every festival, largest in Diwali week, and small random bursts of 4–6 weeks (rule 7) | About ₹8–10 crore a year; assumed ₹200 per 1,000 impressions (±5%) |
+| Outdoor | spend, impressions | The same, with small random campaigns of 4–5 weeks (rule 7) | About ₹2–3 crore a year; assumed ₹50 per 1,000 impressions |
+| Sampling | spend, impressions (= samples handed out) | The same, with small random pushes of 2–3 weeks (rule 7) | About ₹0.3–0.5 crore a year; assumed ₹15 per sample |
 | Distribution | numeric_distribution_pct, weighted_distribution_pct | Stable around 75%, small wobble, rare listing gains or losses | Weighted = numeric + about 7 points, at most 98% |
 | Distribution | stockout_days | Mostly 0 (random, about 0.15 days a week) plus two supply shocks of 2–3 weeks | 0–7 days per week |
 | Competitor | competitor_name | Three fictional rivals: Competitor A, B, C | No real brands are named |

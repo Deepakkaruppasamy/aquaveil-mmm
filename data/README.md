@@ -55,7 +55,7 @@ Each brand's USD or GBP values are converted at one fixed rate (₹78.71 per $, 
 | WEEKLY_MODELLING_DATASET | `weekly_modelling_dataset.csv` | Join of the tables above; spend and impressions per `model_group` |
 | (supporting, not an ER entity) | `lift_evidence.csv` | Meta lift measured on brand f7e5ba, for the ROI check |
 
-The season of sales and online ads is adjusted to India (peak before Diwali instead of Black Friday): [docs/data/indian_season.md](../docs/data/indian_season.md); the original weekly values are in `processed/aquaveil_india/season_adjustment.csv`. How synthetic data is generated: [docs/data/synthetic_data_assumptions.md](../docs/data/synthetic_data_assumptions.md).
+The season of sales and online ads is adjusted to India (peak in Diwali week instead of Black Friday, with festive offers): [docs/data/indian_season.md](../docs/data/indian_season.md); the original weekly values are in `processed/aquaveil_india/season_adjustment.csv`. How synthetic data is generated: [docs/data/synthetic_data_assumptions.md](../docs/data/synthetic_data_assumptions.md).
 
 ## Public data
 
@@ -101,7 +101,7 @@ One row per zone and week, matching WEEKLY_MODELLING_DATASET in the ER diagram. 
 | Privacy | No personal columns or values; weekly totals only | 3 |
 | Outliers and anomalies | Sales and spend peaks, big weekly jumps, idle channels, brands joining or leaving (warnings) | 5 |
 
-Result: **132 passed, 5 warnings, 0 failed.** The warnings are expected (TV with a festive campaign, the peak before Diwali and single sale weeks, campaign bursts, TikTok without spend, two brands joining or leaving) and are explained in the report. The report also has a data profile of the modelling dataset and MD5 checksums of every file (a clean rebuild gives the same checksums).
+Result: **132 passed, 5 warnings, 0 failed.** The warnings are expected (offline ads with festival campaigns, the peak in Diwali week and single sale weeks, campaign bursts, TikTok without spend, two brands joining or leaving) and are explained in the report. The report also has a data profile of the modelling dataset and MD5 checksums of every file (a clean rebuild gives the same checksums).
 
 ## Known limits
 

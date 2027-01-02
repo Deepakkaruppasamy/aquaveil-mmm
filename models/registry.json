@@ -1,9 +1,92 @@
 {
-  "live": "2.0",
+  "live": "3.0",
   "models": [
     {
-      "version": "2.0",
+      "version": "3.0",
       "status": "live",
+      "date": "2027-01-02",
+      "note": "Sales peak in Diwali week, no festival below a normal week, festive offers, ads raised before festivals",
+      "code_commit": "e849340",
+      "data": {
+        "file": "data/processed/aquaveil_india/features/features.csv",
+        "sha256": "9000429e198004dce82610bffc827fc3c6c99ccc44a768b9a196cbb32d16a7fe",
+        "weeks": 182,
+        "training_weeks": 170,
+        "trained_until": "2024-02-25"
+      },
+      "settings": {
+        "seed": 20261217,
+        "chains": 4,
+        "draws": 1000,
+        "tune": 1500,
+        "target_accept": 0.99,
+        "carry_over_weeks": 8,
+        "roi_prior": 3.0,
+        "trend_changes": 4,
+        "trend_sigma": 0.3,
+        "level_correction_weeks": 4,
+        "lift_test": true,
+        "inputs": 28
+      },
+      "packages": {
+        "pymc-marketing": "1.6.0",
+        "pymc": "6.4.0",
+        "arviz": "1.3.0",
+        "numpy": "2.5.3",
+        "pandas": "3.0.5"
+      },
+      "metrics": {
+        "test_mape": 7.21,
+        "test_coverage_90": 83.3,
+        "rhat": 1.005,
+        "meta_roi": 2.84
+      },
+      "roi": {
+        "google_shopping": [
+          8.45,
+          4.65,
+          12.94
+        ],
+        "google_pmax": [
+          2.26,
+          0.33,
+          4.92
+        ],
+        "meta_facebook": [
+          3.35,
+          0.89,
+          5.86
+        ],
+        "meta_instagram": [
+          2.01,
+          0.31,
+          4.18
+        ],
+        "google_search": [
+          3.17,
+          0.28,
+          7.73
+        ],
+        "google_display_video": [
+          1.38,
+          0.09,
+          3.81
+        ]
+      },
+      "files": {
+        "mmm_aquaveil_india.nc": {
+          "sha256": "190f5cf2b16e0df23705c7ff8a76e3293e113ade7bc461609b69f91fe340ffc7",
+          "bytes": 85363355
+        },
+        "response_aquaveil_india.npz": {
+          "sha256": "4c85a1005ece9276b6eefa07ff3636106ed553bf632debd0dde9b1e43cdf655f",
+          "bytes": 395259
+        }
+      }
+    },
+    {
+      "version": "2.0",
+      "status": "archived",
       "date": "2026-12-28",
       "note": "Sales with the Indian season (peak before Diwali), flexible trend",
       "code_commit": "0f3d7e8",

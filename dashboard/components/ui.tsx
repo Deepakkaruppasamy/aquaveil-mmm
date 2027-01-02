@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { bubbles } from "@/lib/drawing/bubbles";
 import { ICON, type IconName } from "@/lib/icons";
-import { COLOR, isSyn } from "@/lib/media";
+import { COLOR, GOOGLE, nameOf, type MediaId } from "@/lib/media";
 import { roll, whenSeen } from "@/lib/motion";
 
 export function Icon({ name }: { name: IconName }) {
@@ -33,8 +33,13 @@ export function Roll({ value, write, ms, as: Tag = "span" }: { value: number | n
   return <Tag ref={ref} />;
 }
 
+/** The channels in a table, with the three ad types right below Google Ads. */
+export const withGoogle = <T extends { media: MediaId }>(channels: T[], google: T[]) => channels.flatMap((c) => (c.media === "google_ads" ? [c, ...google] : [c]));
+
 export function Swatch({ name }: { name: string }) {
-  return <><i className={`dot${isSyn(name) ? " syn" : ""}`} style={{ "--c": COLOR[name] }} />{name}</>;
+  const part = GOOGLE.some((id) => nameOf(id) === name);
+  if (part) return <span className="inside"><i className="dot" style={{ "--c": COLOR[name] }} />{name}</span>;
+  return <><i className="dot" style={{ "--c": COLOR[name] }} />{name}</>;
 }
 export function Table({ head, rows, kind = "" }: { head: ReactNode[]; rows: ReactNode[][]; kind?: "" | "words" | "heat" }) {
   return <div className="scroll" tabIndex={0} role="region" aria-label="Table"><table className={kind}>

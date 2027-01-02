@@ -8,7 +8,7 @@ MLOps means keeping a model reliable after it is built: train it the same way ev
 |---|---|---|
 | **Pipeline** | One command checks the data, trains a new model, tests it and compares it with the live one | `src/mlops/run_pipeline.py` |
 | **Model registry** | A list of all model versions, with data, settings, package versions, results and a fingerprint (SHA-256) of each file | `models/registry.json`, `src/mlops/registry.py` |
-| **Experiment tracking** | All models next to each other in MLflow: linear regression, ridge regression, Bayesian MMM 1.0 and 2.0 | `src/mlops/track.py` |
+| **Experiment tracking** | All models next to each other in MLflow: linear regression, ridge regression, Bayesian MMM 1.0, 2.0 and 3.0 | `src/mlops/track.py` |
 | **Monitoring** | Is the forecast still good? Did the inputs change (drift)? Is it time to train again? | `src/mlops/monitor.py`, [monitoring.md](monitoring.md) |
 | **Docker** | The same app and the same tools on every computer | `Dockerfile`, `Dockerfile.pipeline`, `docker-compose.yml` |
 | **Hosting** | The live app at https://aquaveil-mmm.vercel.app. A merge to `main` updates it | `vercel.json`, `Dockerfile` |
@@ -38,7 +38,7 @@ If the data, the settings and the packages are the same as before, the live mode
 | Weeks inside the 90% range | at least 75% | Watch |
 | Inputs: outside the range of the training weeks, or KS test with p below 0.01 | | Watch |
 
-**Result now: Watch.** The forecast is good (6.2%). But in the 12 new weeks Shopping spend was about 40% lower and PMax about twice as high as in the year before. In 10 of the 12 weeks, Shopping was lower than in any training week, so the model knows little about such weeks. A lift test for Shopping is the best next step.
+**Result now: Watch.** The forecast is good (7.2%). But in the 12 new weeks Shopping spend was about 40% lower and PMax about twice as high as in the year before. In 10 of the 12 weeks, Shopping was lower than in any training week, so the model knows little about such weeks. A lift test for Shopping is the best next step.
 
 ## Commands
 

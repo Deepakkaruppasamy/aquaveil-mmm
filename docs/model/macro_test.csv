@@ -1,13 +1,13 @@
 model,test_period,last_12_weeks,MAPE_%,media_share_%,meta_roi,max_rhat
-without macro (final model),02 Jan 2023 to 26 Mar 2023,False,6.58,29.6,2.09,1.01
-without macro (final model),27 Mar 2023 to 18 Jun 2023,False,9.57,28.8,2.22,1.008
-without macro (final model),19 Jun 2023 to 10 Sep 2023,False,9.69,29.2,2.34,1.019
-without macro (final model),11 Sep 2023 to 03 Dec 2023,False,10.76,28.8,2.36,1.006
-without macro (final model),04 Dec 2023 to 25 Feb 2024,False,3.25,34.0,2.47,1.007
-without macro (final model),26 Feb 2024 to 19 May 2024,True,6.15,32.6,2.61,1.008
-with 7 macro factors,02 Jan 2023 to 26 Mar 2023,False,5.87,29.5,1.83,1.012
-with 7 macro factors,27 Mar 2023 to 18 Jun 2023,False,5.25,29.6,1.94,1.007
-with 7 macro factors,19 Jun 2023 to 10 Sep 2023,False,10.14,30.6,1.95,1.008
-with 7 macro factors,11 Sep 2023 to 03 Dec 2023,False,10.07,31.7,2.07,1.008
-with 7 macro factors,04 Dec 2023 to 25 Feb 2024,False,5.39,35.6,2.28,1.009
-with 7 macro factors,26 Feb 2024 to 19 May 2024,True,7.14,35.4,2.29,1.009
+without macro (final model),02 Jan 2023 to 26 Mar 2023,False,6.23,32.6,2.22,1.006
+without macro (final model),27 Mar 2023 to 18 Jun 2023,False,10.96,30.7,2.36,1.007
+without macro (final model),19 Jun 2023 to 10 Sep 2023,False,8.24,31.6,2.55,1.01
+without macro (final model),11 Sep 2023 to 03 Dec 2023,False,10.31,31.9,2.45,1.009
+without macro (final model),04 Dec 2023 to 25 Feb 2024,False,3.49,36.5,2.62,1.007
+without macro (final model),26 Feb 2024 to 19 May 2024,True,7.19,34.8,2.84,1.01
+with 7 macro factors,02 Jan 2023 to 26 Mar 2023,False,7.28,30.7,1.87,1.013
+with 7 macro factors,27 Mar 2023 to 18 Jun 2023,False,8.01,30.5,1.99,1.009
+with 7 macro factors,19 Jun 2023 to 10 Sep 2023,False,9.23,32.9,2.13,1.008
+with 7 macro factors,11 Sep 2023 to 03 Dec 2023,False,9.33,33.1,2.13,1.01
+with 7 macro factors,04 Dec 2023 to 25 Feb 2024,False,5.4,37.3,2.45,1.005
+with 7 macro factors,26 Feb 2024 to 19 May 2024,True,8.04,37.1,2.56,1.007

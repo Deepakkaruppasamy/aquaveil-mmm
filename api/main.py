@@ -28,15 +28,17 @@ from pydantic import BaseModel, ConfigDict, Field
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src" / "planner"), str(ROOT / "src" / "mlops")]
-from planner import BUDGET_RANGE, CR, MAX_CHANGE, Plan, PlanError, Planner  # noqa: E402
+from planner import BUDGET_RANGE, CR, MAX_CHANGE, Plan, PlanError, Planner, channel_groups  # noqa: E402
 from response import RESPONSE_FILE  # noqa: E402
 import registry  # noqa: E402
 
 RESULTS, MLOPS = ROOT / "docs" / "model", ROOT / "docs" / "mlops"
 Media = Literal["google_shopping", "google_pmax", "meta_facebook", "meta_instagram", "google_search",
                 "google_display_video", "tv", "outdoor", "sampling"]
-NOTE = ("Sales are net sales, not profit. TV, Outdoor and Sampling are synthetic. PMax is a campaign type that runs "
-        "across many channels, not a channel.")
+Channel = Literal["google_ads", "google_shopping", "google_pmax", "meta_facebook", "meta_instagram", "google_search",
+                  "google_display_video", "tv", "outdoor", "sampling"]
+NOTE = ("Sales are net sales, not profit. Google Ads = Shopping ads, Search ads and the PMax campaign together. "
+        "The data of TV, Outdoor and Sampling was created for this project.")
 
 app = FastAPI(title="Aquaveil MMM API", version="1.0.0",
               description="Contribution, ROI and response curves of each media input, and the best spend plan for a budget. " + NOTE)
@@ -95,7 +97,8 @@ def answer(plan: Plan) -> dict:
     totals = rounded(plan.totals())
     # 100 equally likely results of the gain, from bad to good (the bubbles of the dashboard, after "make site")
     totals["gain_100_cr"] = np.percentile(plan.gain / CR, np.arange(0.5, 100)).round(1).tolist()
-    return {"totals": totals, "media": rows(plan.table().rename(columns={"change_%": "change_pct"})), "notes": plan.notes + [NOTE]}
+    table = lambda p: rows(p.table().rename(columns={"change_%": "change_pct"}))
+    return {"totals": totals, "channels": table(plan.by_channel()), "media": table(plan), "notes": plan.notes + [NOTE]}
 
 
 @app.exception_handler(PlanError)
@@ -141,19 +144,20 @@ def model() -> dict:
 
 @app.get("/channels", tags=["model"])
 def channels() -> dict:
-    """Spend, sales added and ROI of each media input in the training weeks, with 90% ranges."""
-    return {"media": rows(planner().channels()), "note": NOTE}
+    """Spend, sales added and ROI in the training weeks, with 90% ranges: for each channel (Google Ads is one channel) and
+    for each media input of the model."""
+    return {"channels": rows(planner().channels(grouped=True)), "media": rows(planner().channels()), "note": NOTE}
 
 
 @app.get("/response-curves/{media}", tags=["model"])
-def response_curve(media: Media) -> dict:
+def response_curve(media: Channel) -> dict:
     """Weekly sales at each weekly spend (₹ lakh), with the 90% range. seen_in_training = the model learnt from this level."""
     d = planner().response_curve(media)
     d[["weekly_spend", "weekly_sales", "low_90", "high_90"]] /= 1e5
     p = planner()
-    i = p.r.media.index(media)
-    return {"media": media, "label": p.r.labels[i], "synthetic": bool(p.r.synthetic[i]), "unit": "₹ lakh a week",
-            "current_weekly_spend": round(float(p.last_year[i]) / 52 / 1e5, 2), "curve": rows(d, 2)}
+    name, i = next((l, i) for m, l, i in channel_groups(p.r.media, p.r.labels) + [(m, l, [k]) for k, (m, l) in enumerate(zip(p.r.media, p.r.labels))] if m == media)
+    return {"media": media, "label": name, "synthetic": bool(p.r.synthetic[i].all()), "unit": "₹ lakh a week",
+            "current_weekly_spend": round(float(p.last_year[i].sum()) / 52 / 1e5, 2), "curve": rows(d, 2)}
 
 
 @app.get("/behaviour", tags=["model"])
@@ -163,13 +167,21 @@ def behaviour() -> dict:
     p = planner()
     r, weights = p.r, p.r.weights()                                                 # (draws, media, 8 weeks)
     e = np.exp(-r.lam * (p.last_year / 52 / r.channel_scale))
-    full, later = (1 - e) / (1 + e) * 100, (1 - weights[:, :, 0]) * 100
+    full = (1 - e) / (1 + e)                                                         # share of the largest effect, (draws, media)
     band = lambda x, name: {name: x.mean(0), f"{name}_low_90": np.percentile(x, 5, axis=0), f"{name}_high_90": np.percentile(x, 95, axis=0)}
-    table = pd.DataFrame({"media": r.media, "label": r.labels, "synthetic": r.synthetic, **band(later, "after_first_week_pct"), **band(full, "full_pct")})
-    out = rows(table, 1)
-    for i, row in enumerate(out):
-        row["effect_by_week_pct"] = (weights[:, i].mean(0) * 100).round(1).tolist()
-    return {"media": out, "note": NOTE}
+
+    def table(groups) -> list[dict]:
+        """A channel with several inputs: the carry-over weighted by their sales, the fullness by their largest effect."""
+        limit = [r.beta[:, i].sum(1) for _, _, i in groups]
+        level = np.stack([(full * r.beta)[:, i].sum(1) / m for (_, _, i), m in zip(groups, limit)], 1)
+        weeks = np.stack([np.einsum("dm,dml->dl", (full * r.beta)[:, i], weights[:, i]) / (full * r.beta)[:, i].sum(1)[:, None] for _, _, i in groups], 1)
+        out = rows(pd.DataFrame({"media": [m for m, _, _ in groups], "label": [l for _, l, _ in groups], "synthetic": [bool(r.synthetic[i].all()) for _, _, i in groups],
+                                 **band((1 - weeks[:, :, 0]) * 100, "after_first_week_pct"), **band(level * 100, "full_pct")}), 1)
+        for k, row in enumerate(out):
+            row["effect_by_week_pct"] = (weeks[:, k].mean(0) * 100).round(1).tolist()
+        return out
+
+    return {"channels": table(channel_groups(r.media, r.labels)), "media": table([(m, l, [i]) for i, (m, l) in enumerate(zip(r.media, r.labels))]), "note": NOTE}
 
 
 @app.get("/history", tags=["model"])

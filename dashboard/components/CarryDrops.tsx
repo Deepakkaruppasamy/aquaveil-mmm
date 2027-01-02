@@ -11,9 +11,9 @@ export function CarryDrops({ media }: { media: Behaviour[] }) {
   const box = useRef<HTMLDivElement>(null), [pick, setPick] = useState<number | null>(null), m = pick == null ? null : media[pick];
   useEffect(() => whenSeen(box.current!, () => setPick((p) => p ?? media.findIndex((x) => x.media === "meta_instagram")), 0.4), [media]);
   return <div ref={box}>
-    <Choice label="Media input" options={media.map((x, i) => [i, nameOf(x.media)] as const)} value={pick} onPick={setPick} small />
+    <Choice label="Channel" options={media.map((x, i) => [i, nameOf(x.media)] as const)} value={pick} onPick={setPick} small />
     {/* the key starts the drops again for every media input */}
-    <div key={pick} className={`weeks8${m?.synthetic ? " syn" : ""}${m ? " run" : ""}`}>{Array.from({ length: 8 }, (_, i) => {
+    <div key={pick} className={`weeks8${m ? " run" : ""}`}>{Array.from({ length: 8 }, (_, i) => {
       const v = m?.effect_by_week_pct[i] ?? 0;
       return <div key={i} style={m ? { "--h": v / 100, "--d": `${i * 170}ms` } : undefined}><b>{v < 0.5 ? "" : `${num(v, 0)}%`}</b><i /><span>{i ? `${i} week${i > 1 ? "s" : ""} later` : "the week of the ad"}</span></div>;
     })}</div>

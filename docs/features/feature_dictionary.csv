@@ -29,10 +29,10 @@ season_sin_2,calendar,model,none (−1 to 1),Yearly season wave 2 (sine/cosine o
 season_cos_2,calendar,model,none (−1 to 1),Yearly season wave 2 (sine/cosine of week of year)
 season_sin_3,calendar,model,none (−1 to 1),Yearly season wave 3 (sine/cosine of week of year)
 season_cos_3,calendar,model,none (−1 to 1),Yearly season wave 3 (sine/cosine of week of year)
-pre_diwali_week,event,model,0/1,Week before Diwali week: the sales peak of the year (≈ 1.5× a usual week)
-diwali_week,event,model,0/1,Week with most of the 7 shopping days up to Diwali (≈ 1.2×)
+pre_diwali_week,event,model,0/1,Week before Diwali week: home cleaning starts (≈ 1.2× a usual week)
+diwali_week,event,model,0/1,Week with most of the 7 shopping days up to Diwali: the sales peak of the year (≈ 1.5×)
 festive_buildup,event,model,0/1,Two weeks before the pre-Diwali week
-small_festival_week,event,model,0/1,"Holi, Id-ul-Fitr, Raksha Bandhan, Onam, Ganesh Chaturthi or Pongal, outside the Diwali season (+3–9%)"
+small_festival_week,event,model,0/1,"Holi, Id-ul-Fitr, Raksha Bandhan, Onam, Ganesh Chaturthi or Pongal, outside the Diwali season (assumed 7–10% above a normal week)"
 christmas_week,event,reference,0/1,Christmas week; worsened the validation MAPE
 brand_3ddd8315_active,brand,reference,share of days 0–1,Brand joining in March 2021; worsened the validation MAPE
 brand_200b4005_active,brand,reference,share of days 0–1,"Brand stopping in March 2024 (0.9% of sales); constant in training, so it cannot be learnt"

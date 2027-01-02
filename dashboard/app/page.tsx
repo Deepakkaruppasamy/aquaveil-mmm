@@ -8,7 +8,7 @@ import { Trouble } from "@/components/Loaded";
 import { Bottles, type Scale } from "@/components/scenes";
 import { useNarrow } from "@/components/ui";
 import { api, useLoad } from "@/lib/api";
-import { adShare, adShareHigh, adShareLow, claimed, insights as d, lift, rhat } from "@/lib/insights";
+import { adShare, adShareHigh, adShareLow, insights as d, lift, rhat } from "@/lib/insights";
 import { colorOf, nameOf, type MediaId } from "@/lib/media";
 import { swing } from "@/lib/motion";
 import { cr, list, num, signed } from "@/lib/numbers";
@@ -16,8 +16,8 @@ import { page, PAGES } from "@/lib/pages";
 import type { Channel, Model, Plan } from "@/lib/types";
 
 const load = () => Promise.all([api.plan(), api.model(), api.channels()]);
-const claimOf = Object.fromEntries(d.agency_claims.map((c) => [c.name, c.claimed_share_of_sales_pct])), allSales = d.week_parts.model.reduce((a, b) => a + b, 0);
-const PERCENT: Scale = { max: 25, step: 5, write: (v) => `${num(v, 1)}%` }, RETURN: Scale = { max: 10, step: 2, write: (v) => `₹${num(v, 1)}` };
+const allSales = d.week_parts.model.reduce((a, b) => a + b, 0);
+const PERCENT: Scale = { max: 40, step: 10, write: (v) => `${num(v, 1)}%` }, RETURN: Scale = { max: 10, step: 2, write: (v) => `₹${num(v, 1)}` };
 
 function First() {
   return <><h1>Pour the ad budget where it sells more</h1>
@@ -30,20 +30,18 @@ type Beat = { ground: string; caption: string; text: ReactNode; values: (number 
 /** The story. A beat is a piece of text with its own values in the bottles. */
 function Story({ plan, channels }: { plan: Plan; channels: Channel[] }) {
   const phone = useNarrow(900), story = useRef<HTMLElement>(null), beats = useRef<(HTMLElement | null)[]>([]), [here, setHere] = useState(0), [poured, setPoured] = useState(false);
-  const media = plan.media.filter((m) => !phone || !m.synthetic), roi = (id: MediaId) => channels.find((c) => c.media === id)!.roi, of = (key: "sales_cr" | "roi") => media.map((m) => channels.find((c) => c.media === m.media)![key]);
+  const media = plan.channels.filter((m) => !phone || !m.synthetic), roi = (id: MediaId) => channels.find((c) => c.media === id)!.roi, of = (key: "sales_cr" | "roi") => media.map((m) => channels.find((c) => c.media === m.media)![key]);
   const t = plan.totals, now = media.map((m) => m.current_spend_cr), best = media.map((m) => m.plan_spend_cr), unit = phone ? ", ₹ crore" : "";
-  const money: Scale = { max: 50, step: 10, ...(phone && { write: (v: number) => `₹${num(v, v < 9.95 ? 1 : 0)}` }) };
-  const names = (sign: number) => list(plan.media.filter((m) => !m.synthetic && Math.sign(m.plan_spend_cr - m.current_spend_cr) === sign).toSorted((a, b) => b.plan_spend_cr - a.plan_spend_cr).map((m) => nameOf(m.media)));
+  const money: Scale = { max: 80, step: 20, ...(phone && { write: (v: number) => `₹${num(v, v < 9.95 ? 1 : 0)}` }) };
+  const names = (sign: number) => list(plan.channels.filter((m) => !m.synthetic && Math.sign(m.plan_spend_cr - m.current_spend_cr) === sign).toSorted((a, b) => b.plan_spend_cr - a.plan_spend_cr).map((m) => nameOf(m.media)));
   const BEATS: Beat[] = [
     { ground: "water", caption: `Ad spend of the last 52 weeks${unit}`, text: <First />, values: now, scale: money },
-    { ground: "petal", caption: "Share of all sales that each channel claims", values: media.map((m) => (m.media === "google_pmax" ? null : claimOf[nameOf(m.media)])), scale: PERCENT,
-      text: <><h2>Every channel counts for itself</h2><p>Each channel compares its busy weeks with its quiet weeks and takes all the difference, even when the whole business was growing. Together they claim <strong>{num(claimed, 0)}%</strong> of all sales. PMax is a campaign type, not a channel, so it is not counted here.</p></> },
     { ground: "mint", caption: "Share of all sales that ads added (model estimate)", values: of("sales_cr").map((v) => (v / allSales) * 100), scale: PERCENT,
-      text: <><h2>Measured together, the credit moves</h2><p>The model looks at all channels at once, next to price, promotions, shops, season, festivals and competitors. Ads added about <strong>{num(adShare, 0)}%</strong> of the sales (90%: {num(adShareLow, 0)}–{num(adShareHigh, 0)}%).</p><Go className="cap" href="/contribution">See what each channel adds</Go></> },
+      text: <><h2>What do the ads really add?</h2><p>The sales alone do not show which ads worked, because growth, season and offers move at the same time. The model looks at all channels at once, next to price, promotions, shops, season, festivals and competitors. Ads added about <strong>{num(adShare, 0)}%</strong> of the sales (90%: {num(adShareLow, 0)}–{num(adShareHigh, 0)}%).</p><Go className="cap" href="/contribution">See what each channel adds</Go></> },
     { ground: "lavender", caption: "Sales for each ₹1 of ads", values: of("roi"), scale: RETURN,
-      text: <><h2>Not every rupee works the same</h2><p>₹1 on {nameOf("google_shopping")} brings about ₹{num(roi("google_shopping"), 1)} of sales, and ₹1 on {nameOf("meta_instagram")} about ₹{num(roi("meta_instagram"), 1)}. These are best estimates with wide ranges, and the planner uses the full range.</p><Go className="cap" href="/returns">See the return of each channel</Go></> },
+      text: <><h2>Not every rupee works the same</h2><p>₹1 on {nameOf("google_ads")} brings about ₹{num(roi("google_ads"), 1)} of sales, and ₹1 on {nameOf("meta_instagram")} about ₹{num(roi("meta_instagram"), 1)}. These are best estimates with wide ranges, and the planner uses the full range.</p><Go className="cap" href="/returns">See the return of each channel</Go></> },
     { ground: "water", caption: `Recommended split for next year${unit}`, values: poured ? best : now, scale: money,
-      text: <><h2>So pour it again</h2><p>The same {cr(t.budget_cr)}, split better, should sell about <strong>{cr(t.gain_cr.mean, 0)}</strong> more. {names(1)} get more. {names(-1)} get less.</p><Go className="cap" href="/planner">Plan next year</Go></> },
+      text: <><h2>So pour it again</h2><p>The same {cr(t.budget_cr)}, split better, should sell about <strong>{cr(t.gain_cr.mean, 0)}</strong> more. More for {names(1)}. Less for {names(-1)}.</p><Go className="cap" href="/planner">Plan next year</Go></> },
   ];
   useEffect(() => {
     const scroll = () => {
@@ -65,8 +63,8 @@ function Story({ plan, channels }: { plan: Plan; channels: Channel[] }) {
   return <section className="story" ref={story} style={{ "--ground": `var(--${beat.ground})` }}>
     <div className="pipe" aria-hidden="true"><i />{BEATS.map((_, k) => <b key={k} className={k <= here ? "on" : undefined} />)}</div>
     <div className="beats">{BEATS.map((b, k) => <article key={k} ref={(el) => { beats.current[k] = el; }} className={`beat${k ? "" : " first"}${k === here ? " now" : ""}`}>{b.text}</article>)}</div>
-    <div className="pin"><Bottles className="hero-stage" items={media.map((m) => ({ name: nameOf(m.media), color: colorOf(m.media), synthetic: m.synthetic }))} values={beat.values} scale={beat.scale} rows={phone ? 1 : 2} />
-      <p className="caption">{beat.caption}{!phone && <span className="tag stripes">Striped = synthetic data</span>}</p></div>
+    <div className="pin"><Bottles className="hero-stage" items={media.map((m) => ({ name: nameOf(m.media), color: colorOf(m.media) }))} values={beat.values} scale={beat.scale} rows={phone ? 1 : 2} />
+      <p className="caption">{beat.caption}</p></div>
   </section>;
 }
 
@@ -90,7 +88,7 @@ function Rest({ plan, model }: { plan: Plan; model: Model }) {
     <section className="band" style={{ "--ground": "#fff" }}><h2>How the parts connect</h2><ol className="flow">
       <li><h3>Data</h3><p>12 tables, one row for each of {d.facts.weeks} weeks. {d.quality.checks} checks, {d.quality.failed} failed.</p></li><li><h3>Features</h3><p>19 inputs besides ads: trend, season, festivals, price, shops and competitors.</p></li>
       <li><h3>Model</h3><p>A Bayesian media mix model in PyMC-Marketing with 9 media inputs.</p></li><li><h3>API</h3><p>FastAPI gives the results and makes a plan in under a second.</p></li><li><h3>Dashboard</h3><p>This Next.js site asks the API and draws the answers.</p></li></ol><p style={{ marginTop: 36 }}><Go className="cap" href="/architecture">See the architecture</Go></p></section>
-    <footer className="foot on-ink"><div><p>Aquaveil is a fictional brand. The sales and online ad data come from the public Conjura MMM dataset (CC BY 4.0), with the season adjusted to India. TV, Outdoor and Sampling are synthetic.</p><Go className="cap" href="/summary">Open dashboard</Go></div></footer>
+    <footer className="foot on-ink"><div><p>Aquaveil is a fictional brand. The sales and online ad data come from the public Conjura MMM dataset (CC BY 4.0), with the season adjusted to India. * TV, Outdoor and Sampling: data created for this project.</p><Go className="cap" href="/summary">Open dashboard</Go></div></footer>
   </>;
 }
 

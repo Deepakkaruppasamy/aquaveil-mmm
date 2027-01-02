@@ -71,7 +71,7 @@ Each ER attribute has a source code. Counts are for the 90 ER attributes.
 | D/S | Real for online channels, synthetic for offline | 2 | FACT_MEDIA spend and impressions |
 | J/S | Public data, synthetic for missing months | 1 | Petrol price: PPAC from December 2021, generated before |
 
-Synthetic data fills what Conjura and Indian public sources do not have: offline media, distribution, competitors, list price, promotion type, the sales split by outlet type, the retail sales index and petrol before December 2021. Real sales are never changed. Details per source: [data-sourcing note](../data_sourcing_note.md).
+Synthetic data fills what Conjura and Indian public sources do not have: offline media, distribution, competitors, list price, promotion type, the sales split by outlet type, the retail sales index and petrol before December 2021. Real sales are not mixed with synthetic values; only their season is adjusted to India ([note](../data/indian_season.md)). Details per source: [data-sourcing note](../data_sourcing_note.md).
 
 ## 4. Relationships
 

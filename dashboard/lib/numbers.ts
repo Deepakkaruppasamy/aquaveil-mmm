@@ -12,3 +12,5 @@ export function ticksTo(top: number, write: (v: number) => string, parts = 4): T
 }
 /** The place on an axis, its text, "leave it out on a phone", and a shorter text for a phone. */
 export type Tick = [at: number, text: string, wide?: boolean, short?: string];
+/** A chance in %, never shown as 0 or 100: a model result is not certain. */
+export const chance = (p: number) => Math.min(99, Math.max(1, Math.round(p * 100)));

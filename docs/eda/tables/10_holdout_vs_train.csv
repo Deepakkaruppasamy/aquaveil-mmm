@@ -1,10 +1,10 @@
 ,train_mean,holdout_mean,holdout_vs_train
-Shopping,0.65,0.38,0.58
-Facebook,0.33,0.4,1.24
-Instagram,0.2,0.36,1.81
-Search,0.12,0.07,0.55
-Display + Video (YouTube),0.01,0.04,2.99
-TV*,0.16,0.16,0.95
-Outdoor*,0.05,0.07,1.49
-Sampling*,0.01,0.0,0.0
-PMax (campaign type),0.18,0.85,4.75
+Shopping,0.65,0.39,0.6
+Facebook,0.32,0.42,1.3
+Instagram,0.2,0.38,1.91
+Search,0.12,0.07,0.58
+Display + Video (YouTube),0.01,0.04,3.13
+TV*,0.17,0.15,0.88
+Outdoor*,0.05,0.05,1.14
+Sampling*,0.01,0.01,1.21
+PMax (campaign type),0.18,0.89,5.0

@@ -9,7 +9,7 @@ const LIGHT = new T.Vector3(-0.5, 0.8, 0.75).normalize();
 const LIQUID = {
   vertexShader: `varying vec3 vP; varying vec3 vN;
     void main(){ vP = position; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
-  fragmentShader: `uniform vec3 uColor, uLight; uniform vec2 uTilt; uniform float uLevel, uTime, uWave, uStripe; varying vec3 vP; varying vec3 vN;
+  fragmentShader: `uniform vec3 uColor, uLight; uniform vec2 uTilt; uniform float uLevel, uTime, uWave; varying vec3 vP; varying vec3 vN;
     void main(){
       float top = uLevel + dot(vP.xz, uTilt) + uWave * (sin(vP.x * 7. + uTime * 9.) + sin(vP.z * 6. - uTime * 7.)) * .03;
       if (vP.y > top) discard;
@@ -19,7 +19,6 @@ const LIQUID = {
         float d = dot(normalize(vN), uLight);
         c = uColor * (.66 + .5 * max(d, 0.)) ;
         c = mix(c, vec3(1.), .16 * smoothstep(top - .14, top, vP.y));
-        if (uStripe > .5) c = mix(c, vec3(.86, .97, .99), step(.5, fract((vP.x + vP.y) * 2.2)) * .72);
       }
       gl_FragColor = vec4(c, 1.);
       #include <colorspace_fragment>
@@ -72,7 +71,7 @@ function studio(renderer) {
 const crore = (v) => `₹${v.toFixed(1)} cr`;
 
 /**
- * items: [{ name, color, synthetic, value }]; view: { max: a full bottle, step: one mark on the glass, write: text of a value, rows }.
+ * items: [{ name, color, value }]; view: { max: a full bottle, step: one mark on the glass, write: text of a value, rows }.
  * Returns { set(values, quiet), show(values, view), stop() }. A value of null means: this bottle does not take part.
  * Without 3D graphics it draws plain bars.
  */
@@ -85,7 +84,7 @@ export function shelf(host, items, view) {
     const set = (v) => $$(".flatshelf > div", host).forEach((d, k) => { d.firstChild.style.setProperty("--h", (v[k] ?? 0) / max); d.querySelector("b").textContent = v[k] == null ? "–" : write(v[k]); });
     return { set, show(v, to) { ({ max, step = 10, write = crore } = to); set(v); }, stop() {} };
   }
-  host.innerHTML = `${items.map((i) => `<div class="price${i.synthetic ? " syn" : ""}">${esc(i.name)}<b></b></div>`).join("")}<button class="cap plain pause" type="button" aria-label="Pause the movement">${icon("pause")}</button>`;
+  host.innerHTML = `${items.map((i) => `<div class="price">${esc(i.name)}<b></b></div>`).join("")}<button class="cap plain pause" type="button" aria-label="Pause the movement">${icon("pause")}</button>`;
   const tags = $$(".price", host), pause = host.querySelector(".pause"), calm = still();
   if (calm) pause.hidden = true;
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
@@ -106,7 +105,7 @@ export function shelf(host, items, view) {
   const shade = new T.MeshBasicMaterial({ map: new T.CanvasTexture(dark), transparent: true, depthWrite: false });
   const bottles = items.map((it, i) => {
     const g = new T.Group(), body = new T.Group();
-    const liquid = new T.Mesh(geoIn, new T.ShaderMaterial({ ...LIQUID, side: T.DoubleSide, uniforms: { uColor: { value: new T.Color(it.color) }, uLight: { value: LIGHT }, uTilt: { value: new T.Vector2() }, uLevel: { value: FLOOR }, uTime: { value: 0 }, uWave: { value: 0 }, uStripe: { value: it.synthetic ? 1 : 0 } } }));
+    const liquid = new T.Mesh(geoIn, new T.ShaderMaterial({ ...LIQUID, side: T.DoubleSide, uniforms: { uColor: { value: new T.Color(it.color) }, uLight: { value: LIGHT }, uTilt: { value: new T.Vector2() }, uLevel: { value: FLOOR }, uTime: { value: 0 }, uWave: { value: 0 } } }));
     const glass = new T.Mesh(geoOut, new T.ShaderMaterial({ ...GLASS, transparent: true, depthWrite: false, uniforms: { uStep: { value: (step / max) * (WALL - FLOOR) } } }));
     glass.renderOrder = 2;
     const cap = capOf(CAPS[i % CAPS.length], lemon, white); cap.traverse((o) => { o.castShadow = true; }); liquid.castShadow = true;

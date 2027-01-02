@@ -9,8 +9,8 @@ How the data becomes a spend plan. Written by `python src/architecture/draw_arch
 
 | Part | What it does | Details |
 |---|---|---|
-| **Real data\** | Weekly sales, discounts and online ad spend of 15 brands, changed into rupees, with Indian holidays and economy data. | Conjura MMM dataset (CC BY 4.0); Government of India, OECD, RBI and other public sources. [Sourcing note](../../docs/data_sourcing_note.md) |
-| **Created data\*** | No public data has these fields, so they were created for this project. They are marked with * and are not used as findings. | TV, Outdoor and Sampling; Distribution, stock-outs, competitors, promotion type, sales by outlet. [How it was made](../../docs/data_sourcing_note.md) |
+| **Real data** | Weekly sales, discounts and online ad spend of 15 brands, changed into rupees, with Indian holidays and economy data. | Conjura MMM dataset (CC BY 4.0); Government of India, OECD, RBI and other public sources. [Sourcing note](../../docs/data_sourcing_note.md) |
+| **Simulated data** | Fields that no public dataset has. Their results are not used as findings. | TV, Outdoor and Sampling; Distribution, stock-outs, competitors, promotion type, sales by outlet. [How it was made](../../docs/data_sourcing_note.md) |
 | **Dataset** | All sources are joined by week into 12 tables. Data checks run on every build. | Python scripts, CSV files; ER diagram, data dictionary, quality report. [ER diagram](../../docs/schema/er_diagram_simple.png), [Quality report](../../docs/data/data_quality_report_aquaveil_india.md) |
 | **EDA** | The insights show what the model must include, for example the Diwali season, carry-over and saturation. | Python script and notebook. [EDA findings](../../docs/eda/eda_findings.md) |
 | **Features** | The tables become 28 model inputs: 9 for ad spend and 19 for growth, season, the Diwali weeks, small festivals, promotions, price, shops and competitors. | First 170 weeks for learning; Last 12 weeks for testing. [Feature engineering](../../docs/features/feature_engineering.md) |

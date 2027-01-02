@@ -4,8 +4,8 @@
   "parts": [
     { "id": "real", "name": "Real data", "short": "Sales, online ads, holidays, economy", "group": "data", "at": [1, 1], "phone": [1, 1],
       "does": "Weekly sales, discounts and online ad spend of 15 brands, changed into rupees, with Indian holidays and economy data.", "facts": ["Conjura MMM dataset (CC BY 4.0)", "Government of India, OECD, RBI and other public sources"], "links": [["Sourcing note", "docs/data_sourcing_note.md"]] },
-    { "id": "synthetic", "name": "Created data*", "short": "TV, Outdoor, Sampling, shops, competitors", "group": "synthetic", "at": [1, 2], "phone": [2, 1],
-      "does": "No public data has these fields, so they were created for this project. They are marked with * and are not used as findings.", "facts": ["TV, Outdoor and Sampling", "Distribution, stock-outs, competitors, promotion type, sales by outlet"], "links": [["How it was made", "docs/data_sourcing_note.md"]] },
+    { "id": "synthetic", "name": "Simulated data", "short": "TV, Outdoor, Sampling, shops, competitors", "group": "synthetic", "at": [1, 2], "phone": [2, 1],
+      "does": "Fields that no public dataset has. Their results are not used as findings.", "facts": ["TV, Outdoor and Sampling", "Distribution, stock-outs, competitors, promotion type, sales by outlet"], "links": [["How it was made", "docs/data_sourcing_note.md"]] },
     { "id": "dataset", "name": "Dataset", "short": "12 tables, 182 weeks, checked", "group": "data", "at": [2, 1], "phone": ["1 / -1", 2],
       "does": "All sources are joined by week into 12 tables. Data checks run on every build.", "facts": ["Python scripts, CSV files", "ER diagram, data dictionary, quality report"], "links": [["ER diagram", "docs/schema/er_diagram_simple.png"], ["Quality report", "docs/data/data_quality_report_aquaveil_india.md"]] },
     { "id": "eda", "name": "EDA", "short": "What the data shows", "group": "data", "at": [2, 2], "phone": [2, 3],

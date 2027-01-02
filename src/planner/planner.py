@@ -7,7 +7,7 @@ How a plan works
 - Each media input may move at most `max_change` (50% by default) from that plan, because the response curves are only
   reliable near spend levels seen in the data.
 - The synthetic channels (TV, Outdoor, Sampling) keep their current share unless `include_synthetic=True`: their
-  effects are assumptions, not evidence.
+  effects come from our choices, not from evidence.
 - The best plan has the highest average sales over all 4,000 draws of the model. Each response curve only gets flatter,
   so giving each next rupee to the input with the highest extra sales finds the best plan.
 - Both plans are then calculated in every draw, so the gain has a 90% range and a chance of being above zero.
@@ -145,9 +145,9 @@ class Planner:
         notes = []
         if not include_synthetic:
             keep |= set(np.flatnonzero(self.r.synthetic))
-            notes.append("TV, Outdoor and Sampling keep their share of the budget, because their data was created for this project.")
+            notes.append("TV, Outdoor and Sampling keep their share of the budget, because their data is simulated.")
         else:
-            notes.append("TV, Outdoor and Sampling may change, but their data was created for this project, so their effects are not evidence.")
+            notes.append("TV, Outdoor and Sampling may change, but their data is simulated, so their effects are not evidence.")
         for i in keep:
             low[i] = high[i] = scale
         return self.compare(self._fill(low, high, scale * self.budget), scale, notes)
@@ -181,7 +181,7 @@ class Planner:
                 raise PlanError(f"{self.r.labels[i]}: use between ₹0 and ₹{TOP * self.last_year[i] / CR:.1f} crore "
                                 f"({TOP:.0f} times the current spend).")
             mult[i] = v / self.last_year[i]
-        notes = ["The data of TV, Outdoor and Sampling was created for this project, so their results are not evidence."] if any(
+        notes = ["The data of TV, Outdoor and Sampling is simulated, so their results are not evidence."] if any(
             self.r.synthetic[i] for i in idx) else []
         return self.compare(mult, self._scale(float(mult @ self.last_year)), notes)
 

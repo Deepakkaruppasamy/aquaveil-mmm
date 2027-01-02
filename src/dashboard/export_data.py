@@ -20,7 +20,7 @@ TABLES, MODEL, PLANNER = ROOT / "docs/eda/tables", ROOT / "docs/model", ROOT / "
 OUT = ROOT / "dashboard" / "data" / "insights.json"
 GOOGLE = ["google_shopping", "google_search", "google_pmax"]                 # one channel on the website: Google Ads
 CHANNELS = {"google_ads": "Google Ads", "meta_facebook": "Facebook", "meta_instagram": "Instagram", "google_display_video": "YouTube",
-            "tv": "TV*", "outdoor": "Outdoor*", "sampling": "Sampling*"}
+            "tv": "TV", "outdoor": "Outdoor", "sampling": "Sampling"}
 ONLINE = list(CHANNELS)[:4]
 
 
@@ -94,7 +94,7 @@ def baselines():
 
 
 def season_test():
-    """Media and non-media share of sales with and without the assumed Indian season."""
+    """Media and non-media share of sales with and without the Indian season."""
     names = {"media_share_%": "media_pct", "media_low_90_%": "media_low_pct", "media_high_90_%": "media_high_pct", "non_media_share_%": "non_media_pct",
              "last_12_MAPE_%": "test_mape", "last_12_MAPE_without_correction_%": "test_mape_plain"}
     return pd.read_csv(MODEL / "season_test.csv").rename(columns=names)[["version", *names.values(), "shopping_roi", "meta_roi"]].to_dict("records")
@@ -127,7 +127,7 @@ def main() -> None:
         "baselines": baselines(),
         "season_test": season_test(),
         **{f"version_{v}": json.loads((MODEL / f"version_{v}_results.json").read_text(encoding="utf-8")) for v in (1, 2)},
-        "stress": {"assumptions": records(pd.read_csv(PLANNER / "stress_assumptions.csv", index_col=0)),
+        "stress": {"settings": records(pd.read_csv(PLANNER / "stress_settings.csv", index_col=0)),
                    "known_truth": pd.read_csv(PLANNER / "stress_known_truth.csv").to_dict("records")},
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)

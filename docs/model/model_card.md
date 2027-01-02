@@ -12,7 +12,7 @@
 
 ## Do not use it for
 
-- **Real budgets for TV, Outdoor and Sampling.** Their data was created for this project.
+- **Real budgets for TV, Outdoor and Sampling.** Their data is simulated.
 - **Profit.** The model knows net sales, not costs or margins. A plan with more sales can still earn less.
 - **Very different spending.** It knows little about spend far from the past, so the planner changes no media input by more than 50%.
 - **One customer, shop, state or product.** The data is one weekly total.
@@ -23,8 +23,8 @@
 - Dataset `aquaveil_india`: 15 brands of the Conjura MMM dataset summed and converted to INR (₹78.71 per $, ₹100.94 per £), 182 weeks (23 Nov 2020 – 19 May 2024).
 - Training: first 170 weeks. Holdout test: last 12 weeks (26 Feb – 19 May 2024).
 - Target: weekly net sales (₹). Inputs: the 28 Phase 4 features (`docs/features/feature_dictionary.csv`).
-- **Adjusted season:** the Black Friday peak of the source brands was moved to Diwali week and made smaller, the 47 festival weeks below a normal week were raised, and festive weeks got an offer of 9.5–12% ([note](../data/indian_season.md)). The online ads moved with the sales. This season is an assumption: it was added with rules and does not come from real Indian sales. The model did not discover it. The results without it are in [Media and non-media](#media-and-non-media).
-- **Synthetic parts:** TV, Outdoor and Sampling spend and the distribution, stock-out and competitor controls are generated to complete the business story. Results for these (marked *) describe the simulation, not the real market. TV, Outdoor and Sampling have campaigns before every festival, with the largest one in Diwali week ([assumptions](../data/synthetic_data_assumptions.md), rule 7).
+- **Adjusted season:** the Black Friday peak of the source brands was moved to Diwali week and made smaller, the 47 festival weeks below a normal week were raised, and festive weeks got an offer of 9.5–12% ([note](../data/indian_season.md)). The online ads moved with the sales. This season was added by us with rules and does not come from real Indian sales. The model did not discover it. The results without it are in [Media and non-media](#media-and-non-media).
+- **Synthetic parts:** TV, Outdoor and Sampling spend and the distribution, stock-out and competitor controls are generated to complete the business story. Results for these (marked *) describe the simulation, not the real market. TV, Outdoor and Sampling have campaigns before every festival, with the largest one in Diwali week ([rules](../data/synthetic_data_rules.md), rule 7).
 
 ## Structure
 
@@ -103,7 +103,7 @@ The regressions forecast total sales better than the MMM. Their channel numbers 
 | Instagram | 2.0 | 0.3–4.2 |
 | Display + Video (YouTube) | 1.4 | 0.1–3.8 |
 
-Google Ads together (Shopping, Search, PMax): 6.6. Outdoor* 0.6, TV* 0.6 and Sampling* 0.2 come from data created for this project and are not findings. Media drives about **35%** of sales (90%: 23–49%).
+Google Ads together (Shopping, Search, PMax): 6.6. Outdoor* 0.6, TV* 0.6 and Sampling* 0.2 come from simulated data and are not findings. Media drives about **35%** of sales (90%: 23–49%).
 
 <a id="media-and-non-media"></a>
 **Media and non-media** ([`season_test.md`](season_test.md), `make season-test`): the same model on three versions of the data.
@@ -115,10 +115,10 @@ Google Ads together (Shopping, Search, PMax): 6.6. Outdoor* 0.6, TV* 0.6 and Sam
 | Shopping ROI | 8.4 | 1.5 | 3.0 |
 | Meta ROI (lift test 1.86) | 2.8 | 2.0 | 2.0 |
 
-Non-media is normal demand, trend, season, festivals, offers, price and the other controls. Each version is a new training run, so small differences from the live model are normal. The ad money is the same in all three versions. **The channel results of this model depend on the assumed season, so do not show them without this table.** With the original data the model finds the Black Friday peak on its own and no increase around Diwali, because the source brands are mostly Western.
+Non-media is normal demand, trend, season, festivals, offers, price and the other controls. Each version is a new training run, so small differences from the live model are normal. The ad money is the same in all three versions. **The channel results of this model depend on the season that we added, so do not show them without this table.** With the original data the model finds the Black Friday peak on its own and no increase around Diwali, because the source brands are mostly Western.
 
 **How far to trust the ROIs** (`recovery_test.csv`, `prior_sensitivity.csv`, `../data/indian_season.md`):
-- **Shopping is first under every assumption tested, but its size is not certain.** It is 6.1 with an ROI prior of 2 and 10.2 with a prior of 5. On version 2.0 of the data it was 7.0 with a smaller Diwali peak (1.3) and 9.6 with a bigger one (2.0). **The festival rule matters too:** when online ads were raised more than sales in the festival weeks, the ads share became 39.5% and Shopping 9.7, so that rule is not used ([note](../data/indian_season.md)). An ROI of 8 is high. Brands may spend more on Shopping when demand is already high, and the model cannot fully separate the two.
+- **Shopping is first under every setting tested, but its size is not certain.** It is 6.1 with an ROI prior of 2 and 10.2 with a prior of 5. On version 2.0 of the data it was 7.0 with a smaller Diwali peak (1.3) and 9.6 with a bigger one (2.0). **The festival rule matters too:** when online ads were raised more than sales in the festival weeks, the ads share became 39.5% and Shopping 9.7, so that rule is not used ([note](../data/indian_season.md)). An ROI of 8 is high. Brands may spend more on Shopping when demand is already high, and the model cannot fully separate the two.
 - **Compared with the Western season, the media share is 35% instead of 16% and Shopping 8.4 instead of 3.0.** Without the large peaks the model trusts the weekly link between spend and sales more. The result depends on how the season is treated, so it must be shown together with this note.
 - *Recovery test:* when the truth is like the fitted model, all 9 true ROIs are inside their ranges (typical error 18%). When the truth is very different, all 9 are inside, but the ranges are wide and the estimates are often too low (media share 18% found, 32% true).
 - Without the lift test the Meta ROI is 5.5. That is above the test's range (up to 4.99), so the lift test matters for this result.
@@ -129,10 +129,10 @@ Non-media is normal demand, trend, season, festivals, offers, price and the othe
 - **Correlation, not experiment.** Only Meta has a lift test. Other channels' ROIs come from the weekly data and the priors; a new geo test (for example on PMax, Shopping or Search) would make them more reliable.
 - **PMax has a short history.** It ran in 97 of the 170 training weeks, and its spend rises with Instagram (0.70) and with the trend, so its effect is the hardest to separate.
 - **Priors matter.** The data alone cannot tell how much of sales is media (validation MAPE is 9.1–9.3% for media shares from 15% to 41%). The chosen ROI prior is supported by the lift test, not by accuracy alone.
-- **Level changes and peaks.** A sudden change in the sales level is followed a few weeks late. The model has seen only three Diwali seasons (10.3% training error in the Diwali weeks), and their size is an assumption, so it cannot say how large a real Diwali peak is.
+- **Level changes and peaks.** A sudden change in the sales level is followed a few weeks late. The model has seen only three Diwali seasons (10.3% training error in the Diwali weeks), and their size is our choice, so it cannot say how large a real Diwali peak is.
 - **A festival and its offer fall in the same week**, so the model cannot separate the two exactly. For small festivals about half of the effect is counted as offer.
 - **Holdout was seen before the refinements.** The trend and level-correction choices were made on validation windows only, but after a first holdout check (12.1% with the old settings on the new data); the backtest windows were also used for the level-correction choice.
-- **TV, Outdoor, Sampling** and the created controls must not be used for real budget decisions. By our plan the three channels run before the festivals and rise together (0.71 to 0.91), so the model cannot tell them apart, or fully apart from the festivals.
+- **TV, Outdoor, Sampling** and the simulated controls must not be used for real budget decisions. By our plan the three channels run before the festivals and rise together (0.71 to 0.91), so the model cannot tell them apart, or fully apart from the festivals.
 - **Planning range.** Response curves are reliable only near the spend levels seen in training; the planner should limit changes to about ±50% per channel.
 - **Refit** when 13 new weeks (one quarter) have arrived, when the forecast error goes above 10%, or when a new lift test is run. The monitoring checks the first two: [`docs/mlops/`](../mlops/mlops.md).
 
@@ -155,7 +155,7 @@ make evaluate-model    # checks -> docs/model/model_evaluation.md
 make backtest          # rolling backtest, 5 windows (about 5 minutes)
 make recovery          # parameter recovery test (about 3 minutes)
 make sensitivity       # prior sensitivity (about 5 minutes)
-make season-test       # results with and without the assumed season (about 15 minutes)
+make season-test       # results with and without the Indian season (about 15 minutes)
 make select-model      # optional: validation comparison (about 35 minutes)
 ```
 

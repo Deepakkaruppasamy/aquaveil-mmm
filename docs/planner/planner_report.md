@@ -29,14 +29,14 @@ The current plan is the spend of the last 52 weeks (22 May 2023 – 19 May 2024)
 
 ![Gain and uncertainty](figures/02_gain.png)
 
-- TV, Outdoor and Sampling keep their share of the budget, because their data was created for this project.
+- TV, Outdoor and Sampling keep their share of the budget, because their data is simulated.
 - Some weeks are above the largest weekly spend the model learnt from: Shopping (15 weeks), Facebook (14 weeks). The result is less sure there.
 
 ## Is the plan still good if the model is a little wrong?
 
 From `src/planner/stress_test.py` (`make stress-test`).
 
-**Test 1: other starting assumptions.** The same plan, judged by models fitted with other assumptions:
+**Test 1: other starting values.** The same plan, judged by models fitted with other settings:
 
 | Model fitted with | Gain of the recommended plan | Chance it is better |
 |---|---|---|
@@ -57,7 +57,7 @@ From `src/planner/stress_test.py` (`make stress-test`).
 | Worst case | +20 crore |
 | Best possible gain with perfect knowledge, average | +71 crore |
 
-The test assumes that the model's structure is right, so it cannot prove the gain in the real market. Only a lift test can.
+The test needs the model's structure to be right, so it cannot prove the gain in the real market. Only a lift test can.
 
 ## Other budgets
 
@@ -81,10 +81,10 @@ The test assumes that the model's structure is right, so it cannot prove the gai
 
 - **The gain is not certain.** The 90% range goes from +22 to +101 crore, so the plan can also sell less than the current one. Move in steps, and check each step with a lift test.
 - **PMax is the least certain part.** In the recovery test, its estimated ROI was 25% too low in one case and 45% too high in the other, so a cut in PMax should be tested first. `fixed=["google_pmax"]` keeps it unchanged.
-- **Shopping, PMax and Facebook change places** when the model's starting assumptions change (`docs/model/prior_sensitivity.csv`), and the split changes with them.
+- **Shopping, PMax and Facebook change places** when the model's starting values change (`docs/model/prior_sensitivity.csv`), and the split changes with them.
 - **TV, Outdoor and Sampling** are synthetic. Do not use their results for a real budget.
-- **Most of the gain comes from Shopping.** Its ROI is high and depends on our starting assumptions and on the assumed size of the Diwali peak (`docs/data/indian_season.md`). The 99% is the chance *if the model is right*. Test Shopping with a lift test before moving money.
-- **Limits of the plan:** the timing of each input stays as in the last 52 weeks (so Diwali moves by some days), budgets are limited to 50–150% of the current one, and prices, promotions and competitors are assumed to stay the same.
+- **Most of the gain comes from Shopping.** Its ROI is high and depends on our starting values and on the size that we chose for the Diwali peak (`docs/data/indian_season.md`). The 99% is the chance *if the model is right*. Test Shopping with a lift test before moving money.
+- **Limits of the plan:** the timing of each input stays as in the last 52 weeks (so Diwali moves by some days), budgets are limited to 50–150% of the current one, and prices, promotions and competitors are expected to stay the same.
 
 ## Files
 
@@ -93,4 +93,4 @@ The test assumes that the model's structure is right, so it cannot prove the gai
 | `recommended_plan.csv` | Spend and sales of each media input, current and recommended |
 | `weekly_plan.csv` | The recommended plan week by week, in rupees |
 | `budget_curve.csv` | Sales for budgets from 50% to 150% of the current one |
-| `stress_assumptions.csv`, `stress_known_truth.csv` | Results of the two tests |
+| `stress_settings.csv`, `stress_known_truth.csv` | Results of the two tests |

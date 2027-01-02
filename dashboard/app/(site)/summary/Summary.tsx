@@ -6,7 +6,7 @@ import { Loaded } from "@/components/Loaded";
 import { useSeen, Wall } from "@/components/ui";
 import { api } from "@/lib/api";
 import { adShare, adShareHigh, adShareLow, insights, lift, rhat } from "@/lib/insights";
-import { colorOf, googleOf, nameOf, type MediaId } from "@/lib/media";
+import { colorOf, nameOf, type MediaId } from "@/lib/media";
 import { still } from "@/lib/motion";
 import { chance, cr, num, signed } from "@/lib/numbers";
 
@@ -45,7 +45,7 @@ export default function Summary() {
         <div className="board6">
           <Question wide href="/planner" ground="var(--water)" edge="#2b98b1" q="What should we spend next year?" a={`The same ${cr(t.budget_cr)}, split differently: about ${cr(t.gain_cr.mean, 0)} more sales (90%: ${signed(t.gain_cr.low_90)} to ${signed(t.gain_cr.high_90)}).`}>
             <div className="shift">{plan.channels.filter((m) => !m.synthetic).map((m) => <div key={m.media}><i className="was" style={{ "--h": `${(m.current_spend_cr / top) * 100}%` }} /><i style={{ "--h": `${(m.plan_spend_cr / top) * 100}%`, "--c": colorOf(m.media) }} /><span>{nameOf(m.media)}</span><b>{signed(m.change_pct)}%</b></div>)}</div>
-            <p className="small">White = now, colour = recommended. Inside Google Ads: {googleOf(plan.media).map((m) => `${nameOf(m.media)} ${signed(m.change_pct)}%`).join(", ")}.</p>
+            <p className="small">White = now, colour = recommended.</p>
           </Question>
           <Question href="/contribution" ground="var(--mint)" edge="#6fbf9e" q="How much does each channel add?" a={`Ads add about ${num(adShare, 0)}% of all sales (90%: ${num(adShareLow, 0)}–${num(adShareHigh, 0)}%). ${nameOf(most[0].media)} adds the most.`}>
             <div className="tub"><i style={{ "--w": `${adShare}%` }} /></div><div className="tub-key"><span>ads</span><span>would have come anyway</span></div>

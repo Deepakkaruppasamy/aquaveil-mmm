@@ -70,7 +70,7 @@ DIMENSIONS = {
 WARNING_REVIEW = {
     "TV, Outdoor and Sampling are not tied to the festivals":
         "By choice: these three have campaigns before every festival, with the largest one in Diwali week. Their link with "
-        "sales is therefore an assumption, not a finding. OFFLINE_PLAN=random gives campaigns at random times.",
+        "sales is therefore our choice, not a finding. OFFLINE_PLAN=random gives campaigns at random times.",
     "Every channel in DIM_CHANNEL has media data":
         "TikTok is in the Conjura channel list but none of the 15 brands spent on it. Kept so the channel "
         "list stays complete; the model has no TikTok column.",

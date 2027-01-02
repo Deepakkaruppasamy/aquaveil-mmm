@@ -9,9 +9,9 @@ The model measures how much each ad channel adds to weekly sales after allowing 
 **Data.** Real data is used wherever it exists, and the rest is generated synthetically, as agreed with the mentor:
 
 - **Real (Conjura):** weekly sales, discounts and online media spend and impressions of **15 brands** from the public [Conjura MMM dataset](https://doi.org/10.6084/m9.figshare.25314841) (CC BY 4.0), combined into one zone, **India**, and converted to **rupees** at fixed rates: online ad spend **₹80 crore a year**, as in the use case.
-- **Adjusted season:** these brands sell mostly in Western countries, so their sales peak on Black Friday. For the Indian use case that peak was moved to Diwali week and made smaller, together with the online ads, small festivals got a small lift, and festive weeks got offers. The size of these changes is an assumption, not a finding: [Indian season](docs/data/indian_season.md).
+- **Adjusted season:** these brands sell mostly in Western countries, so their sales peak on Black Friday. For the Indian use case that peak was moved to Diwali week and made smaller, together with the online ads, small festivals got a small lift, and festive weeks got offers. The size of these changes is our choice, not a finding: [Indian season](docs/data/indian_season.md).
 - **Real (Indian public data):** Government of India gazetted holidays, and monthly macro factors: CPI and 3-month interest rate (OECD), urban unemployment (PLFS), consumer confidence (RBI), petrol price (PPAC, from December 2021) and COVID stringency (Oxford tracker).
-- **Synthetic, like real-time data:** offline media (TV, outdoor, sampling), distribution, stock-outs, competitor activity, list price, promotion type, the sales split by outlet type (kirana, supermarket, quick-commerce), the retail sales index and petrol before December 2021. Each series has a realistic level, week-to-week memory (AR(1)), random noise, on/off bursts and rare shocks, and is checked not to copy real sales. See the [synthetic data assumptions](docs/data/synthetic_data_assumptions.md).
+- **Synthetic, like real-time data:** offline media (TV, outdoor, sampling), distribution, stock-outs, competitor activity, list price, promotion type, the sales split by outlet type (kirana, supermarket, quick-commerce), the retail sales index and petrol before December 2021. Each series has a realistic level, week-to-week memory (AR(1)), random noise, on/off bursts and rare shocks, and is checked not to copy real sales. See the [synthetic data rules](docs/data/synthetic_data_rules.md).
 
 See the [project brief](docs/project_brief.md), the [data-sourcing note](docs/data_sourcing_note.md), the [data README](data/README.md) and the [brand and zone choice](docs/data/brand_and_zone_choice.md).
 
@@ -22,7 +22,7 @@ Every phase runs as plain Python scripts (`src/`) or as notebooks in VS Code or 
 | # | Objective | Status | Output |
 |---|---|---|---|
 | 1 | Schema and data design | Done | [Final ER diagram](docs/schema/er_diagram_simple.png) ([draw.io](docs/schema/er_diagram_simple.drawio), [hosted](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=modern&highlight=0000ff&edit=_blank&layers=1&nav=1&title=er_diagram_simple.drawio&dark=auto#Uhttps%3A%2F%2Fdrive.google.com%2Fuc%3Fid%3D1X0FqIkc6sNgIzmB0KUpZuqgshBc7qtp_%26export%3Ddownload)), [design doc](docs/schema/schema_and_data_design.md), [data dictionary](docs/schema/data_dictionary.csv), [SQL](docs/schema/schema.sql), [change log](docs/schema/er_change_log.md) |
-| 2 | Data sourcing | Done | [Data-sourcing note](docs/data_sourcing_note.md), [data README](data/README.md), [synthetic data assumptions](docs/data/synthetic_data_assumptions.md), [brand and zone choice](docs/data/brand_and_zone_choice.md), [dataset (Google Drive)](https://drive.google.com/drive/folders/1JM67wYaawPvdN8RCBeOW728bROsBfqU3?usp=sharing) |
+| 2 | Data sourcing | Done | [Data-sourcing note](docs/data_sourcing_note.md), [data README](data/README.md), [synthetic data rules](docs/data/synthetic_data_rules.md), [brand and zone choice](docs/data/brand_and_zone_choice.md), [dataset (Google Drive)](https://drive.google.com/drive/folders/1JM67wYaawPvdN8RCBeOW728bROsBfqU3?usp=sharing) |
 | 3 | Data validation and quality | Done | [Quality report: 137 checks in 11 quality dimensions, 0 failed](docs/data/data_quality_report_aquaveil_india.md) · script: [`src/data/validate_data.py`](src/data/validate_data.py) |
 | 4 | EDA and feature engineering | Done | Scripts: [`src/eda/run_eda.py`](src/eda/run_eda.py), [`src/features/`](src/features/) · [EDA notebook](notebooks/01_eda.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/01_eda.ipynb)) · [EDA findings](docs/eda/eda_findings.md) · [Feature notebook](notebooks/02_feature_engineering.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/02_feature_engineering.ipynb)) · [Feature engineering](docs/features/feature_engineering.md): 28 model inputs, 23 checks (3 warnings, 0 failed), screening MAPE 5.0% validation / 9.4% holdout |
 | 5 | Bayesian MMM | Done | Scripts: [`src/model/`](src/model/) · [Model notebook](notebooks/03_mmm.ipynb) ([Colab](https://colab.research.google.com/github/Deepakkaruppasamy/aquaveil-mmm/blob/main/notebooks/03_mmm.ipynb)) · [Model card](docs/model/model_card.md) · [Evaluation](docs/model/model_evaluation.md): 10 of 10 criteria passed, version 3.0, 9 media inputs (Shopping, Search and PMax are shown together as Google Ads), holdout MAPE 7.2% (accuracy 92.6%), rolling backtest 7.8%, Meta ROI 2.84 vs lift test 1.86 · [Baselines](docs/model/baseline_models.md): linear and ridge regression forecast as well as the MMM, but their channel ROIs do not agree with the lift test · [Macro test](docs/model/macro_test.md): 7 macro factors do not clearly improve the forecast and overlap with the trend, so they are left out · ROIs checked with a recovery test and prior sensitivity · [Model selection](docs/model/model_selection.md) · [Improvements](docs/model/model_improvements.md) |
@@ -64,7 +64,7 @@ Dataset **aquaveil_india**: 15 Conjura brands combined into one zone, **India**,
 aquaveil-mmm/
 ├── data/            raw/ interim/ synthetic/ processed/ for the final dataset aquaveil_india (see data/README.md)
 ├── docs/            brief, sourcing note, schema/ (ER diagram, design doc, dictionary, SQL, change log; earlier/),
-│                    data/ (quality reports, synthetic assumptions, brand and zone choice), eda/, features/, model/
+│                    data/ (quality reports, synthetic data rules, brand and zone choice), eda/, features/, model/
 ├── src/schema/      ER diagram, key check, data dictionary and SQL generator
 ├── src/data/        dataset build: real tables, public data, synthetic data, modelling dataset, checks
 ├── src/eda/         EDA script: the same charts and tables as notebooks/01_eda.ipynb (make eda)
@@ -109,9 +109,9 @@ make select-model              # compare model settings on validation windows (a
 make backtest                  # rolling backtest: 5 windows of 12 weeks vs naive forecasts
 make baselines                 # baseline models: linear and ridge regression on the same weeks as the MMM
 make macro-test                # the final model with and without the 7 macro factors (about 20 minutes)
-make season-test               # media and non-media with and without the assumed Indian season (about 15 minutes)
+make season-test               # media and non-media with and without the Indian season (about 15 minutes)
 make recovery                  # parameter recovery test: does the model find known ROIs?
-make sensitivity               # prior sensitivity: how much do ROIs depend on the assumptions?
+make sensitivity               # prior sensitivity: how much do ROIs depend on the starting values?
 make export-model              # Phase 6: save the small response file the planner and the API use
 make plan                      # best plan at the current budget and other budgets, with charts
 make stress-test               # is the plan still good if the model is a little wrong? (about 10 minutes)

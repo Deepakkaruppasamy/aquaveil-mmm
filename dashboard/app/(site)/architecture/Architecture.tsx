@@ -70,7 +70,7 @@ export default function Architecture() {
 
   return <>
     <Wall title="Architecture" lead="How the data becomes a spend plan, and which part does what." ground="lavender" />
-    <Panel id="map" title="From the data to the plan" lead="Press a box to read about it, or follow the data from the start." note={<>* Data created for this project. Dashed = not finished yet. The same diagram as a picture: <a href={`${REPO}docs/architecture/architecture_diagram.png`}>architecture_diagram.png</a>.</>}>
+    <Panel id="map" title="From the data to the plan" lead="Press a box to read about it, or follow the data from the start." note={<>Dashed = not finished yet. The same diagram as a picture: <a href={`${REPO}docs/architecture/architecture_diagram.png`}>architecture_diagram.png</a>.</>}>
       <div className="caps" style={{ marginBottom: 24 }}><button className="cap" type="button" onClick={follow}>Follow the data</button></div>
       <div className="plant" ref={plant}>
         <svg className="pipes" aria-hidden="true">{ways.map((w, i) => <g key={EVERY[i]}><path className="tube" d={w.d} /><path className={`water${full.includes(EVERY[i]) ? " full" : ""}`} pathLength={1} d={w.d} /><path className="head" d={w.head} /></g>)}</svg>

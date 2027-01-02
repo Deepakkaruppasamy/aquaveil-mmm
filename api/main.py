@@ -38,7 +38,7 @@ Media = Literal["google_shopping", "google_pmax", "meta_facebook", "meta_instagr
 Channel = Literal["google_ads", "google_shopping", "google_pmax", "meta_facebook", "meta_instagram", "google_search",
                   "google_display_video", "tv", "outdoor", "sampling"]
 NOTE = ("Sales are net sales, not profit. Google Ads = Shopping ads, Search ads and the PMax campaign together. "
-        "The data of TV, Outdoor and Sampling was created for this project.")
+        "The data of TV, Outdoor and Sampling is simulated.")
 
 app = FastAPI(title="Aquaveil MMM API", version="1.0.0",
               description="Contribution, ROI and response curves of each media input, and the best spend plan for a budget. " + NOTE)

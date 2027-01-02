@@ -48,5 +48,5 @@ The answers of `/channels`, `/behaviour`, `/plan` and `/simulate` have two lists
 
 - Money is in ₹ crore for 52 weeks (`/response-curves` in ₹ lakh a week, `/plan/weekly` in rupees). Sales are net sales, not profit.
 - A request that cannot be planned gets status 422 with the reason, for example a budget outside 50–150% of the current one.
-- The data of TV, Outdoor and Sampling was created for this project. They keep their share unless `include_synthetic` is true.
+- The data of TV, Outdoor and Sampling is simulated. They keep their share unless `include_synthetic` is true.
 - `ALLOWED_ORIGINS` (environment variable, comma separated) limits which websites may call the API; the default allows all. There is no login, so do not add private data.

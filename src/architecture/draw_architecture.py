@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "dashboard" / "data" / "architecture.json"
 OUT = ROOT / "docs" / "architecture"
 INK, PIPE = "#07364a", "#2b98b1"
-GROUPS = {"data": ("#aee9cf", "Data"), "synthetic": ("#ffffff", "Data created for this project*"), "model": ("#cfc6ff", "Model"),
+GROUPS = {"data": ("#aee9cf", "Data"), "synthetic": ("#ffffff", "Simulated data"), "model": ("#cfc6ff", "Model"),
           "service": ("#8fdcec", "Planner, API and dashboard"), "user": ("#ffc9d9", "User")}
 W, H, DX, DY = 2.5, 1.12, 3.15, 1.85          # size of a box, distance between boxes
 
@@ -65,7 +65,7 @@ def main() -> None:
     link = lambda n, u: f"[{n}](../../{u})" if not u.startswith("/") else None
     for p in a["parts"]:
         links = [x for x in (link(*i) for i in p["links"]) if x]
-        rows.append(f"| **{p['name']}** | {p['does']} | {'; '.join(p['facts'])}{'. ' + ', '.join(links) if links else ''} |".replace("data*", "data\\*"))
+        rows.append(f"| **{p['name']}** | {p['does']} | {'; '.join(p['facts'])}{'. ' + ', '.join(links) if links else ''} |")
     (OUT / "architecture.md").write_text("\n".join([
         "# Architecture", "", "How the data becomes a spend plan. Written by `python src/architecture/draw_architecture.py` (`make architecture`) from",
         "`dashboard/data/architecture.json`, which also makes the Architecture page of the dashboard.", "",

@@ -219,7 +219,7 @@ Solid crow's-foot lines are stored foreign keys. Dashed lines join on a shared a
 
 For f7e5ba, revenue and spend totals mix GBP and USD zones. They test the loading logic, not a business total.
 
-## 10. Assumptions and open points
+## 10. Choices and open points
 
 - **Real data only.** No simulated values. Distribution and three offline channels stay empty and labelled.
 - Google Trends, CPI, holidays and exchange rates are designed but **not loaded yet**. The workspace used today has no internet access, so they will be downloaded locally.
@@ -294,7 +294,7 @@ Editable version: [er_diagram_simple.drawio](../er_diagram_simple.drawio) (open 
 
 **Source codes:** D = direct from Conjura · E = easy derivation (keys, formulas) · J = joined public data · S = synthetic (generated; real sales unchanged) · D/S = direct for online channels, synthetic for offline channels. Red ■ = commercially sensitive.
 
-**Missing in Conjura, generated as synthetic data (S)** (see [synthetic data assumptions](../../data/synthetic_data_assumptions.md)):
+**Missing in Conjura, generated as synthetic data (S)** (see [synthetic data rules](../../data/synthetic_data_rules.md)):
 
 | Entity | Synthetic attributes |
 |---|---|

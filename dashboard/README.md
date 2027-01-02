@@ -67,8 +67,8 @@ If the API is hosted at another address, set it before the build: `NEXT_PUBLIC_A
 ## Design rules
 
 - Lemon green = you can press or drag it.
-- * = data created for this project (TV, Outdoor, Sampling).
-- Google Ads is one channel: Shopping ads, Search ads and the PMax campaign together. The model keeps them apart, because each has its own spend; the tables and the page Return on ₹1 show the three parts.
+- * = simulated data (TV, Outdoor, Sampling).
+- Google Ads is one channel: Shopping ads, Search ads and the PMax campaign together. The model keeps them apart, because each has its own spend; the page Plan next year shows the three parts.
 - Every estimate is shown with its 90% range.
 - Every chart has its numbers in a table. Movement stops for people who turned it off on their computer, and without 3D graphics plain bars are shown.
 

@@ -1,7 +1,7 @@
 "use client";
 // The calls to the Python API. An answer is kept, so the same question is asked only once.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { googleOf, type MediaId } from "./media";
+import type { MediaId } from "./media";
 import type { Behaviour, BudgetPoint, Channel, CurrentPlan, Health, Model, Monitoring, Plan, PlanWeek, ResponseCurve } from "./types";
 
 /** Empty = the same address as the site. Set it when the API is hosted somewhere else. */
@@ -33,8 +33,6 @@ export const api = {
   monitoring: () => ask<Monitoring>("/monitoring"),
   model: () => ask<Model>("/model"),
   channels: () => ask<{ channels: Channel[] }>("/channels").then((r) => r.channels),
-  /** The three ad types inside Google Ads. */
-  google: () => ask<{ media: Channel[] }>("/channels").then((r) => googleOf(r.media)),
   behaviour: () => ask<{ channels: Behaviour[] }>("/behaviour").then((r) => r.channels),
   currentPlan: () => ask<CurrentPlan>("/current-plan"),
   /** The best split. Without a budget: the total of the last 52 weeks. */

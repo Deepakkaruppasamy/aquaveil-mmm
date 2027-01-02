@@ -20,8 +20,8 @@ online spend and prices so the numbers are plausible. Sales are NOT
 changed here (their season was adjusted before, in indian_season.py). The seed is fixed, so every run gives the same data.
 Exception, by choice: in the India dataset TV, Outdoor and Sampling have campaigns before every Indian festival,
 with the largest one in Diwali week (OFFLINE_PLAN = "festive"). They then follow the season, so their link with
-sales is an assumption and not a finding. OFFLINE_PLAN=random gives campaigns at random times.
-Assumptions: docs/data/synthetic_data_assumptions.md
+sales is our choice and not a finding. OFFLINE_PLAN=random gives campaigns at random times.
+Rules: docs/data/synthetic_data_rules.md
 """
 import os
 
@@ -35,7 +35,7 @@ rng = np.random.default_rng(SEED)
 
 OFFLINE_PLAN = os.environ.get("OFFLINE_PLAN", "festive")   # "festive" or "random"
 
-# The festive plan of the India dataset (assumptions, fixed before looking at the model). Numbers: spend of the week
+# The festive plan of the India dataset (our choice, fixed before looking at the model). Numbers: spend of the week
 # against a usual campaign week. The last number is the shopping week of the festival, the others are the weeks before it.
 FESTIVE_WEEKS = {
     "TV":       {"diwali": (1.0, 1.2, 1.6, 2.0, 2.7, 3.3), "holi": (1.8, 2.3), "small": (1.5, 2.0), "other": (1.0,), "burst": 0.3},
@@ -161,9 +161,9 @@ def flights(n: int, on: tuple, off: tuple, force_on: np.ndarray) -> np.ndarray:
     return state | force_on
 
 
-# Assumed media costs in each currency: (TV per impression, outdoor per impression, per sample)
-UNIT_COSTS = {"USD": (30.0 / 1000, 6.0 / 1000, 1.80),      # US working assumptions
-              "INR": (200.0 / 1000, 50.0 / 1000, 15.0)}    # Indian working assumptions
+# Chosen media costs in each currency: (TV per impression, outdoor per impression, per sample)
+UNIT_COSTS = {"USD": (30.0 / 1000, 6.0 / 1000, 1.80),      # chosen for the US
+              "INR": (200.0 / 1000, 50.0 / 1000, 15.0)}    # chosen for India
 
 
 def round_list_price(x: np.ndarray, currency: str) -> np.ndarray:

@@ -176,7 +176,7 @@ def report(table, back, ch, checks, mmm_back, alpha, n) -> None:
              "| Model | What it is | Saved file |", "|---|---|---|",
              f"| Linear regression | Ordinary least squares. Every extra ₹1 of an ad adds the same. No carry-over, no saturation | `models/{FILES['linear'].name}` |",
              f"| Ridge regression | The same, but large coefficients are held back (strength {alpha:.0f}, chosen inside the training weeks) | `models/{FILES['ridge'].name}` |",
-             "| Bayesian MMM | Regression with carry-over, saturation, starting assumptions and the lift test | `models/mmm_aquaveil_india.nc` |", "",
+             "| Bayesian MMM | Regression with carry-over, saturation, starting values and the lift test | `models/mmm_aquaveil_india.nc` |", "",
              "## 1. Forecast error (MAPE, lower is better)", "", md(err), "",
              "Each test period (12 weeks):", "", md(win), "",
              "Best in: " + ", ".join(f"{k} {v}" for k, v in won.items()) + " of 5 periods. The differences between the three models are small compared with the differences between the periods.", "",

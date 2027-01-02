@@ -25,18 +25,18 @@ The Conjura dataset has no offline media, distribution, competitor, list price, 
    - **Noise:** each campaign has its own size (sd 7%) and each week has noise (sd about 8%).
    - **Same budget:** the spend of each channel in each plan year is the same as before (last year: TV ₹8.0 crore, Outdoor ₹2.6 crore, Sampling ₹0.5 crore). The money only moves between weeks.
    - **Ad rates:** TV rates are 20% higher in the Diwali campaign (₹240 instead of ₹200 per 1,000 impressions).
-   - **What it means:** the three channels now rise in the same weeks as the sales, because we planned it so. Their results describe our plan and the model's starting assumptions. **No result for TV, Outdoor or Sampling may be presented as a finding.**
+   - **What it means:** the three channels now rise in the same weeks as the sales, because we planned it so. Their results describe our plan and the model's starting values. **No result for TV, Outdoor or Sampling may be presented as a finding.**
    - **Earlier versions:** only TV had a festive campaign (23 to 31 December), and it was off air in Diwali week 2023. `OFFLINE_PLAN=random make synthetic` gives campaigns at random times. The data check "TV, Outdoor and Sampling are not tied to the festivals" shows a warning.
 
 ## How each series is built
 
 Each weekly series combines a **stable level**, **week-to-week memory** (AR(1) noise: this week resembles last week), random **disturbances** and occasional **shocks**.
 
-| Data | Attributes | Pattern | Anchor / assumption |
+| Data | Attributes | Pattern | Anchor / chosen value |
 |---|---|---|---|
-| TV | spend, impressions | Campaigns before every festival, largest in Diwali week, and small random bursts of 4–6 weeks (rule 7) | About ₹8–10 crore a year; assumed ₹200 per 1,000 impressions (±5%) |
-| Outdoor | spend, impressions | The same, with small random campaigns of 4–5 weeks (rule 7) | About ₹2–3 crore a year; assumed ₹50 per 1,000 impressions |
-| Sampling | spend, impressions (= samples handed out) | The same, with small random pushes of 2–3 weeks (rule 7) | About ₹0.3–0.5 crore a year; assumed ₹15 per sample |
+| TV | spend, impressions | Campaigns before every festival, largest in Diwali week, and small random bursts of 4–6 weeks (rule 7) | About ₹8–10 crore a year; set to ₹200 per 1,000 impressions (±5%) |
+| Outdoor | spend, impressions | The same, with small random campaigns of 4–5 weeks (rule 7) | About ₹2–3 crore a year; set to ₹50 per 1,000 impressions |
+| Sampling | spend, impressions (= samples handed out) | The same, with small random pushes of 2–3 weeks (rule 7) | About ₹0.3–0.5 crore a year; set to ₹15 per sample |
 | Distribution | numeric_distribution_pct, weighted_distribution_pct | Stable around 75%, small wobble, rare listing gains or losses | Weighted = numeric + about 7 points, at most 98% |
 | Distribution | stockout_days | Mostly 0 (random, about 0.15 days a week) plus two supply shocks of 2–3 weeks | 0–7 days per week |
 | Competitor | competitor_name | Three fictional rivals: Competitor A, B, C | No real brands are named |
@@ -49,4 +49,4 @@ Each weekly series combines a **stable level**, **week-to-week memory** (AR(1) n
 | Macro (India) | retail_sales_index | Stable level (2021 average = 100) with month-to-month memory and noise, plus the second COVID wave (−6%, −10%, −4% in April–June 2021); no trend or season | No official monthly retail sales index in India |
 | Macro (India) | fuel_price, Sep 2020 – Nov 2021 | Rises from the official FY 2020-21 average (₹80.84 per litre) so that, with the official prices from December 2021, the FY 2021-22 average equals the official ₹98.05 (PPAC); small monthly noise | Official prices exist only as yearly averages for these months |
 
-Cost and share figures are working assumptions for a plausible Indian example, not measured values. The petrol path is anchored to official figures; its rise is not redrawn, because it follows the real price trend.
+Cost and share figures are chosen for a plausible Indian example, not measured values. The petrol path is anchored to official figures; its rise is not redrawn, because it follows the real price trend.

@@ -94,17 +94,17 @@ def stress_lines() -> list[str]:
     """Report section with the results of stress_test.py, when they exist."""
     if not (OUT / "stress_known_truth.csv").exists():
         return []
-    a, b = pd.read_csv(OUT / "stress_assumptions.csv"), pd.read_csv(OUT / "stress_known_truth.csv")
-    ta = pd.DataFrame({"Model fitted with": a["assumption"], "Gain of the recommended plan": a["gain_cr"].map("{:+.0f} crore".format),
+    a, b = pd.read_csv(OUT / "stress_settings.csv"), pd.read_csv(OUT / "stress_known_truth.csv")
+    ta = pd.DataFrame({"Model fitted with": a["setting"], "Gain of the recommended plan": a["gain_cr"].map("{:+.0f} crore".format),
                        "Chance it is better": a["chance_better_%"].map(lambda v: f"{min(v, 99):.0f}%")})
     t = b["true_gain_cr"]
     return ["", "## Is the plan still good if the model is a little wrong?", "", "From `src/planner/stress_test.py` (`make stress-test`).", "",
-            "**Test 1: other starting assumptions.** The same plan, judged by models fitted with other assumptions:", "", md(ta), "",
+            "**Test 1: other starting values.** The same plan, judged by models fitted with other settings:", "", md(ta), "",
             f"**Test 2: known truth.** {len(b)} sets of fake sales with media effects that we know. Each time a new model is fitted and the planner makes its plan from that model:", "",
             "| | Result |", "|---|---|", f"| Really better than the current plan | {(t > 0).sum()} of {len(b)} |", f"| True gain, average | {t.mean():+.0f} crore |",
             f"| Gain the planner expected, average | {b['expected_cr'].mean():+.0f} crore |", f"| Worst case | {t.min():+.0f} crore |",
             f"| Best possible gain with perfect knowledge, average | {b['best_possible_cr'].mean():+.0f} crore |", "",
-            "The test assumes that the model's structure is right, so it cannot prove the gain in the real market. Only a lift test can."]
+            "The test needs the model's structure to be right, so it cannot prove the gain in the real market. Only a lift test can."]
 
 
 def main() -> None:
@@ -144,14 +144,14 @@ def main() -> None:
               f"- **The gain is not certain.** The 90% range goes from {tot['gain_cr']['low_90']:+.0f} to {tot['gain_cr']['high_90']:+.0f} crore, so the plan can also sell less than the current one. "
               "Move in steps, and check each step with a lift test.",
               "- **PMax is the least certain part.** In the recovery test, its estimated ROI was 25% too low in one case and 45% too high in the other, so a cut in PMax should be tested first. `fixed=[\"google_pmax\"]` keeps it unchanged.",
-              "- **Shopping, PMax and Facebook change places** when the model's starting assumptions change (`docs/model/prior_sensitivity.csv`), and the split changes with them.",
+              "- **Shopping, PMax and Facebook change places** when the model's starting values change (`docs/model/prior_sensitivity.csv`), and the split changes with them.",
               "- **TV, Outdoor and Sampling** are synthetic. Do not use their results for a real budget.",
-              "- **Most of the gain comes from Shopping.** Its ROI is high and depends on our starting assumptions and on the assumed size of the Diwali peak (`docs/data/indian_season.md`). The 99% is the chance *if the model is right*. Test Shopping with a lift test before moving money.",
-              "- **Limits of the plan:** the timing of each input stays as in the last 52 weeks (so Diwali moves by some days), budgets are limited to 50–150% of the current one, and prices, promotions and competitors are assumed to stay the same.",
+              "- **Most of the gain comes from Shopping.** Its ROI is high and depends on our starting values and on the size that we chose for the Diwali peak (`docs/data/indian_season.md`). The 99% is the chance *if the model is right*. Test Shopping with a lift test before moving money.",
+              "- **Limits of the plan:** the timing of each input stays as in the last 52 weeks (so Diwali moves by some days), budgets are limited to 50–150% of the current one, and prices, promotions and competitors are expected to stay the same.",
               "", "## Files", "", "| File | What it has |", "|---|---|", "| `recommended_plan.csv` | Spend and sales of each media input, current and recommended |",
               "| `weekly_plan.csv` | The recommended plan week by week, in rupees |",
               "| `budget_curve.csv` | Sales for budgets from 50% to 150% of the current one |",
-              "| `stress_assumptions.csv`, `stress_known_truth.csv` | Results of the two tests |"]
+              "| `stress_settings.csv`, `stress_known_truth.csv` | Results of the two tests |"]
     (OUT / "planner_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"budget ₹{tot['budget_cr']:.1f} crore: gain {span(tot['gain_cr'], True, 1)} crore, "
           f"{min(tot['chance_plan_is_better'] * 100, 99):.0f}% chance of being better; report: docs/planner/planner_report.md")

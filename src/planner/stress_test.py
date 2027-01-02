@@ -1,14 +1,14 @@
 """Phase 6: is the recommended plan still good when the model is a little wrong? Two tests of the planner.
 
-Test 1, other assumptions: the model is fitted again with one starting assumption changed at a time (the 6 settings of
+Test 1, other settings: the model is fitted again with one starting value changed at a time (the 6 settings of
   src/model/sensitivity.py). The plan made with the final model is then judged by each of these models.
 Test 2, known truth: 12 sets of fake sales are made with the real spend and controls and with true media effects that we
   know (12 random draws of the fitted model). For each set, a new model is fitted from scratch, the planner makes its
   plan with that model, and we calculate what the plan really brings. The lift test is not used here, because it
-  describes the real data. The test assumes that the model's structure is right; it cannot prove that for the real market.
+  describes the real data. The test needs the model's structure to be right; it cannot prove that for the real market.
 
 Usage (after make train and make export-model): make stress-test  (about 10 minutes)
-Output: docs/planner/stress_assumptions.csv, docs/planner/stress_known_truth.csv (shown in the planner report: make plan)
+Output: docs/planner/stress_settings.csv, docs/planner/stress_known_truth.csv (shown in the planner report: make plan)
 """
 import sys
 import warnings
@@ -46,14 +46,14 @@ def gain(judge: ResponseModel, plan) -> np.ndarray:
     return (judge.plan_sales(now * plan.multiplier).sum(1) - judge.plan_sales(now).sum(1)) / CR
 
 
-def other_assumptions(final: ResponseModel, Xt, yt) -> pd.DataFrame:
+def other_settings(final: ResponseModel, Xt, yt) -> pd.DataFrame:
     plan = Planner(final).recommend()
     rows = []
     for name, kw in SETTINGS.items():
         mmm, _ = build(Xt, yt, **kw)
         mmm.fit(Xt, yt, progressbar=False, **FAST)
         d = gain(effects_of(mmm, final), plan)
-        row = {"assumption": "same as the final model" if name == "base" else name, "gain_cr": d.mean(),
+        row = {"setting": "same as the final model" if name == "base" else name, "gain_cr": d.mean(),
                "chance_better_%": (d > 0).mean() * 100}
         rows.append(row)
         print({k: v if isinstance(v, str) else round(float(v), 1) for k, v in row.items()}, flush=True)
@@ -90,8 +90,8 @@ def main() -> None:
     Xt, yt = X[train].reset_index(drop=True), y[train].reset_index(drop=True)
     final = ResponseModel.load()
     OUT.mkdir(parents=True, exist_ok=True)
-    a = other_assumptions(final, Xt, yt)
-    a.round(1).to_csv(OUT / "stress_assumptions.csv", index=False)
+    a = other_settings(final, Xt, yt)
+    a.round(1).to_csv(OUT / "stress_settings.csv", index=False)
     b = known_truth(final, Xt)
     b.round(1).to_csv(OUT / "stress_known_truth.csv", index=False)
     print(a.round(1).to_string(index=False), b.round(1).to_string(index=False), sep="\n")

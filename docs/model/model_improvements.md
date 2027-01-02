@@ -6,11 +6,11 @@ Where the model stands after Phase 5 and what would make it better, most valuabl
 
 | Area | Now | Weak spot |
 |---|---|---|
-| Forecast accuracy | Holdout MAPE 6.2% (accuracy 93.6%); rolling backtest 8.0% (91.9%), small bias | Only three Diwali seasons; sudden level changes are followed a few weeks late |
-| Uncertainty | 90% interval holds 83% of backtest weeks (a little too narrow) | The real error is sometimes larger than the range says |
-| Channel ROI | Meta inside the lift test range (2.59 vs 1.86); Shopping first under every assumption | ROI levels follow the ROI prior and the size of the Diwali peak (Shopping 5.6–10.0); Search, Facebook and PMax change places |
-| Media share | 33% (90%: 21–47%) | The data cannot pin this down alone; it depends on the ROI prior (23–44%) |
-| Convergence | R-hat ≤ 1.003, 0 divergences | None |
+| Forecast accuracy | Holdout MAPE 7.2% (accuracy 92.6%); rolling backtest 7.8% (92.1%), small bias | Only three Diwali seasons; sudden level changes are followed a few weeks late |
+| Uncertainty | 90% interval holds 80% of backtest weeks (a little too narrow) | The real error is sometimes larger than the range says |
+| Channel ROI | Meta inside the lift test range (2.84 vs 1.86); Shopping first under every assumption | ROI levels follow the ROI prior and the size of the Diwali peak (Shopping 6.1–10.2); Search, Facebook and PMax change places |
+| Media share | 35% (90%: 23–49%) | The data cannot pin this down alone; it depends on the ROI prior (23–44%) |
+| Convergence | R-hat ≤ 1.005, 0 divergences | None |
 
 The biggest limits come from the **data**, not the model settings. More data or experiments improve the model more than further tuning.
 
@@ -35,8 +35,8 @@ The biggest limits come from the **data**, not the model settings. More data or 
 
 ## 3. Checks to add to the evaluation
 
-13. ~~**Parameter recovery test.**~~ **Done (`make recovery`, repeated 28 Dec).** Truth like the fitted model: 9 of 9 true ROIs inside their 90% range, typical error 27%. Very different truth: 8 of 9 inside (Search is too low), typical error 40%.
-14. ~~**Prior sensitivity.**~~ **Done (`make sensitivity`, repeated 28 Dec).** Shopping is 1st in all 6 settings; Search, Facebook and PMax change places. Carry-over priors do not matter (about 3%). The ROI *level* follows the ROI prior (Shopping 5.6 at prior 2, 10.0 at prior 5; PMax 1.3 and 5.1), and Facebook depends on the lift test (6.2 without it).
+13. ~~**Parameter recovery test.**~~ **Done (`make recovery`, repeated 2 Jan).** Truth like the fitted model: 9 of 9 true ROIs inside their 90% range, typical error 18%. Very different truth: 9 of 9 inside (wide ranges; Search is too low), typical error 41%.
+14. ~~**Prior sensitivity.**~~ **Done (`make sensitivity`, repeated 2 Jan).** Shopping is 1st in all 6 settings; Search, Facebook and PMax change places. Carry-over priors do not matter (about 4%). The ROI *level* follows the ROI prior (Shopping 6.1 at prior 2, 10.2 at prior 5; PMax 1.3 and 4.6), and Facebook depends on the lift test (7.3 without it).
 15. **Planner back-check.** After a budget change is made, compare the sales the planner predicted with what happened.
 
 ## 4. Keeping it current

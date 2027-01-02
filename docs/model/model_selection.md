@@ -93,11 +93,13 @@ PMax (Google Performance Max) is a campaign type that runs across many channels,
 
 ## Final result (`model_evaluation.md`, `backtest_summary.csv`)
 
-| | MAPE | Accuracy (100 − WAPE) | Bias |
-|---|---|---|---|
-| Holdout, last 12 weeks, with level correction | **6.2%** | 93.6% | −3.4% |
-| Holdout without level correction | 7.9% | 91.8% | −6.7% |
-| Rolling backtest, 60 weeks (5 windows) | 8.0% | 91.9% | +1.3% |
+The settings on this page were chosen for version 2.0 of the model (28 December). On 31 December and 2 January the season and the offline ad plan in the data changed and the model was trained again **with the same settings**. The comparisons above were not repeated.
+
+| | MAPE, version 2.0 | MAPE, version 3.0 (live) | Accuracy, 3.0 (100 − WAPE) | Bias, 3.0 |
+|---|---|---|---|---|
+| Holdout, last 12 weeks, with level correction | 6.2% | **7.2%** | 92.6% | −5.5% |
+| Holdout without level correction | 7.9% | 8.7% | 91.0% | −7.9% |
+| Rolling backtest, 60 weeks (5 windows) | 8.0% | 7.8% | 92.1% | +1.5% |
 
 Notes:
 - With the settings of 23 Dec, the holdout MAPE on the Indian-season data was 12.1%. The new settings were chosen on the validation windows only, but after this result was seen.

@@ -128,7 +128,7 @@ DICTIONARY = (
     + [("pre_diwali_week", "event", "model", "0/1", "Week before Diwali week: home cleaning starts (≈ 1.2× a usual week)"),
        ("diwali_week", "event", "model", "0/1", "Week with most of the 7 shopping days up to Diwali: the sales peak of the year (≈ 1.5×)"),
        ("festive_buildup", "event", "model", "0/1", "Two weeks before the pre-Diwali week"),
-       ("small_festival_week", "event", "model", "0/1", "Holi, Id-ul-Fitr, Raksha Bandhan, Onam, Ganesh Chaturthi or Pongal, outside the Diwali season (+3–9%)"),
+       ("small_festival_week", "event", "model", "0/1", "Holi, Id-ul-Fitr, Raksha Bandhan, Onam, Ganesh Chaturthi or Pongal, outside the Diwali season (assumed 7–10% above a normal week)"),
        ("christmas_week", "event", "reference", "0/1", "Christmas week; worsened the validation MAPE"),
        ("brand_3ddd8315_active", "brand", "reference", "share of days 0–1", "Brand joining in March 2021; worsened the validation MAPE"),
        ("brand_200b4005_active", "brand", "reference", "share of days 0–1",

@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "dashboard" / "data" / "architecture.json"
 OUT = ROOT / "docs" / "architecture"
 INK, PIPE = "#07364a", "#2b98b1"
-GROUPS = {"data": ("#aee9cf", "Data"), "synthetic": ("#ffffff", "Synthetic data*"), "model": ("#cfc6ff", "Model"),
+GROUPS = {"data": ("#aee9cf", "Data"), "synthetic": ("#ffffff", "Data created for this project*"), "model": ("#cfc6ff", "Model"),
           "service": ("#8fdcec", "Planner, API and dashboard"), "user": ("#ffc9d9", "User")}
 W, H, DX, DY = 2.5, 1.12, 3.15, 1.85          # size of a box, distance between boxes
 
@@ -27,7 +27,7 @@ def main() -> None:
     a = json.loads(SOURCE.read_text(encoding="utf-8"))
     part = {p["id"]: p for p in a["parts"]}
     centre = lambda i: ((part[i]["at"][0] - 1) * DX, -(part[i]["at"][1] - 1) * DY)
-    plt.rcParams.update({"font.family": "DejaVu Sans", "svg.fonttype": "path", "svg.hashsalt": "aquaveil", "hatch.linewidth": 2.2})
+    plt.rcParams.update({"font.family": "DejaVu Sans", "svg.fonttype": "path", "svg.hashsalt": "aquaveil"})
     fig, ax = plt.subplots(figsize=(16, 7.6))
     for start, end, *way in a["pipes"]:
         (x, y), (u, v) = centre(start), centre(end)
@@ -48,13 +48,10 @@ def main() -> None:
         colour = GROUPS[p["group"]][0]
         ax.add_patch(FancyBboxPatch((x - W / 2, y - H / 2), W, H, boxstyle="round,pad=0,rounding_size=.16", facecolor=colour, lw=1.6,
                                     edgecolor=INK))
-        if p["group"] == "synthetic":
-            ax.add_patch(FancyBboxPatch((x - W / 2, y - H / 2), W, H, boxstyle="round,pad=0,rounding_size=.16", facecolor="none", lw=0,
-                                        edgecolor="#d3f0f7", hatch="//"))
         lines = textwrap.wrap(p["short"], 25)
         ax.text(x, y + 0.1 + 0.1 * len(lines), p["name"], ha="center", va="center", fontsize=14 if len(p["name"]) < 16 else 12.5, fontweight="bold", color=INK)
         ax.text(x, y - 0.17, "\n".join(lines), ha="center", va="center", fontsize=10.5, color=INK, linespacing=1.3)
-    ax.legend(handles=[Patch(facecolor=c, edgecolor="#d3f0f7" if k == "synthetic" else INK, hatch="//" if k == "synthetic" else None, label=t) for k, (c, t) in GROUPS.items()],
+    ax.legend(handles=[Patch(facecolor=c, edgecolor=INK, label=t) for k, (c, t) in GROUPS.items()],
               loc="upper center", bbox_to_anchor=(0.5, 0.02), ncol=6, frameon=False, fontsize=11, handlelength=1.8, labelcolor=INK)
     ax.set_title(a["title"], fontsize=20, fontweight="bold", color=INK, loc="left", pad=16)
     ax.set_xlim(-W / 2 - 0.15, 4 * DX + W / 2 + 0.15)

@@ -84,13 +84,13 @@ baselines:  ## Phase 5: linear and ridge regression on the same weeks as the MMM
 macro-test: ## Test: the final model with and without the 7 macro factors (~20 min) -> docs/model/macro_test.md
 	$(PY) src/model/macro_test.py
 
-season-test: ## Test: the results with and without the assumed Indian season (~15 min) -> docs/model/season_test.md
+season-test: ## Test: the results with and without the Indian season (~15 min) -> docs/model/season_test.md
 	$(PY) src/model/season_test.py
 
 recovery:   ## Parameter recovery test: can the model find known ROIs in fake sales? (~3 min)
 	$(PY) src/model/recovery_test.py
 
-sensitivity: ## Prior sensitivity: refit with one assumption changed at a time (~5 min)
+sensitivity: ## Prior sensitivity: refit with one setting changed at a time (~5 min)
 	$(PY) src/model/sensitivity.py
 
 contributions: ## What made the sales of each week (base, season, sale weeks, price, ads ...) -> docs/model/weekly_contributions.csv

@@ -1,7 +1,7 @@
 model,type,test_12_weeks_MAPE_%,backtest_5_windows_MAPE_%,test_without_correction_%,backtest_without_correction_%,training_MAPE_%
-Simple guess: repeat last week,simple guess,6.01,10.13,,,
-Simple guess: average of last 12 weeks,simple guess,8.54,9.43,,,
-Simple guess: same weeks last year,simple guess,27.07,19.28,,,
-Linear regression,baseline model,5.61,7.38,5.94,7.37,5.43
-Ridge regression,baseline model,6.45,7.57,8.76,9.93,5.65
-Bayesian MMM,main model,6.15,7.97,7.89,,5.74
+Simple guess: repeat last week,simple guess,7.15,9.04,,,
+Simple guess: average of last 12 weeks,simple guess,12.08,8.41,,,
+Simple guess: same weeks last year,simple guess,29.59,18.51,,,
+Linear regression,baseline model,4.67,6.8,5.19,6.82,5.05
+Ridge regression,baseline model,5.38,6.28,8.25,8.57,5.38
+Bayesian MMM,main model,7.21,7.85,8.67,,5.21

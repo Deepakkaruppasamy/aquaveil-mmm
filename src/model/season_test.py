@@ -122,7 +122,7 @@ def report(t: pd.DataFrame, e: pd.DataFrame) -> None:
            line("MAPE, last 12 weeks, with level correction", pct("last_12_MAPE_%")), line("MAPE, last 12 weeks, without it", pct("last_12_MAPE_without_correction_%")),
            line("Best simple forecast, last 12 weeks", pct("last_12_best_simple_%")), line("Backtest MAPE, with level correction", pct("backtest_MAPE_%")),
            line("Backtest MAPE, without it", pct("backtest_MAPE_without_correction_%")), line("Best simple forecast, backtest", pct("backtest_best_simple_%")), "",
-           "Non-media is everything except ads: normal demand, trend, yearly season, festivals, offers, price and the synthetic controls. Ranges are 90%. Each version is a new training run, so small differences from the live model (Shopping 8.0) are normal.", "",
+           "Non-media is everything except ads: normal demand, trend, yearly season, festivals, offers, price and the synthetic controls. Ranges are 90%. Each version is a new training run, so small differences from the live model are normal.", "",
            "## 2. What the model finds in the special weeks of the original data", "",
            "Change against a usual week, without the effect of ads. The model gets only the dates, not the size.", "", "| Weeks | Effect | 90% range |", "|---|---|---|"]
     out += [f"| {EVENT_NAMES[r['weeks']]} | {signed(r['effect_%'])} | {r['low_90_%']:+.0f}% to {r['high_90_%']:+.0f}% |" for r in e[e["version"] == "original"].to_dict("records")]

@@ -85,6 +85,6 @@ Largest VIF among the real media inputs: 10.2 (PMax), at the limit of 10; the tr
 ## 5. Limits
 
 - 7.9–9.2% is a **screening** MAPE with ridge regression; the real test is the Bayesian model in Phase 5.
-- Offline channels, distribution, stock-outs, competitors and promotion type are synthetic; their effects are assumptions.
+- Offline channels, distribution, stock-outs, competitors and promotion type are synthetic; their effects are not findings.
 - One shared adstock and saturation setting is used in the screening test; the Bayesian model learns them per channel.
 - The holdout has no sale weeks, so the MAPE test checks normal weeks; peak-week accuracy is reported separately (Diwali week error 9%).

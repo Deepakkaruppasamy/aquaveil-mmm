@@ -41,14 +41,14 @@ def error_checks(f: pd.DataFrame) -> list[dict]:
         {"name": "Weeks inside the 90% range", "value": f"{inside:.0f}%", "limit": "75% or more", "status": OK if inside >= LIMITS["coverage"] else WATCH}]
 
 
-def drift(train: pd.DataFrame, new: pd.DataFrame) -> list[dict]:
+def drift(train: pd.DataFrame, new: pd.DataFrame, names: dict | None = None) -> list[dict]:
     """Do the inputs of the new weeks look like the training weeks?
 
     1. Weeks above the highest (or below the lowest) value of all training weeks: there the model has to guess.
     2. Kolmogorov-Smirnov test against the last 52 training weeks: has the usual level changed? With about 12 weeks this
        test sees only large changes. The well-known PSI is not used, because it gives false alarms with so few weeks."""
     rows = []
-    for column, name in INPUTS.items():
+    for column, name in (names or INPUTS).items():
         a, b = train[column], new[column]
         outside = int(((b > a.max() * 1.0001) | (b < a.min() * 0.9999)).sum())
         p = float(ks_2samp(a.tail(52), b).pvalue)
@@ -78,8 +78,11 @@ def report(features: pd.DataFrame, forecast: pd.DataFrame, model: dict) -> dict:
     checks.append({"name": "New weeks since the training", "value": str(len(new)), "limit": f"fewer than {LIMITS['weeks']} (one quarter)", "status": OK if len(new) < LIMITS["weeks"] else RETRAIN})
     inputs = drift(train, new)
     status, text = decide(checks, inputs)
+    parts = [c for c, name in INPUTS.items() if "google_shopping" in c or "google_pmax" in c or "google_search" in c]     # one channel on the dashboard
+    google = drift(*(d.assign(google=d[parts].sum(axis=1)) for d in (train, new)), {"google": "Google Ads spend"})
+    channels = google + [r for r, c in zip(inputs, INPUTS) if c not in parts]
     return {"model_version": model["version"], "status": status, "summary": text, "trained_until": model["data"]["trained_until"],
-            "new_weeks": {"count": len(new), "from": new["week_start_date"].iloc[0], "to": new["week_start_date"].iloc[-1]}, "checks": checks, "inputs": inputs,
+            "new_weeks": {"count": len(new), "from": new["week_start_date"].iloc[0], "to": new["week_start_date"].iloc[-1]}, "checks": checks, "inputs": inputs, "channels": channels,
             "weeks": [{"week": r.week_start_date, "actual_cr": round(r.actual_cr, 2), "predicted_cr": round(r.predicted_cr, 2), "error_pct": round((r.predicted_cr / r.actual_cr - 1) * 100, 1)} for r in f.itertuples()]}
 
 

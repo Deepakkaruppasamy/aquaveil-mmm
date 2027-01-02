@@ -146,6 +146,96 @@
    "status": "OK"
   }
  ],
+ "channels": [
+  {
+   "input": "Google Ads spend",
+   "synthetic": false,
+   "change_pct": 15.7,
+   "weeks_outside": 1,
+   "p_value": 0.0009,
+   "status": "Watch"
+  },
+  {
+   "input": "Facebook spend",
+   "synthetic": false,
+   "change_pct": 11.9,
+   "weeks_outside": 0,
+   "p_value": 0.062,
+   "status": "OK"
+  },
+  {
+   "input": "Instagram spend",
+   "synthetic": false,
+   "change_pct": 18.6,
+   "weeks_outside": 0,
+   "p_value": 0.0442,
+   "status": "OK"
+  },
+  {
+   "input": "Display + Video (YouTube) spend",
+   "synthetic": false,
+   "change_pct": 100.8,
+   "weeks_outside": 1,
+   "p_value": 0.0009,
+   "status": "Watch"
+  },
+  {
+   "input": "TV* spend",
+   "synthetic": true,
+   "change_pct": -8.0,
+   "weeks_outside": 0,
+   "p_value": 0.4399,
+   "status": "OK"
+  },
+  {
+   "input": "Outdoor* spend",
+   "synthetic": true,
+   "change_pct": 24.3,
+   "weeks_outside": 0,
+   "p_value": 0.9492,
+   "status": "OK"
+  },
+  {
+   "input": "Sampling* spend",
+   "synthetic": true,
+   "change_pct": 3.2,
+   "weeks_outside": 0,
+   "p_value": 1.0,
+   "status": "OK"
+  },
+  {
+   "input": "Discount",
+   "synthetic": false,
+   "change_pct": 6.0,
+   "weeks_outside": 0,
+   "p_value": 0.0062,
+   "status": "Watch"
+  },
+  {
+   "input": "Distribution*",
+   "synthetic": true,
+   "change_pct": 1.1,
+   "weeks_outside": 0,
+   "p_value": 0.0006,
+   "status": "Watch"
+  },
+  {
+   "input": "Empty shelves*",
+   "synthetic": true,
+   "change_pct": 116.7,
+   "weeks_outside": 0,
+   "p_value": 0.9492,
+   "status": "OK"
+  },
+  {
+   "input": "Competitor ads*",
+   "synthetic": true,
+   "change_pct": -12.8,
+   "weeks_outside": 0,
+   "p_value": 0.0763,
+   "status": "OK"
+  }
+ ],
  "weeks": [
   {
    "week": "2024-02-26",

@@ -27,7 +27,7 @@ export const LineChart = chart<Common & {
   marks?: { x: number; y: number; text: string; at?: "start" | "middle" | "end"; dx?: number; dy?: number; color?: string; dot?: boolean; wide?: boolean }[];
   xName: (x: number) => string; fmt: (y: number) => string; more?: (x: number) => string;
 }>(draw.lineChart);
-export const BarChart = chart<Common & { groups: string[]; series: { name: string; color: string; values: number[] }[]; stripe?: (group: string) => boolean; y: Axis; bottom?: number; fmt: (v: number) => string }>(draw.barChart);
+export const BarChart = chart<Common & { groups: string[]; series: { name: string; color: string; values: number[] }[]; y: Axis; bottom?: number; fmt: (v: number) => string }>(draw.barChart);
 export const RowChart = chart<Common & { rows: { name: string; value: number; color: string; note?: string }[]; min: number; max: number; ticks: Tick[]; row?: number; band?: number; left?: [number, number]; right?: [number, number]; fmt: (v: number) => string }>(draw.rowChart);
 export const RangeChart = chart<Common & { rows: { name: string; color: string; mid: number; low: number; high: number }[]; min?: number; max: number; ticks: Tick[]; row?: number; line?: { at: number; text: string }; fmt: (v: number) => string }>(draw.rangeChart);
 export const ShareChart = chart<Common & { rows: string[]; parts: { name: string; color: string; values: number[]; dark?: boolean }[] }>(draw.shareChart);

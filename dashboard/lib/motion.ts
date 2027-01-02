@@ -2,7 +2,6 @@
 import { ICON, type IconName } from "./icons";
 
 export { cr, day, num, signed } from "./numbers";
-export { isSyn } from "./media";
 
 export const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);

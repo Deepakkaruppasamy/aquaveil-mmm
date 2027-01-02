@@ -6,7 +6,7 @@ import { towers } from "@/lib/drawing/towers";
 
 export type Scale = { max: number; step?: number; write?: (v: number) => string };
 type Shelf = { set(v: (number | null)[]): void; show(v: (number | null)[], to: Scale): void; stop(): void };
-export type Bottle = { name: string; color: string; synthetic: boolean };
+export type Bottle = { name: string; color: string };
 
 /** One bottle for each item. New values pour the liquid; a new scale changes what a full bottle means. null = not counted. */
 export function Bottles({ items, values, scale, rows, className }: { items: Bottle[]; values: (number | null)[]; scale: Scale; rows?: number; className?: string }) {

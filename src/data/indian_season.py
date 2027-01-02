@@ -1,4 +1,4 @@
-"""Give the India dataset an Indian sales season (mentor decisions, 28 and 31 December 2026).
+"""Give the India dataset an Indian sales season (mentor decisions, 28 and 31 December 2026; festivals raised on 2 January 2027).
 
 The 15 Conjura brands sell mostly in Western countries, so their weekly sales peak in Black Friday week (2.9-4.1 times
 a usual week) and not before Diwali. This step changes the SEASON of the real series; it does not invent a new series:
@@ -11,16 +11,19 @@ a usual week) and not before Diwali. This step changes the SEASON of the real se
   2. Shrink: a festive week in Indian home care is not 3-4 times a usual week. The distance of these weeks (and of the
              three weeks from Christmas to the New Year sales) from the usual level is reduced by one power, the same for sales and ad spend, so
              that Diwali week is PEAK times a usual week on average.
-  3. Add:    small festivals (Holi, Id-ul-Fitr, Raksha Bandhan, Onam, Ganesh Chaturthi, Pongal) raise sales by 3-6%,
-             with a random size around that value. Festivals inside the moved block get nothing extra. People shop
-             before a festival, so its week is the one with most of the 7 days up to it (a festival on Monday,
-             Tuesday or Wednesday counts for the week before).
+  3. Raise:  no festival week is below a normal week (the median of the weeks WITHOUT a festival among the 13 weeks
+             around it). If the week of a festival is below its target, its sales are raised to the target, and its
+             online ads rise by the same factor (as in Diwali week), so the sales per rupee of ads in that week stay
+             as they were. A week that is already higher stays as it is. Targets: shopping festivals (SMALL_FESTIVALS)
+             7-10%, the other public holidays (OTHER_FESTIVALS) 4-6%.
+             The size is random around the target. People shop before a festival, so its week is the one with most of
+             the 7 days up to it (a festival on Monday, Tuesday or Wednesday counts for the week before).
   4. Scale:  sales and ad spend are multiplied by one common factor, so that yearly online ad spend stays the same
              (about Rs 80 crore, as in the use case). One factor for both does not change any ROI.
   5. Offers: brands give offers in festive weeks. The discount rate of these weeks is set to OFFER (unless the real one
              is higher). Net sales stay the same: more units are sold at a lower price.
 
-PEAK, the small uplifts and OFFER are ASSUMPTIONS; no public source gives weekly sales of Indian home care by festival. The
+PEAK, the festival targets and OFFER are ASSUMPTIONS; no public source gives weekly sales of Indian home care by festival. The
 festivals and their uplifts follow a simulated Indian FMCG sample dataset. There the best Diwali weeks are 1.25-1.4
 times a usual week in all outlets; 1.5 is used here because these are sales of online shops, which rise more in the
 festive season (Redseer: about 3.5 times for all online products in the first 11 days of the 2025 festive sale).
@@ -41,13 +44,30 @@ KEEP_2020 = 0.10            # share of the (log) Black Friday 2020 peak that is 
 BEFORE, AFTER = 3, 3        # weeks of the block before and after Black Friday week
 
 DIWALI = {2021: "2021-11-04", 2022: "2022-10-24", 2023: "2023-11-12"}      # gazetted dates (dim_festival)
-SMALL_FESTIVALS = {                                                       # name: (uplift of the week, dates)
-    "Holi": (0.06, ["2021-03-29", "2022-03-18", "2023-03-08", "2024-03-25"]),
-    "Id-ul-Fitr": (0.05, ["2021-05-14", "2022-05-03", "2023-04-22", "2024-04-11"]),
-    "Raksha Bandhan": (0.05, ["2021-08-22", "2022-08-11", "2023-08-30"]),
-    "Onam": (0.03, ["2021-08-21", "2022-09-08", "2023-08-29"]),
-    "Ganesh Chaturthi": (0.03, ["2021-09-10", "2022-08-31", "2023-09-19"]),
-    "Pongal": (0.03, ["2021-01-14", "2022-01-14", "2023-01-15", "2024-01-15"]),
+SMALL_FESTIVALS = {                                                       # name: (sales target, dates); a model input
+    "Holi": (0.10, ["2021-03-29", "2022-03-18", "2023-03-08", "2024-03-25"]),
+    "Id-ul-Fitr": (0.08, ["2021-05-14", "2022-05-03", "2023-04-22", "2024-04-11"]),
+    "Raksha Bandhan": (0.08, ["2021-08-22", "2022-08-11", "2023-08-30"]),
+    "Onam": (0.08, ["2021-08-21", "2022-09-08", "2023-08-29"]),
+    "Ganesh Chaturthi": (0.08, ["2021-09-10", "2022-08-31", "2023-09-19"]),
+    "Pongal": (0.07, ["2021-01-14", "2022-01-14", "2023-01-15", "2024-01-15"]),
+}
+OTHER_FESTIVALS = {                     # the other public holidays of dim_festival: (sales target, dates)
+    "Dussehra": (0.06, ["2021-10-15", "2022-10-05", "2023-10-24"]),
+    "Christmas Day": (0.05, ["2020-12-25", "2021-12-25", "2022-12-25", "2023-12-25"]),
+    "Independence Day": (0.05, ["2021-08-15", "2022-08-15", "2023-08-15"]),
+    "Janmashtami": (0.05, ["2021-08-30", "2022-08-19", "2023-09-07"]),
+    "Republic Day": (0.05, ["2021-01-26", "2022-01-26", "2023-01-26", "2024-01-26"]),
+    "Buddha Purnima": (0.04, ["2021-05-26", "2022-05-16", "2023-05-05"]),
+    "Good Friday": (0.04, ["2021-04-02", "2022-04-15", "2023-04-07", "2024-03-29"]),
+    "Guru Nanak's Birthday": (0.04, ["2020-11-30", "2021-11-19", "2022-11-08", "2023-11-27"]),
+    "Id-ul-Zuha (Bakrid)": (0.04, ["2021-07-21", "2022-07-10", "2023-06-29"]),
+    "Maha Shivratri": (0.04, ["2022-03-01"]),
+    "Mahatma Gandhi's Birthday": (0.04, ["2021-10-02", "2022-10-02", "2023-10-02"]),
+    "Mahavir Jayanti": (0.04, ["2021-04-25", "2022-04-14", "2023-04-04", "2024-04-21"]),
+    "Milad-un-Nabi": (0.04, ["2021-10-19", "2022-10-09", "2023-09-28"]),
+    "Muharram": (0.04, ["2021-08-19", "2022-08-09", "2023-07-29"]),
+    "Ram Navami": (0.04, ["2021-04-21", "2023-03-30", "2024-04-17"]),
 }
 OFFER = {"Diwali week": 0.12, "Week before Diwali": 0.10, "Holi": 0.105, "Id-ul-Fitr": 0.10, "Raksha Bandhan": 0.10,
          "Onam": 0.095, "Ganesh Chaturthi": 0.095, "Pongal": 0.095}           # discount rate of the festive weeks
@@ -77,7 +97,7 @@ def festive_calendar(dates: pd.Series) -> pd.DataFrame:
     dates = pd.to_datetime(pd.Series(dates)).reset_index(drop=True)
     week = pd.Timedelta(weeks=1)
     main = [diwali_week(y) for y in DIWALI]
-    small = {shopping_week(d) for _, days in SMALL_FESTIVALS.values() for d in days}
+    small = {shopping_week(d) for *_, days in SMALL_FESTIVALS.values() for d in days}
     block = {d + k * week for d in main for k in range(-BEFORE - 1, AFTER)}
     return pd.DataFrame({"diwali_week": dates.isin(main), "pre_diwali_week": dates.isin([d - week for d in main]),
                          "festive_buildup": dates.isin([d - k * week for d in main for k in (2, 3)]),
@@ -90,11 +110,25 @@ def festive_offer(dates: pd.Series) -> np.ndarray:
     small, offer = festive_calendar(dates)["small_festival_week"].to_numpy() == 1, np.zeros(len(dates))
     weeks = [(diwali_week(y), OFFER["Diwali week"], True) for y in DIWALI]
     weeks += [(diwali_week(y) - pd.Timedelta(weeks=1), OFFER["Week before Diwali"], True) for y in DIWALI]
-    weeks += [(shopping_week(d), OFFER[f], False) for f, (_, days) in SMALL_FESTIVALS.items() for d in days]
+    weeks += [(shopping_week(d), OFFER[f], False) for f, (*_, days) in SMALL_FESTIVALS.items() for d in days]
     for week, rate, always in weeks:
         hit = (dates == week).to_numpy() & (always | small)
         offer[hit] = np.maximum(offer[hit], rate)
     return offer
+
+
+def festival_weeks(dates: pd.Series) -> np.ndarray:
+    """True in the week of any festival, in Diwali week and in the week before it."""
+    dates = pd.to_datetime(pd.Series(dates)).reset_index(drop=True)
+    days = {shopping_week(d) for *_, festival in {**SMALL_FESTIVALS, **OTHER_FESTIVALS}.values() for d in festival}
+    cal = festive_calendar(dates)
+    return dates.isin(days).to_numpy() | (cal["diwali_week"] + cal["pre_diwali_week"]).to_numpy().astype(bool)
+
+
+def normal(x: np.ndarray, festival: np.ndarray) -> np.ndarray:
+    """A normal week: the median of the weeks without a festival among the 13 weeks around each week."""
+    usual = pd.Series(np.where(festival, np.nan, x))
+    return usual.rolling(13, center=True, min_periods=3).median().interpolate(limit_direction="both").to_numpy()
 
 
 def level(x: np.ndarray, usual: np.ndarray) -> np.ndarray:
@@ -160,16 +194,21 @@ def apply(weeks: pd.DataFrame, sales: pd.DataFrame, media: pd.DataFrame, pp: pd.
     new_net, new_spend, new_rate = reseason(net, L_net), reseason(spend, L_spend), reseason(rate, L_rate)
     offer = festive_offer(dates)
     offer_rate = np.maximum(new_rate, offer)                               # a real discount that is higher stays
-    uplift, name = np.zeros(len(dates)), np.array([""] * len(dates), dtype=object)
+    target, name = np.zeros(len(dates)), np.array([""] * len(dates), dtype=object)
     rng = np.random.default_rng([SEED, 28])
-    small = festive_calendar(dates)["small_festival_week"].to_numpy() == 1
-    for fest, (size, days) in SMALL_FESTIVALS.items():
+    for fest, (size, days) in {**SMALL_FESTIVALS, **OTHER_FESTIVALS}.items():
         for day in days:
-            i, draw = order_of(dates, day), size * rng.normal(1, 0.3)
-            if i is not None and small[i]:
-                uplift[i] += max(draw, 0.0)
+            i, draw = order_of(dates, day), float(np.clip(rng.normal(1, 0.3), 0.5, 1.5))
+            if i is not None:                                              # two festivals in one week: the larger target
+                target[i] = max(target[i], size * draw)
                 name[i] = f"{name[i]} + {fest}".strip(" +")
-    new_net *= 1 + uplift
+    before = new_net
+    festival, cal = festival_weeks(dates), festive_calendar(dates)
+    diwali = (cal["diwali_week"] + cal["pre_diwali_week"]).to_numpy() == 1
+    target[diwali] = 0.0                                                   # the Diwali peak is set in step 2
+    new_net = np.where(target > 0, np.maximum(new_net, normal(new_net, festival) * (1 + target)), new_net)
+    new_spend = new_spend * new_net / before
+    uplift = new_net / before - 1
     scale = spend.sum() / new_spend.sum()
     new_net, new_spend = new_net * scale, new_spend * scale
 
@@ -196,7 +235,7 @@ def apply(weeks: pd.DataFrame, sales: pd.DataFrame, media: pd.DataFrame, pp: pd.
     md["media_id"] = range(1, len(md) + 1)
 
     log = pd.DataFrame({"week_id": ids, "week_start_date": dates, "treatment": kind,
-                        "values_from_week": dates.to_numpy()[src], "small_festival": name, "festival_uplift": uplift.round(4), "festive_offer": offer,
+                        "values_from_week": dates.to_numpy()[src], "festival": name, "festival_uplift": uplift.round(4), "festive_offer": offer,
                         "original_net_sales": net.round(2), "net_sales": new_net.round(2),
                         "original_online_spend": spend.round(2), "online_spend": new_spend.round(2),
                         "usual_level_original": L_net.round(2)})

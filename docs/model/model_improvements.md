@@ -8,7 +8,7 @@ Where the model stands after Phase 5 and what would make it better, most valuabl
 |---|---|---|
 | Forecast accuracy | Holdout MAPE 7.2% (accuracy 92.6%); rolling backtest 7.8% (92.1%), small bias | Only three Diwali seasons; sudden level changes are followed a few weeks late |
 | Uncertainty | 90% interval holds 80% of backtest weeks (a little too narrow) | The real error is sometimes larger than the range says |
-| Channel ROI | Meta inside the lift test range (2.84 vs 1.86); Shopping first under every assumption | ROI levels follow the ROI prior and the size of the Diwali peak (Shopping 6.1–10.2); Search, Facebook and PMax change places |
+| Channel ROI | Meta inside the lift test range (2.84 vs 1.86); Shopping first under every setting | ROI levels follow the ROI prior and the size of the Diwali peak (Shopping 6.1–10.2); Search, Facebook and PMax change places |
 | Media share | 35% (90%: 23–49%) | The data cannot pin this down alone; it depends on the ROI prior (23–44%) |
 | Convergence | R-hat ≤ 1.005, 0 divergences | None |
 
@@ -19,7 +19,7 @@ The biggest limits come from the **data**, not the model settings. More data or 
 1. **More lift tests.** One geo test each on Shopping (first, because its ROI of 8 is high and carries the plan), PMax and Search (switch off or double spend in some cities for 4–6 weeks). Each test is added like the Meta test and pins that channel's ROI. This is the only way to narrow the ROI ranges honestly.
 2. **Brand-level (hierarchical) model.** The dataset sums 15 brands. A model per brand that shares information across brands has about 15 times more data points to separate the channels.
 3. **The reasons behind level changes.** The jump in sales from December 2023 is not explained by any input. A record of price changes, new products, distribution gains and competitor events would let the model explain it instead of the level correction absorbing it.
-4. **Real Indian sales.** Weekly sales of an Indian home-care brand would replace the assumed size of the Diwali peak.
+4. **Real Indian sales.** Weekly sales of an Indian home-care brand would replace the size that we chose for the Diwali peak.
 4. **Real offline data.** TV GRPs, outdoor sites and sampling volumes instead of synthetic spend. Until then, results for TV, Outdoor and Sampling describe the simulation only.
 5. **Exposure, not only spend.** Impressions or GRPs per week remove the effect of changing media prices.
 6. **Longer history.** Every extra year adds one more festive season to learn the peak weeks from.

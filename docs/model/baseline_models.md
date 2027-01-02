@@ -12,7 +12,7 @@ Both baselines get the same 28 inputs, the same 170 training weeks and the same 
 |---|---|---|
 | Linear regression | Ordinary least squares. Every extra ₹1 of an ad adds the same. No carry-over, no saturation | `models/baseline_linear_regression.joblib` |
 | Ridge regression | The same, but large coefficients are held back (strength 10, chosen inside the training weeks) | `models/baseline_ridge_regression.joblib` |
-| Bayesian MMM | Regression with carry-over, saturation, starting assumptions and the lift test | `models/mmm_aquaveil_india.nc` |
+| Bayesian MMM | Regression with carry-over, saturation, starting values and the lift test | `models/mmm_aquaveil_india.nc` |
 
 ## 1. Forecast error (MAPE, lower is better)
 

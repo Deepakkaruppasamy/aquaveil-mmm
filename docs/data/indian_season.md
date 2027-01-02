@@ -47,18 +47,18 @@ Most sources agree with Diwali week, not all. Version 2.0 of the model had the p
 
 **Why ads rise by the same factor as sales:** we also tried a larger rise of online ads (12–15%) in these weeks. The model then gave 39.5% of sales to ads instead of 35%, only because we had raised both in the same weeks. That would be a false result, so it is not used.
 
-## What is real and what is an assumption
+## What is real and what we chose
 
 | Part | Status |
 |---|---|
 | Week-to-week ups and downs, growth, channel mix | Real (Conjura) |
 | Festival dates | Real (Government of India holiday lists; other festivals from public calendars) |
 | That the peak is in Diwali week | Mentor decision, supported by most sources above |
-| **Size of the Diwali peak, of the festival weeks and of the offers** | **Assumption** |
+| **Size of the Diwali peak, of the festival weeks and of the offers** | **Chosen by us, not measured** |
 
 The festivals follow a **simulated** Indian FMCG sample dataset (Brightleaf Foods). None of its sales or ad numbers are used. IPL and the summer season were left out, because they fit a snack brand and not home care. In the sample the best Diwali weeks are 1.25–1.4 times a usual week in all outlets. We use 1.5, because our sales come from online shops, which rise more in the festive season: Redseer estimates about 3.5 times normal for all online products in the first 11 days of the 2025 festive sale. For home care, [Bizom](https://bizom.com/blog/festive-cheer-reflected-in-indias-consumer-habits-and-market-growth/) reports steady festive growth without a big jump. We found no public weekly figure for Indian home care.
 
-**So the festive lift and the offers are not findings of this project.** They are assumptions of the dataset. A festival and its offer fall in the same week, so the model cannot separate the two exactly.
+**So the festive lift and the offers are not findings of this project.** We chose them for the dataset. A festival and its offer fall in the same week, so the model cannot separate the two exactly.
 
 ## Does the size of the peak matter?
 
@@ -83,7 +83,7 @@ The forecast error hardly changes. **The Shopping ROI does**, so a part of it co
 | Shopping ROI | 3.0 (0.3–6.9) | 8.0 (4.1–12.4) | **8.4 (4.7–12.9)** |
 | Gain of the recommended plan | +₹14 crore (−20 to +55) | +₹59 crore (+18 to +100) | **+₹62 crore (+22 to +101)** |
 
-- **TV, Outdoor and Sampling** also run before the festivals in version 3.0, with the largest campaign in Diwali week and the same yearly budget ([rule 7](synthetic_data_assumptions.md)).
+- **TV, Outdoor and Sampling** also run before the festivals in version 3.0, with the largest campaign in Diwali week and the same yearly budget ([rule 7](synthetic_data_rules.md)).
 - **Moving the peak by one week changes little.** The ads share, the ROIs and the plan stay almost the same. The error on the last 12 weeks is higher, because Holi and Id-ul-Fitr 2024 are in them and were raised.
 - **Why the MAPE fell from version 1.0:** the very high November weeks are gone, so the model can follow the growth of sales with a trend that bends at 4 dates.
 - **Why the ROI of Shopping rose:** without the big peaks there is less noise, so the model trusts the weekly link between Shopping spend and sales more. That link can also mean that brands spend more on Shopping when demand is already high. An ROI of 8 is high, so it needs a lift test before anyone acts on it.

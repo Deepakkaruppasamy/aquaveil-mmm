@@ -23,7 +23,7 @@ a usual week) and not before Diwali. This step changes the SEASON of the real se
   5. Offers: brands give offers in festive weeks. The discount rate of these weeks is set to OFFER (unless the real one
              is higher). Net sales stay the same: more units are sold at a lower price.
 
-PEAK, the festival targets and OFFER are ASSUMPTIONS; no public source gives weekly sales of Indian home care by festival. The
+PEAK, the festival targets and OFFER are our choices; no public source gives weekly sales of Indian home care by festival. The
 festivals and their uplifts follow a simulated Indian FMCG sample dataset. There the best Diwali weeks are 1.25-1.4
 times a usual week in all outlets; 1.5 is used here because these are sales of online shops, which rise more in the
 festive season (Redseer: about 3.5 times for all online products in the first 11 days of the 2025 festive sale).

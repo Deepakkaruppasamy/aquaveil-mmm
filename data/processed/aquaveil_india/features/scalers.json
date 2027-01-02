@@ -1,29 +1,29 @@
 {
   "fitted_on": "train weeks (170): 2020-11-23 to 2024-02-19",
-  "target_mean": 229437662.9134706,
+  "target_mean": 227097779.50347057,
   "spend_max": {
-    "google_shopping": 10554047.08,
-    "google_pmax": 8237501.56,
-    "meta_facebook": 5332832.0200000005,
-    "meta_instagram": 5483083.73,
-    "google_search": 3184352.56,
-    "google_display_video": 481061.27,
-    "tv": 5998814.08,
-    "outdoor": 2250360.16,
-    "sampling": 1003750.93
+    "google_shopping": 10227605.43,
+    "google_pmax": 7982711.76,
+    "meta_facebook": 5278012.82,
+    "meta_instagram": 5967448.62,
+    "google_search": 3085859.03,
+    "google_display_video": 518175.72,
+    "tv": 7179879.64,
+    "outdoor": 2472233.82,
+    "sampling": 956802.4
   },
   "control_mean": {
     "discount_rate": 0.08129967647058822,
     "distribution_pct": 81.43470588235294,
     "stockout_days": 0.27647058823529413,
-    "competitor_ad_spend": 28349816.96094118,
+    "competitor_ad_spend": 28349816.959058825,
     "covid_stringency": 35.59711764705882
   },
   "control_sd": {
     "discount_rate": 0.02300083926243489,
     "distribution_pct": 1.261363109985172,
     "stockout_days": 0.9101852414130007,
-    "competitor_ad_spend": 7880690.163256973,
+    "competitor_ad_spend": 7880690.1623800965,
     "covid_stringency": 29.758092836672482
   },
   "dataset": "aquaveil_india",

@@ -55,7 +55,7 @@ Each brand's USD or GBP values are converted at one fixed rate (₹78.71 per $, 
 | WEEKLY_MODELLING_DATASET | `weekly_modelling_dataset.csv` | Join of the tables above; spend and impressions per `model_group` |
 | (supporting, not an ER entity) | `lift_evidence.csv` | Meta lift measured on brand f7e5ba, for the ROI check |
 
-The season of sales and online ads is adjusted to India (peak in Diwali week instead of Black Friday, with festive offers): [docs/data/indian_season.md](../docs/data/indian_season.md); the original weekly values are in `processed/aquaveil_india/season_adjustment.csv`. How synthetic data is generated: [docs/data/synthetic_data_assumptions.md](../docs/data/synthetic_data_assumptions.md).
+The season of sales and online ads is adjusted to India (peak in Diwali week instead of Black Friday, with festive offers): [docs/data/indian_season.md](../docs/data/indian_season.md); the original weekly values are in `processed/aquaveil_india/season_adjustment.csv`. How synthetic data is generated: [docs/data/synthetic_data_rules.md](../docs/data/synthetic_data_rules.md).
 
 ## Public data
 

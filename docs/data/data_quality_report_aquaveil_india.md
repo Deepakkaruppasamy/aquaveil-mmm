@@ -257,7 +257,7 @@ Unusual weeks are flagged for review; they do not fail the build.
 | Warning | Why it is acceptable |
 |---|---|
 | Every channel in DIM_CHANNEL has media data | TikTok is in the Conjura channel list but none of the 15 brands spent on it. Kept so the channel list stays complete; the model has no TikTok column. |
-| TV, Outdoor and Sampling are not tied to the festivals | By choice: these three have campaigns before every festival, with the largest one in Diwali week. Their link with sales is therefore an assumption, not a finding. OFFLINE_PLAN=random gives campaigns at random times. |
+| TV, Outdoor and Sampling are not tied to the festivals | By choice: these three have campaigns before every festival, with the largest one in Diwali week. Their link with sales is therefore our choice, not a finding. OFFLINE_PLAN=random gives campaigns at random times. |
 | Weekly net sales without unusual weeks | The festive peak in Diwali week (moved there from Black Friday, see indian_season.py) and real sale weeks of the brands, for example in July 2022. They are not errors; the model has Diwali features and season terms. |
 | Online spend per model group without unusual weeks | Real campaign bursts (mostly around the festive season and sale weeks). Carry-over and saturation in the model are meant for exactly this; no value is removed. |
 | All brands cover the whole period (no sales steps from brands joining or leaving) | 3ddd8315 starts in March 2021 and 200b4005 stops in March 2024, so total sales and spend step at those dates. Both brands are needed to reach ₹80 crore a year; the steps are noted as a limit and the screening MAPE still passes. |

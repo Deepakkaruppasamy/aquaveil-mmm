@@ -18,10 +18,9 @@ synthetic drivers cannot copy real sales and get credit for them in the model
 (checked by validate_data.py). Scales are anchored to the brand's real
 online spend and prices so the numbers are plausible. Sales are NOT
 changed here (their season was adjusted before, in indian_season.py). The seed is fixed, so every run gives the same data.
-Exception, by choice: with TV_SCHEDULE = "realistic", TV follows a brand-like plan with one
-festive campaign a year (October-November), campaign budgets, noise and off-air weeks. TV then
-does follow the season, so its link with sales is an assumption and not a finding.
-TV_SCHEDULE=random gives the earlier data.
+Exception, by choice: in the India dataset TV, Outdoor and Sampling have campaigns before every Indian festival,
+with the largest one in Diwali week (OFFLINE_PLAN = "festive"). They then follow the season, so their link with
+sales is an assumption and not a finding. OFFLINE_PLAN=random gives campaigns at random times.
 Assumptions: docs/data/synthetic_data_assumptions.md
 """
 import os
@@ -34,43 +33,67 @@ from common import BRAND, EXTERNAL, INTERIM, ROOT, SEED, SYNTHETIC, write
 
 rng = np.random.default_rng(SEED)
 
-TV_SCHEDULE = os.environ.get("TV_SCHEDULE", "realistic")   # "realistic" or "random"
+OFFLINE_PLAN = os.environ.get("OFFLINE_PLAN", "festive")   # "festive" or "random"
+
+# The festive plan of the India dataset (assumptions, fixed before looking at the model). Numbers: spend of the week
+# against a usual campaign week. The last number is the shopping week of the festival, the others are the weeks before it.
+FESTIVE_WEEKS = {
+    "TV":       {"diwali": (1.0, 1.2, 1.6, 2.0, 2.7, 3.3), "holi": (1.8, 2.3), "small": (1.5, 2.0), "other": (1.0,), "burst": 0.3},
+    "OUTDOOR":  {"diwali": (1.2, 1.6, 2.3, 3.0), "holi": (1.7, 2.1), "small": (1.4, 1.9), "other": (1.0,), "burst": 0.3},
+    "SAMPLING": {"diwali": (2.1, 2.8), "holi": (1.9,), "small": (1.6,), "other": (), "burst": 0.3},
+}
+# Budget of each plan year in rupees. A plan year starts on the date shown; the festive plan only moves money between weeks.
+YEAR_BUDGET = {"2020-11-23": {"TV": 36_840_000, "OUTDOOR": 14_410_000, "SAMPLING": 1_550_000},
+               "2021-05-24": {"TV": 85_800_000, "OUTDOOR": 26_580_000, "SAMPLING": 4_150_000},
+               "2022-05-23": {"TV": 96_070_000, "OUTDOOR": 20_840_000, "SAMPLING": 2_760_000},
+               "2023-05-22": {"TV": 80_450_000, "OUTDOOR": 25_790_000, "SAMPLING": 4_780_000}}
 
 
-def realistic_tv(spend: np.ndarray, level: float, dates: pd.Series, zone_id: int) -> tuple:
-    """Turn the random on/off TV bursts into a brand-like TV plan. Returns (spend, cost factor).
+def festive_plan(name: str, burst: np.ndarray, dates: pd.Series, zone_id: int) -> tuple:
+    """Weekly spend of one offline channel with campaigns around the Indian festivals. Returns (spend, cost factor).
 
-    1. One festive campaign a year: starts in the first three weeks of October, lasts 7-9 weeks.
-    2. The random bursts stay in the other months.
-    3. Every campaign has its own budget (sd 20%), starts strong and tapers (125% -> 75%).
-    4. Festive campaigns are 40% bigger; ad rates are 20% higher in the festive campaign.
-    5. Weekly noise (AR(1), sd 15%) and 8% of campaign weeks off air (never the first week).
-    6. The average spend of an on-air week stays at `level`.
-    The rules were fixed before looking at the result. Own random stream, so the other tables do not change.
+    1. A campaign before every festival (FESTIVE_WEEKS): it grows to its largest week, the shopping week of the festival.
+       Diwali has the longest and largest campaign, then Holi and the small festivals. Dussehra, Christmas, Independence
+       Day, Janmashtami and Republic Day get one week of TV and Outdoor.
+    2. The random bursts stay in the other weeks, at 0.3 of the size, so that the channel also runs without a festival.
+       None in the four weeks after Diwali week.
+    3. Every campaign has its own size (sd 7%), and every week has noise (AR(1), sd about 8%).
+    4. The spend of each plan year is YEAR_BUDGET: the plan moves money between weeks and adds none.
+    5. TV rates are 20% higher in the Diwali campaign.
+    Own random stream, so the other tables do not change.
     """
-    g = np.random.default_rng([SEED, zone_id, 12])
-    n, dates = len(spend), pd.Series(pd.to_datetime(dates)).reset_index(drop=True)
-    festive = np.zeros(n, dtype=bool)
-    for year in range(dates.min().year, dates.max().year + 1):
-        october = pd.Timestamp(year, 10, 1)
-        first_monday = october + pd.Timedelta(days=(7 - october.weekday()) % 7)
-        start = first_monday + pd.Timedelta(weeks=int(g.integers(0, 3)))
-        end = start + pd.Timedelta(weeks=int(g.integers(7, 10)))
-        festive |= ((dates >= start) & (dates < end)).to_numpy()
-    on = festive | ((spend > 0) & ~dates.dt.month.isin([10, 11]).to_numpy())
-    campaign = np.cumsum(on & ~np.r_[False, on[:-1]]) * on          # 1, 2, 3 ... for each run of on-air weeks
-    plan, noise = np.zeros(n), np.zeros(n)
+    g = np.random.default_rng([SEED, zone_id, 20 + list(FESTIVE_WEEKS).index(name)])
+    dates, rule, week = pd.Series(pd.to_datetime(dates)).reset_index(drop=True), FESTIVE_WEEKS[name], pd.Timedelta(weeks=1)
+    n = len(dates)
+    diwali = [indian_season.diwali_week(y) for y in indian_season.DIWALI]
+    campaigns = [(d, rule["diwali"]) for d in diwali]
+    for festival, (*_, days) in indian_season.SMALL_FESTIVALS.items():
+        campaigns += [(indian_season.shopping_week(d), rule["holi" if festival == "Holi" else "small"]) for d in days]
+    for _, days in [v for v in indian_season.OTHER_FESTIVALS.values() if v[0] > 0.04]:      # the larger ones
+        campaigns += [(indian_season.shopping_week(d), rule["other"]) for d in days]
+    plan, festive = np.zeros(n), np.zeros(n, dtype=bool)
+    for main, sizes in campaigns:
+        size = np.exp(g.normal(0, 0.07))
+        for k, x in enumerate(reversed(sizes)):
+            hit = (dates == main - k * week).to_numpy()
+            plan[hit] = np.maximum(plan[hit], x * size)
+            festive |= hit
+    quiet = np.zeros(n, dtype=bool)
+    for d in diwali:
+        quiet |= ((dates > d) & (dates <= d + 4 * week)).to_numpy()
+    plan = np.where(festive, plan, np.where((burst > 0) & ~quiet, rule["burst"], 0.0))
+    noise = np.zeros(n)
     for t in range(n):
-        noise[t] = (0.5 * noise[t - 1] if t else 0.0) + g.normal(0, 0.13)     # sd of the series is about 0.15
-    for c in range(1, campaign.max() + 1):
-        weeks = np.flatnonzero(campaign == c)
-        taper = np.linspace(1.25, 0.75, len(weeks)) if len(weeks) > 1 else np.ones(1)
-        plan[weeks] = np.exp(g.normal(0, 0.20)) * taper
-        off = g.random(len(weeks)) < 0.08
-        off[0] = False
-        plan[weeks[off]] = 0.0
-    plan *= np.where(festive, 1.4, 1.0) * np.exp(noise)
-    return level * plan / plan[plan > 0].mean(), np.where(festive, 1.2, 1.0)
+        noise[t] = (0.5 * noise[t - 1] if t else 0.0) + g.normal(0, 0.07)
+    spend = plan * np.exp(noise)
+    starts = [pd.Timestamp(d) for d in YEAR_BUDGET] + [pd.Timestamp.max]
+    for start, end, budget in zip(starts, starts[1:], YEAR_BUDGET.values()):
+        year = ((dates >= start) & (dates < end)).to_numpy()
+        spend[year] *= budget[name] / spend[year].sum() if spend[year].sum() else 1.0
+    campaign = np.zeros(n, dtype=bool)
+    for d in diwali:
+        campaign |= ((dates > d - len(rule["diwali"]) * week) & (dates <= d)).to_numpy()
+    return spend, np.where(campaign, 1.2 if name == "TV" else 1.0, 1.0)
 
 
 def ar1(n: int, phi: float, sd: float) -> np.ndarray:
@@ -179,8 +202,8 @@ def zone_synthetic(zone_id: int, weeks: pd.DataFrame, sales: pd.DataFrame, media
                             lambda: np.where(flights(n, *patterns[name], force_on=none),
                                              share * base_spend * np.exp(ar1(n, 0.6, 0.12)), 0.0), refs)
         rate = 1.0
-        if name == "TV" and TV_SCHEDULE == "realistic":
-            spend, rate = realistic_tv(spend, share * base_spend, weeks["week_start_date"], zone_id)
+        if BRAND == "aquaveil_india" and OFFLINE_PLAN == "festive":
+            spend, rate = festive_plan(name, spend, weeks["week_start_date"], zone_id)
         cost = unit_cost * rate * (1 + rng.normal(0, 0.05, n))          # cost per impression varies a little
         rows.append(pd.DataFrame({"zone_id": zone_id, "week_id": weeks["week_id"].to_numpy(), "channel_id": cid[name],
                                   "spend": spend.round(2), "impressions": np.round(spend / cost).astype(int)}))
